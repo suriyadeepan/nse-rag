@@ -17,3 +17,5 @@ data/index/
 .DS_Store
 .current
 .env
+
+docs/feat/
