@@ -101,7 +101,7 @@ resource "aws_instance" "this" {
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required"
-    http_put_response_hop_limit = 1
+    http_put_response_hop_limit = 2 # F07.2: containers need hop 2 to reach IMDSv2 (hop-1 PUT timed out in container, verified on EC2 2026-12-18)
   }
 
   user_data = <<-EOT

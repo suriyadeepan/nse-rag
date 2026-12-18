@@ -130,12 +130,21 @@ aws ecr get-login-password --region ap-south-1 | docker login --username AWS --p
 docker tag nse-rag:<git-sha> <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
 docker push <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
 
-# EC2 (instance role pulls; no stored AWS keys): EBS index at /mnt/nse-rag-data/work/nse-rag/data/index
-aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin <account>.dkr.ecr.ap-south-1.amazonaws.com
-docker pull <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
-docker run -d --name nse-rag --restart unless-stopped -p 127.0.0.1:8000:8000 \
+# EC2 (Docker via apt `docker.io`; no stored AWS keys — the instance role
+# pulls ECR and the container entrypoint fetches Secrets Manager values
+# via IMDSv2; Terraform sets http_put_response_hop_limit=2 for containers).
+# `uvx --from awscli` supplies the AWS CLI where none is installed:
+sudo apt-get update && sudo apt-get install -y docker.io
+sudo systemctl enable --now docker
+/home/ubuntu/.local/bin/uvx --from awscli aws ecr get-login-password --region ap-south-1 | sudo docker login --username AWS --password-stdin <account>.dkr.ecr.ap-south-1.amazonaws.com
+sudo docker pull <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+# --user must match the EBS file owner (ubuntu 1000:1000): Chroma's SQLite
+# opens the index read-write, so a read-only mount or foreign uid fails
+# with InternalError. The app only reads; it never ingests at startup.
+sudo docker run -d --name nse-rag --restart unless-stopped --user 1000:1000 \
+  -p 127.0.0.1:8000:8000 \
   -e NSE_INDEX_DIR=/app/data/index \
-  -v /mnt/nse-rag-data/work/nse-rag/data/index:/app/data/index:ro \
+  -v /mnt/nse-rag-data/work/nse-rag/data/index:/app/data/index \
   <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
 ```
 
