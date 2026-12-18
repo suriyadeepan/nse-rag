@@ -81,7 +81,7 @@ reachability, mount persistence across stop/start if operator approves.
   as env vars only (never logged/persisted). `.env` excluded from Git
   and all transfers (`--exclude='.env'`). Pre-existing inadvertent
   on-instance `.env` (journal disclosure) is unused by this design and
-  flagged for operator-directed removal — not deleted without approval.
+  deleted 2026-12-18 at operator direction (local `.env` untouched).
 - A012 Inline policy supersedes managed policy (2026-12-18,
   operator-directed): the managed `aws_iam_policy` + attachment design
   failed at apply (`iam:CreatePolicy` denied for `nse_rag_user`).
