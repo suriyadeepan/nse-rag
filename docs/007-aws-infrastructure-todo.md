@@ -12,10 +12,10 @@ Canonical task/status source. Branch: `feat/aws-infra` (cut from main d7b514b).
 - [x] T008 `IS_TESTING=1 uv run pytest -q` on instance — 35 passed, 10.83s (separate from local/CI)
 - [x] T009 Parity: chroma=36853 bm25=36853 PARITY_OK=True (no re-ingest)
 - [x] T010 Representative queries dense/hybrid/hybrid-rerank VERIFIED on-instance via Secrets Manager loader 2026-12-18 (all EXIT=0; first attempts blocked only by OpenAI no-credits, succeeded after operator top-up; inadvertent on-instance `.env` NOT used — see journal)
-- [ ] T011 Journal evidence, state-backup note, follow-ups for F07.2 (443/HTTPS, ECR role, EIP?)
-- [ ] T012 Converge: lint/tests per AGENTS.md exact commands; commit per completed TODO; push
+- [x] T011 Journal evidence complete incl. state-backup note + F07.2 follow-ups (443/HTTPS, ECR role, EIP, uv PATH) — see converge close-out entry in journal
+- [x] T012 Converge 2026-12-18: CONVERGED (see journal close-out: pytest 43 passed, TF fmt/validate/plan clean/no-changes, ruff unavailable pre-existing, lineage R001–R006 traced); committed + pushed per task
 - [x] T013 R006/A011 Terraform COMPLETE 2026-12-18: inline `aws_iam_role_policy.secrets_read` (managed-policy design abandoned — operator lacks `iam:CreatePolicy`; `list-role-policies` gate authorized, plan exactly 1 add/0/0, apply OK). Final plan: no changes. Secrets+role+profile+instance from prior partial apply all in state
-- [x] T014 EC2 startup loader `infra/ec2/load_secrets.py` (stdlib SigV4 + IMDSv2, `--check-only`, values env-only) + `tests/test_load_secrets.py` — 8 passed locally; live fetch unverified until T015
+- [x] T014 EC2 startup loader `infra/ec2/load_secrets.py` (stdlib SigV4 + IMDSv2, `--check-only`, values env-only) + `tests/test_load_secrets.py` — 8 passed locally; live X-Amz-Target bug found+fixed; on-instance fetch VERIFIED OK after inline policy (T013/T015)
 - [x] T015 Seeding + loader check + T010 queries DONE 2026-12-18 (values put from local `.env` on operator machine only; `--check-only` OK/OK; T010 verified). Inadvertent on-instance `.env` DELETED 2026-12-18 at operator direction (local `.env` untouched; post-delete loader check still OK)
 
 Phase gates: T013 policy blocker resolved via inline role policy (2026-12-18). T010 verified. Access Analyzer `validate-policy` denied for operator user (see journal) — IAM scope verified from applied policy document instead.
