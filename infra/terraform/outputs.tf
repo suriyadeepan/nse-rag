@@ -1,0 +1,41 @@
+output "region" {
+  description = "Region the stack is planned/deployed in."
+  value       = var.region
+}
+
+output "instance_id" {
+  value = aws_instance.this.id
+}
+
+output "ami_id" {
+  value = data.aws_ami.ubuntu.id
+}
+
+output "ami_name" {
+  value = data.aws_ami.ubuntu.name
+}
+
+output "public_ip" {
+  value = aws_instance.this.public_ip
+}
+
+output "public_dns" {
+  value = aws_instance.this.public_dns
+}
+
+output "availability_zone" {
+  value = var.availability_zone
+}
+
+output "data_volume_id" {
+  value = aws_ebs_volume.data.id
+}
+
+output "data_mount_point" {
+  value = var.data_mount_point
+}
+
+output "ssh_command" {
+  description = "SSH using the dedicated local private key (never committed)."
+  value       = "ssh -i ~/.ssh/id_ed25519_nse_aws ubuntu@${aws_instance.this.public_dns}"
+}

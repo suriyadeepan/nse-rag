@@ -1,0 +1,133 @@
+# F007: smallest practical EC2 + EBS environment for NSE RAG (R001-R004).
+# No IAM role/policy in F007 (plan A003). SSH ingress is open to 0.0.0.0/0
+# per explicit operator override 2026-12-18 — this deviates from R001 and
+# is recorded in docs/007-aws-infrastructure-plan.md (A002).
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "root-device-type"
+    values = ["ebs"]
+  }
+}
+
+data "aws_vpc" "default" {
+  default = true
+}
+
+data "aws_subnet" "default" {
+  vpc_id            = data.aws_vpc.default.id
+  availability_zone = var.availability_zone
+}
+
+resource "aws_key_pair" "this" {
+  key_name   = var.key_name
+  public_key = file(pathexpand(var.ssh_public_key_path))
+}
+
+resource "aws_security_group" "ssh" {
+  name        = "nse-rag-f007-ssh"
+  description = "F007 SSH access (operator override: open, see plan A002)"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    description = "SSH - open to internet per operator override 2026-12-18 (contradicts R001)"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Allow all outbound (apt, uv, rsync during F007 litmus)"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_ebs_volume" "data" {
+  availability_zone = var.availability_zone
+  size              = var.data_volume_size_gib
+  type              = "gp3"
+  encrypted         = true
+
+  tags = {
+    Name = "nse-rag-f007-data"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "aws_instance" "this" {
+  ami                         = data.aws_ami.ubuntu.id
+  instance_type               = var.instance_type
+  key_name                    = aws_key_pair.this.key_name
+  subnet_id                   = data.aws_subnet.default.id
+  vpc_security_group_ids      = [aws_security_group.ssh.id]
+  associate_public_ip_address = true
+
+  root_block_device {
+    volume_size           = var.root_volume_size_gib
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  user_data = <<-EOT
+    #!/bin/bash
+    set -euo pipefail
+    MOUNT_POINT="${var.data_mount_point}"
+    DEVICE="/dev/sdf"
+    for i in $(seq 1 30); do
+      [ -b "$DEVICE" ] && break
+      sleep 1
+    done
+    mkdir -p "$MOUNT_POINT"
+    if ! blkid "$DEVICE" >/dev/null 2>&1; then
+      mkfs.ext4 -q "$DEVICE"
+    fi
+    UUID=$(blkid -s UUID -o value "$DEVICE")
+    grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $MOUNT_POINT ext4 defaults,nofail 0 2" >> /etc/fstab
+    mount "$MOUNT_POINT" || mount -a
+    chown ubuntu:ubuntu "$MOUNT_POINT"
+  EOT
+
+  tags = {
+    Name = "nse-rag-f007"
+  }
+}
+
+resource "aws_volume_attachment" "data" {
+  device_name = "/dev/sdf"
+  volume_id   = aws_ebs_volume.data.id
+  instance_id = aws_instance.this.id
+  # Standalone aws_ebs_volume is not deleted with the instance (A004).
+  stop_instance_before_detaching = true
+}

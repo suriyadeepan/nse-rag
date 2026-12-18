@@ -31,9 +31,11 @@ reachability, mount persistence across stop/start if operator approves.
 
 - A001 Region `ap-south-1` — from configured AWS CLI (`aws configure`).
   Evidence: operator confirmed CLI configured. Mumbai suits NSE corpus.
-- A002 Security group: ingress tcp/22 from `admin_cidr` (/32) only; no
-  80/443 until F07.2 (no app listening yet). Egress: default allow-all
-  (required for apt/uv/index sync; revisit F07.2).
+- A002 Security group: ingress tcp/22 from `0.0.0.0/0` — OPERATOR OVERRIDE
+  2026-12-18: operator chose open SSH over the recommended SSM/no-port and
+  admin-IP options. This CONTRADICTS R001 ("restrict SSH to administrator
+  IP"); deviation accepted by operator, recorded here + journal. Key-only
+  auth (no password). No 80/443 until F07.2. Egress: allow-all (apt/uv/rsync).
 - A003 No IAM instance role or custom policy in F007 — nothing needs AWS
   APIs yet (deviation from R004 "required IAM resources": none required;
   ECR-pull role arrives in F008/F07.2 with Access Analyzer validation).
@@ -42,14 +44,12 @@ reachability, mount persistence across stop/start if operator approves.
   12 GiB fits measured 2.8 GiB corpus; both sizes are variables.
 - A005 AMI VERIFIED-by-plan: data source Ubuntu Noble 24.04 amd64;
   confirm resolved AMI id/architecture in reviewed `terraform plan`.
-- A006 SSH key pair: OPEN — no AWS key pairs exist in ap-south-1.
-  Recommendation: generate dedicated local keypair
-  `~/.ssh/id_ed25519_nse_aws` (private stays local, never committed);
-  pass only `.pub` via gitignored tfvars. Alternative: reuse existing
-  `id_ed25519_lan37.pub` (LAN host key). Awaiting operator choice.
-- A007 `admin_cidr`: OPEN confirmation — current public IP /32 observed
-  at preflight; dynamic IPs may change, requiring tfvars edit + approved
-  apply. Awaiting operator confirmation.
+- A006 SSH key pair: DECIDED (recommended default) — dedicated local
+  keypair `~/.ssh/id_ed25519_nse_aws`; private key stays local/0600, never
+  committed; only `.pub` referenced via gitignored tfvars. No AWS key
+  pairs existed in ap-south-1.
+- A007 RESOLVED — no admin CIDR. Operator removed the SSH restriction
+  (see A002 override). No personal IP recorded in tfvars/code.
 - A008 Provider: `hashicorp/aws` `>= 6.0, < 7.0` (registry latest 6.75.0
   at plan time; lock file pins exact). Terraform CLI v1.17.2 local.
 - A009 Litmus credentials: parity + offline checks on EC2; credentialed

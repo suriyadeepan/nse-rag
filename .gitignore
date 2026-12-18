@@ -19,3 +19,10 @@ data/index/
 .env
 
 docs/feat/
+
+# Terraform local state/vars (F007) — never commit
+infra/terraform/.terraform/
+*.tfstate
+*.tfstate.backup
+infra/terraform/terraform.tfvars
+*.tfplan

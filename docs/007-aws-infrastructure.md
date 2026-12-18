@@ -18,3 +18,37 @@ Implementation history, decisions, evidence. Task status lives only in the TODO.
   recorded deviation from R004 wording (no IAM resources required yet).
 - Not yet verified: AMI/arch (needs plan), Linux litmus (needs apply approval),
   2 GiB RAM sufficiency. No infrastructure created; no secrets touched.
+
+## 2026-12-18 — Operator override: SSH ingress open (contradicts R001)
+
+- Operator asked why an IP was needed (preflight observed public egress
+  61.2.55.178 /32 via ipify). Options presented: (1) no SSH port + SSM
+  Session Manager [recommended], (2) SSH tcp/22 open to 0.0.0.0/0.
+- Operator explicitly chose (2). Recorded as deviation from R001 in plan
+  A002/A007. Mitigations that remain: key-only auth (password auth
+  disabled by Ubuntu default + key pair), IMDSv2 required, no other
+  ingress ports. Residual risk accepted by operator: port-22 scanning /
+  attempted logins from the internet.
+- A006 resolved to the recommended dedicated keypair
+  `~/.ssh/id_ed25519_nse_aws` (public key only enters gitignored tfvars).
+
+## 2026-12-18 — Terraform written; fmt/validate/plan clean (NOT applied)
+
+- Dedicated keypair generated locally `~/.ssh/id_ed25519_nse_aws` (0600;
+  only .pub referenced from gitignored tfvars). `infra/terraform/`:
+  versions/variables/main/outputs + tfvars.example; lock file pins
+  hashicorp/aws 6.75.0. State/tfvars/.terraform gitignored.
+- Evidence: `terraform fmt -check -diff` OK; `validate` OK after removing
+  `delete_on_termination` from `aws_volume_attachment` (unsupported in
+  provider v6; standalone volume is not deleted with instance anyway);
+  `plan` = 5 to add, 0 to change, 0 to destroy. Resources: key pair,
+  security group (22 from 0.0.0.0/0 per A002 override; all egress),
+  t3.small instance, 12 GiB encrypted gp3 data volume (+attachment),
+  root gp3 10 GiB encrypted. Resolved AMI:
+  ami-07a348a62693d5f3f ubuntu-noble-24.04-amd64-server-20261211 (A005
+  verified by plan output). IMDSv2 required. Data volume mount via
+  user_data fstab UUID at /mnt/nse-rag-data (mkfs only if blank).
+- Saved plan: /tmp/f007.tfplan (local only). NO apply performed —
+  awaiting explicit operator approval of this reviewed plan (T005 gate).
+- Not yet verified: actual provisioning, SSH reachability, EBS mount,
+  Linux litmus (T006-T010). Plan-green is not deployment success.
