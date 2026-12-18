@@ -52,3 +52,35 @@ Implementation history, decisions, evidence. Task status lives only in the TODO.
   awaiting explicit operator approval of this reviewed plan (T005 gate).
 - Not yet verified: actual provisioning, SSH reachability, EBS mount,
   Linux litmus (T006-T010). Plan-green is not deployment success.
+
+## 2026-12-18 — Applied; Linux litmus partial (T010 gated)
+
+- Operator approved apply. `terraform apply /tmp/f007.tfplan`:
+  5 added, 0 changed, 0 destroyed. Instance i-034bd6ce22c286f83
+  (t3.small, ap-south-1a), public IP/DNS in tfstate outputs, data volume
+  vol-0974af37315b240ea 12 GiB. SG sg-05e785588ed72b4da verified via AWS
+  CLI: single ingress tcp/22 from 0.0.0.0/0 (A002 override).
+- BUG FOUND + fixed live: cloud-init `scripts_user` failed —
+  "/dev/sdf does not exist". Nitro exposes the volume as NVMe
+  (nvme1n1, blank 12 GiB). Hypothesis (device-name mapping) confirmed by
+  lsblk + cloud-init log. Manual mount done (mkfs.ext4 on verified blank
+  nvme1n1, fstab UUID, /mnt/nse-rag-data, 12G ~1% used). Terraform
+  user_data patched to discover nvme*n1/sdf excluding root disk;
+  `plan` shows 1 in-place user_data change — apply of that fix is
+  approval-gated (AGENTS.md), pending operator.
+- DISCLOSURE: repo rsync to the instance inadvertently included the
+  root `.env` (rsync of ./ without a .env exclude; 251 bytes, contents
+  never read/printed). App does not auto-load .env (no dotenv in src),
+  so keys were not used. Awaiting operator decision: use it for T010
+  credentialed queries on-instance, or delete it from the instance and
+  run queries locally (A009).
+- Litmus (on-instance, /mnt/nse-rag-data/work/nse-rag, x86_64):
+  transfer 3.0 GB (data 2.8 GiB; EBS 26% used). First `uv sync --locked`
+  FAILED: pystemmer build needs `cc`. Fix: apt install build-essential
+  (instance setup only, no code change). Retry OK: Python 3.14.11.
+  `IS_TESTING=1 uv run pytest -q` -> 35 passed in 10.83s, no OOM (1.9 GiB).
+  Parity (MockEmbedding, offline): chroma_count=36853, bm25_nodes=36853,
+  index_node_count=36853, PARITY_OK=True. No re-ingest performed.
+- Not yet verified: T010 queries in dense/hybrid/hybrid-rerank (needs
+  OpenAI/Cohere keys — gated above); mount persistence across
+  stop/start (needs the pending user_data apply + restart).

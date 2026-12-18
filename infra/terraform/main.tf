@@ -104,11 +104,21 @@ resource "aws_instance" "this" {
     #!/bin/bash
     set -euo pipefail
     MOUNT_POINT="${var.data_mount_point}"
-    DEVICE="/dev/sdf"
+    # Nitro instances expose EBS as NVMe (e.g. nvme1n1), not /dev/sdf.
+    # F007 live bug 2026-12-18: /dev/sdf script failed, volume stayed blank.
+    ROOT_DISK=$(lsblk -no PKNAME "$(findmnt -n -o SOURCE /)" | head -1)
+    DEVICE=""
     for i in $(seq 1 30); do
-      [ -b "$DEVICE" ] && break
+      for CAND in /dev/nvme1n1 /dev/nvme2n1 /dev/nvme3n1 /dev/sdf /dev/sdh; do
+        if [ -b "$CAND" ] && [ "$(basename "$CAND")" != "$ROOT_DISK" ]; then
+          DEVICE="$CAND"
+          break
+        fi
+      done
+      [ -n "$DEVICE" ] && break
       sleep 1
     done
+    [ -n "$DEVICE" ] || { echo "data volume device not found" >&2; exit 1; }
     mkdir -p "$MOUNT_POINT"
     if ! blkid "$DEVICE" >/dev/null 2>&1; then
       mkfs.ext4 -q "$DEVICE"
