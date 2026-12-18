@@ -1,0 +1,202 @@
+# F007: smallest practical EC2 + EBS environment for NSE RAG (R001-R004, R006).
+# IAM: EC2 instance role with read-only Secrets Manager access to nse-rag/*
+# only (plan A011, supersedes A003). SSH ingress is open to 0.0.0.0/0
+# per explicit operator override 2026-12-18 — this deviates from R001 and
+# is recorded in docs/007-aws-infrastructure-plan.md (A002).
+
+data "aws_caller_identity" "current" {}
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "root-device-type"
+    values = ["ebs"]
+  }
+}
+
+data "aws_vpc" "default" {
+  default = true
+}
+
+data "aws_subnet" "default" {
+  vpc_id            = data.aws_vpc.default.id
+  availability_zone = var.availability_zone
+}
+
+resource "aws_key_pair" "this" {
+  key_name   = var.key_name
+  public_key = file(pathexpand(var.ssh_public_key_path))
+}
+
+resource "aws_security_group" "ssh" {
+  name        = "nse-rag-f007-ssh"
+  description = "F007 SSH access (operator override: open, see plan A002)"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    description = "SSH - open to internet per operator override 2026-12-18 (contradicts R001)"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Allow all outbound (apt, uv, rsync during F007 litmus)"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_ebs_volume" "data" {
+  availability_zone = var.availability_zone
+  size              = var.data_volume_size_gib
+  type              = "gp3"
+  encrypted         = true
+
+  tags = {
+    Name = "nse-rag-f007-data"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "aws_instance" "this" {
+  ami                         = data.aws_ami.ubuntu.id
+  instance_type               = var.instance_type
+  key_name                    = aws_key_pair.this.key_name
+  iam_instance_profile        = aws_iam_instance_profile.ec2.name
+  subnet_id                   = data.aws_subnet.default.id
+  vpc_security_group_ids      = [aws_security_group.ssh.id]
+  associate_public_ip_address = true
+
+  root_block_device {
+    volume_size           = var.root_volume_size_gib
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  user_data = <<-EOT
+    #!/bin/bash
+    set -euo pipefail
+    MOUNT_POINT="${var.data_mount_point}"
+    # Nitro instances expose EBS as NVMe (e.g. nvme1n1), not /dev/sdf.
+    # F007 live bug 2026-12-18: /dev/sdf script failed, volume stayed blank.
+    ROOT_DISK=$(lsblk -no PKNAME "$(findmnt -n -o SOURCE /)" | head -1)
+    DEVICE=""
+    for i in $(seq 1 30); do
+      for CAND in /dev/nvme1n1 /dev/nvme2n1 /dev/nvme3n1 /dev/sdf /dev/sdh; do
+        if [ -b "$CAND" ] && [ "$(basename "$CAND")" != "$ROOT_DISK" ]; then
+          DEVICE="$CAND"
+          break
+        fi
+      done
+      [ -n "$DEVICE" ] && break
+      sleep 1
+    done
+    [ -n "$DEVICE" ] || { echo "data volume device not found" >&2; exit 1; }
+    mkdir -p "$MOUNT_POINT"
+    if ! blkid "$DEVICE" >/dev/null 2>&1; then
+      mkfs.ext4 -q "$DEVICE"
+    fi
+    UUID=$(blkid -s UUID -o value "$DEVICE")
+    grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $MOUNT_POINT ext4 defaults,nofail 0 2" >> /etc/fstab
+    mount "$MOUNT_POINT" || mount -a
+    chown ubuntu:ubuntu "$MOUNT_POINT"
+  EOT
+
+  tags = {
+    Name = "nse-rag-f007"
+  }
+}
+
+resource "aws_volume_attachment" "data" {
+  device_name = "/dev/sdf"
+  volume_id   = aws_ebs_volume.data.id
+  instance_id = aws_instance.this.id
+  # Standalone aws_ebs_volume is not deleted with the instance (A004).
+  stop_instance_before_detaching = true
+}
+
+# --- R006/A011: Secrets Manager + read-only EC2 instance role ---------------
+# Terraform creates the empty secret containers only. Secret VALUES are
+# seeded out-of-band by the operator from the local (gitignored) .env via
+# the AWS CLI on the operator machine, so values never enter Terraform
+# state/code/Git and .env is never copied to EC2.
+resource "aws_secretsmanager_secret" "app" {
+  for_each = var.secret_names
+
+  name                    = each.value
+  description             = "NSE RAG runtime credential (value seeded out-of-band; see docs/007-aws-infrastructure-plan.md A011)"
+  recovery_window_in_days = 7
+}
+
+resource "aws_iam_role" "ec2" {
+  name = "nse-rag-f007-ec2"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "AllowEC2AssumeRole"
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+# Least privilege: GetSecretValue only, only on nse-rag/* secrets in this
+# region/account. The trailing /* covers Secrets Manager's random ARN
+# suffix (e.g. ...:secret:nse-rag/openai-api-key-AbCdEf). No write/delete,
+# no ListSecrets, no other services.
+# Inline role policy (not a managed policy): the operator user lacks
+# iam:CreatePolicy (apply failure 2026-12-18, see journal), while
+# iam:PutRolePolicy on this role is the authorized path. Same policy
+# document/scope as the abandoned managed-policy design.
+resource "aws_iam_role_policy" "secrets_read" {
+  name = "nse-rag-f007-secrets-read"
+  role = aws_iam_role.ec2.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "AllowGetNseRagSecrets"
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue"]
+      Resource = ["arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:nse-rag/*"]
+    }]
+  })
+}
+
+resource "aws_iam_instance_profile" "ec2" {
+  name = "nse-rag-f007-ec2"
+  role = aws_iam_role.ec2.name
+}

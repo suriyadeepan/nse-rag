@@ -30,6 +30,8 @@ cp -n .env.example .env
 
 Edit `.env` and set `OPENAI_API_KEY`. Set `COHERE_API_KEY` to enable reranking. Keep `.env` private; it is ignored by Git. Commands below load it through `uv`.
 
+On EC2 (F007), `.env` is **never** copied to the instance. Secrets live in AWS Secrets Manager as `nse-rag/openai-api-key` and `nse-rag/cohere-api-key`, readable only by the instance role (`secretsmanager:GetSecretValue` on `nse-rag/*`). Run commands through the startup loader, which injects them as environment variables without logging or persisting values: `python3 infra/ec2/load_secrets.py -- uv run nse-rag query "..." --mode hybrid` (add `--check-only` for a names-only smoke check). See `docs/007-aws-infrastructure-plan.md` (R006/A011).
+
 If your corpus is not already present, use the existing downloader separately. It obtains listing/detail information from `exchangecirculars.com` and may extract PDFs from ZIP responses. RAG ingestion itself uses only local files.
 
 ## Build the full local index

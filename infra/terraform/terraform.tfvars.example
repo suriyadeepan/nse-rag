@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (gitignored) and adjust. Never commit tfvars/state.
+region              = "ap-south-1"
+availability_zone   = "ap-south-1a"
+instance_type       = "t3.small"
+key_name            = "nse-rag-f007"
+ssh_public_key_path = "~/.ssh/id_ed25519_nse_aws.pub"
+root_volume_size_gib = 10
+data_volume_size_gib = 12
+data_mount_point     = "/mnt/nse-rag-data"
