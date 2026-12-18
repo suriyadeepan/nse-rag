@@ -87,8 +87,11 @@ def sign_headers(method: str, url: str, body: bytes, region: str, creds: dict, n
     amzdate = now.strftime("%Y%m%dT%H%M%SZ")
     datestamp = now.strftime("%Y%m%d")
     payload_hash = hashlib.sha256(body).hexdigest()
-    signed_headers = "content-type;host;x-amz-date"
-    canonical_headers = "content-type:application/x-amz-json-1.1\nhost:" + host + "\nx-amz-date:" + amzdate + "\n"
+    signed_headers = "content-type;host;x-amz-date;x-amz-target"
+    canonical_headers = (
+        "content-type:application/x-amz-json-1.1\nhost:" + host
+        + "\nx-amz-date:" + amzdate + "\nx-amz-target:secretsmanager.GetSecretValue\n"
+    )
     canonical_request = "\n".join([method, "/", "", canonical_headers, signed_headers, payload_hash])
     scope = datestamp + "/" + region + "/" + service + "/aws4_request"
     string_to_sign = "\n".join([
@@ -105,6 +108,7 @@ def sign_headers(method: str, url: str, body: bytes, region: str, creds: dict, n
     headers = {
         "Content-Type": "application/x-amz-json-1.1",
         "X-Amz-Date": amzdate,
+        "X-Amz-Target": "secretsmanager.GetSecretValue",
         "Authorization": (
             "AWS4-HMAC-SHA256 Credential=" + creds["access_key"] + "/" + scope
             + ", SignedHeaders=" + signed_headers + ", Signature=" + signature

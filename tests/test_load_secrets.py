@@ -24,7 +24,8 @@ def test_sign_headers_sigv4_shape():
     headers = mod.sign_headers("POST", "https://secretsmanager.ap-south-1.amazonaws.com/", body, "ap-south-1", CREDS, NOW)
     assert headers["X-Amz-Date"] == "20261218T000000Z"
     assert headers["Authorization"].startswith("AWS4-HMAC-SHA256 Credential=AKIAEXAMPLE/20261218/ap-south-1/secretsmanager/aws4_request")
-    assert "SignedHeaders=content-type;host;x-amz-date" in headers["Authorization"]
+    assert "SignedHeaders=content-type;host;x-amz-date;x-amz-target" in headers["Authorization"]
+    assert headers["X-Amz-Target"] == "secretsmanager.GetSecretValue"
     assert headers["X-Amz-Security-Token"] == "sessiontoken"
     again = mod.sign_headers("POST", "https://secretsmanager.ap-south-1.amazonaws.com/", body, "ap-south-1", CREDS, NOW)
     assert again["Authorization"] == headers["Authorization"]
