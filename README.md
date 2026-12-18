@@ -4,6 +4,9 @@
 
 A RAG tool to search downloaded exchange circular PDF/metadata collection with dense or hybrid retrieval and generating answers with inspectable PDF citations. The collection is not guaranteed to contain only NSE circulars.
 Read my [comprehensive blog](https://suriyadeepan.github.io/2026-11-27-building-nse-circular-intelligence-assistant/) on this.
+
+> **☁️ Now running completely on AWS.** The deployed nse-rag service no longer runs offline on a local machine. It runs end-to-end on AWS (ap-south-1): an immutable Docker image in Amazon ECR, a single EC2 instance (t3.small, Ubuntu 24.04) serving the FastAPI app, the Chroma/BM25 index and corpus on a persistent EBS volume, and OpenAI/Cohere credentials fetched at startup from AWS Secrets Manager by the instance role — `.env` never leaves the operator's machine and is never copied to EC2. The container binds to `127.0.0.1:8000` only, so access is via an SSH tunnel. See [Containerized service on EC2](#containerized-service-on-ec2) and [Runtime operations (F07.3)](#runtime-operations-f073) below. (The local CLI in this README remains for development, ingestion and evaluation.)
+
 ## Architecture
 
 ![](images/ingestion-pipeline.png)
