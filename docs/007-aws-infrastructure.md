@@ -116,3 +116,9 @@ Implementation history, decisions, evidence. Task status lives only in the TODO.
 - T010 queries (instance, loader-injected env, question "Which trading requirements changed?"): first attempts failed at OpenAI embeddings with HTTP 429 "You have no credits remaining" (dense EXIT=1 after SDK retries; hybrid 16x 429 same error) — billing, not AWS/secrets. Operator topped up credits; rerank run then succeeded mid-retry (3x 429 → embeddings 200 → Cohere rerank 200 → chat 200 x2, EXIT=0). Clean re-runs: dense EXIT=0 (1127-line log, 3x 200 OK, 0x 429), hybrid EXIT=0 (1074 lines, 3x 200, 0x 429), hybrid-rerank EXIT=0 (1148 lines, 4x 200 incl. Cohere). All printed cited answers. NOTE: `uv` must be invoked by absolute path on this SSH PATH (`/home/ubuntu/.local/bin/uv`); bare `uv` resolves to missing `/snap/bin/uv`.
 - Final `terraform plan`: No changes. fmt/validate clean.
 - Still open (unchanged): pre-existing inadvertent on-instance `.env` remains unused/untouched pending operator-directed removal decision; T011/T012 (journal close-out/converge/merge) not in this task.
+
+## 2026-12-18 — Inadvertent on-instance `.env` deleted (local `.env` untouched)
+
+- Operator directed deletion of the instance copy only. Why it existed: the 2026-12-18 Linux litmus rsync transferred `./` without a `.env` exclude, inadvertently including the root `.env` (251 bytes; contents never read/printed/used — disclosed earlier, unused by the Secrets Manager design).
+- Action: located exactly one copy (`/mnt/nse-rag-data/work/nse-rag/.env`, search excluded `.venv`), deleted it remotely, re-searched `/mnt/nse-rag-data` + `/home/ubuntu`: 0 `.env` files remain. Local `.env` on the operator machine untouched (verified size/mtime unchanged, stat only).
+- Post-delete independence check: `python3 infra/ec2/load_secrets.py --check-only` on the instance still reports both secrets OK, exit 0 — runtime secrets come solely from AWS Secrets Manager via the instance role.

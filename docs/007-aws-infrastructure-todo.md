@@ -16,6 +16,6 @@ Canonical task/status source. Branch: `feat/aws-infra` (cut from main d7b514b).
 - [ ] T012 Converge: lint/tests per AGENTS.md exact commands; commit per completed TODO; push
 - [x] T013 R006/A011 Terraform COMPLETE 2026-12-18: inline `aws_iam_role_policy.secrets_read` (managed-policy design abandoned — operator lacks `iam:CreatePolicy`; `list-role-policies` gate authorized, plan exactly 1 add/0/0, apply OK). Final plan: no changes. Secrets+role+profile+instance from prior partial apply all in state
 - [x] T014 EC2 startup loader `infra/ec2/load_secrets.py` (stdlib SigV4 + IMDSv2, `--check-only`, values env-only) + `tests/test_load_secrets.py` — 8 passed locally; live fetch unverified until T015
-- [ ] T015 Seeding + loader check + T010 queries DONE 2026-12-18 (values put from local `.env` on operator machine only; `--check-only` OK/OK on instance). Remaining sub-item only: operator-directed removal decision for pre-existing inadvertent `.env`
+- [x] T015 Seeding + loader check + T010 queries DONE 2026-12-18 (values put from local `.env` on operator machine only; `--check-only` OK/OK; T010 verified). Inadvertent on-instance `.env` DELETED 2026-12-18 at operator direction (local `.env` untouched; post-delete loader check still OK)
 
 Phase gates: T013 policy blocker resolved via inline role policy (2026-12-18). T010 verified. Access Analyzer `validate-policy` denied for operator user (see journal) — IAM scope verified from applied policy document instead.
