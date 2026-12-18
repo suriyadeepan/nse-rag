@@ -1,7 +1,10 @@
-# F007: smallest practical EC2 + EBS environment for NSE RAG (R001-R004).
-# No IAM role/policy in F007 (plan A003). SSH ingress is open to 0.0.0.0/0
+# F007: smallest practical EC2 + EBS environment for NSE RAG (R001-R004, R006).
+# IAM: EC2 instance role with read-only Secrets Manager access to nse-rag/*
+# only (plan A011, supersedes A003). SSH ingress is open to 0.0.0.0/0
 # per explicit operator override 2026-12-18 — this deviates from R001 and
 # is recorded in docs/007-aws-infrastructure-plan.md (A002).
+
+data "aws_caller_identity" "current" {}
 
 data "aws_ami" "ubuntu" {
   most_recent = true
@@ -83,6 +86,7 @@ resource "aws_instance" "this" {
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = var.instance_type
   key_name                    = aws_key_pair.this.key_name
+  iam_instance_profile        = aws_iam_instance_profile.ec2.name
   subnet_id                   = data.aws_subnet.default.id
   vpc_security_group_ids      = [aws_security_group.ssh.id]
   associate_public_ip_address = true
@@ -140,4 +144,60 @@ resource "aws_volume_attachment" "data" {
   instance_id = aws_instance.this.id
   # Standalone aws_ebs_volume is not deleted with the instance (A004).
   stop_instance_before_detaching = true
+}
+
+# --- R006/A011: Secrets Manager + read-only EC2 instance role ---------------
+# Terraform creates the empty secret containers only. Secret VALUES are
+# seeded out-of-band by the operator from the local (gitignored) .env via
+# the AWS CLI on the operator machine, so values never enter Terraform
+# state/code/Git and .env is never copied to EC2.
+resource "aws_secretsmanager_secret" "app" {
+  for_each = var.secret_names
+
+  name                    = each.value
+  description             = "NSE RAG runtime credential (value seeded out-of-band; see docs/007-aws-infrastructure-plan.md A011)"
+  recovery_window_in_days = 7
+}
+
+resource "aws_iam_role" "ec2" {
+  name = "nse-rag-f007-ec2"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "AllowEC2AssumeRole"
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+# Least privilege: GetSecretValue only, only on nse-rag/* secrets in this
+# region/account. The trailing /* covers Secrets Manager's random ARN
+# suffix (e.g. ...:secret:nse-rag/openai-api-key-AbCdEf). No write/delete,
+# no ListSecrets, no other services.
+resource "aws_iam_policy" "secrets_read" {
+  name        = "nse-rag-f007-secrets-read"
+  description = "Read-only access to nse-rag/* Secrets Manager secrets for the F007 EC2 instance (R006/A011)."
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "AllowGetNseRagSecrets"
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue"]
+      Resource = ["arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:nse-rag/*"]
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "secrets_read" {
+  role       = aws_iam_role.ec2.name
+  policy_arn = aws_iam_policy.secrets_read.arn
+}
+
+resource "aws_iam_instance_profile" "ec2" {
+  name = "nse-rag-f007-ec2"
+  role = aws_iam_role.ec2.name
 }

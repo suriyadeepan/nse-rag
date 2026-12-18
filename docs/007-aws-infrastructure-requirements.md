@@ -72,12 +72,41 @@ Tool availability recheck (2026-12-18, autopilot preflight):
 - Terraform skill / IAM Policy Validator: not present → Access Analyzer
   fallback for any future custom policy (none in F007, see plan A003).
 
+### R006 — Secrets Manager (added 2026-12-18, supersedes A003/A009)
+
+- Runtime secrets live in AWS Secrets Manager, never in a `.env` file on
+  EC2. Terraform creates the empty secret containers named
+  `nse-rag/openai-api-key` and `nse-rag/cohere-api-key`; the operator seeds
+  values out-of-band from the local `.env` via the AWS CLI on the operator
+  machine. Values never enter Terraform state/code, Git, or instance files.
+- The EC2 instance role (attached via instance profile) has read-only
+  access only: `secretsmanager:GetSecretValue` on
+  `arn:aws:secretsmanager:ap-south-1:<account>:secret:nse-rag/*`.
+  No write/delete/ListSecrets permissions.
+- EC2 startup/configuration retrieves secrets at run time
+  (`infra/ec2/load_secrets.py`, stdlib-only, IMDSv2 instance-role
+  credentials, SigV4) and exposes them only as environment variables of
+  the child process. Secret values are never logged or persisted.
+- `.env` remains local-only: gitignored, and excluded from every
+  deployment transfer (rsync must use `--exclude='.env'`).
+- Disclosure carried forward: an earlier litmus rsync inadvertently
+  included the root `.env` on the instance (contents never read/printed/
+  used). That pre-existing file is NOT used by the Secrets Manager design
+  and is flagged for operator-directed removal; it is not deleted as part
+  of an apply without explicit operator approval.
+
 ## Acceptance criteria
 
 - EC2 reachable through intended network rules.
 - EBS mounted with sufficient capacity for PDFs, metadata, index, runtime.
 - Terraform passes fmt, validate, plan review.
-- IAM policies validated, least-privilege (vacuous in F007 if none, A003).
+- IAM policies validated, least-privilege: Secrets Manager read-only
+  `GetSecretValue` on `nse-rag/*` only (R006/A011); Access Analyzer
+  validation attempted (unavailable to operator user — see journal).
+- Secrets Manager containers exist with the `nse-rag/` prefix; values
+  seeded from local `.env` out-of-band; `.env` absent from Git and from
+  all future deployment transfers; EC2 startup loader fetches secrets
+  without logging/persisting values (`--check-only` smoke).
 - Linux x86_64 dependency install and automated tests pass.
 - Existing index opens with Chroma/BM25 node-ID parity intact.
 - Representative queries work in all three retrieval modes.

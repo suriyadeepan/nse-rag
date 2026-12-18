@@ -16,14 +16,29 @@ encrypted, `prevent_destroy` via lifecycle where compatible) +
 `aws_volume_attachment` at `/dev/sdf`, mounted at `/mnt/nse-rag-data` via
 fstab entry in `user_data` (device UUID from instance metadata script is
 non-deterministic — mount by volume device name with `nofail`).
-P001.3 No IAM role/policy in F007 (A003). No S3 backend. Local state.
+P001.3 IAM + Secrets Manager per R006/A011 (supersedes A003): EC2 instance
+role/profile with `secretsmanager:GetSecretValue` on
+`arn:aws:secretsmanager:<region>:<account>:secret:nse-rag/*` only;
+Terraform-managed empty secrets `nse-rag/openai-api-key` +
+`nse-rag/cohere-api-key` (values seeded out-of-band, never in TF state).
+No S3 backend. Local state.
 P001.4 Static gates: `terraform fmt -check -diff`, `validate`, `plan`
 (reviewed by operator before any apply).
 P001.5 Apply gate: separate explicit approval after plan review.
 P001.6 Linux litmus on the instance: install uv, rsync repo (no `.venv`,
-no secrets) + `data/` (2.8 GiB measured) to EBS mount; `uv sync --locked`;
+`--exclude='.env'` mandatory) + `data/` (2.8 GiB measured) to EBS mount;
+`uv sync --locked`;
 `uv run pytest -q`; parity check script (existing eval parity approach);
-representative queries (A007 credential gate).
+representative queries via Secrets Manager loader (A011, P001.8).
+P001.8 Secrets seeding (AFTER approved apply, operator machine only):
+seed each value from local `.env` without printing it, e.g. read the value
+in Python and call `aws secretsmanager put-secret-value --secret-id
+nse-rag/openai-api-key --secret-string <value>` / `create-secret` if the
+container is absent. Then on EC2: `python3 infra/ec2/load_secrets.py
+--check-only` (names/OK only), then queries as
+`python3 infra/ec2/load_secrets.py -- uv run nse-rag query ...`.
+`.env` is never copied to EC2 — not even temporarily, and not deleted
+afterwards as a transfer mechanism.
 P001.7 Record commands/results separately in journal; smoke-verify SSH-only
 reachability, mount persistence across stop/start if operator approves.
 
@@ -36,9 +51,9 @@ reachability, mount persistence across stop/start if operator approves.
   admin-IP options. This CONTRADICTS R001 ("restrict SSH to administrator
   IP"); deviation accepted by operator, recorded here + journal. Key-only
   auth (no password). No 80/443 until F07.2. Egress: allow-all (apt/uv/rsync).
-- A003 No IAM instance role or custom policy in F007 — nothing needs AWS
-  APIs yet (deviation from R004 "required IAM resources": none required;
-  ECR-pull role arrives in F008/F07.2 with Access Analyzer validation).
+- A003 SUPERSEDED by A011 (2026-12-18): originally no IAM role (nothing
+  needed AWS APIs yet). Operator-directed redesign adds a read-only
+  Secrets Manager instance role (R006).
 - A004 Volumes: root gp3 10 GiB encrypted `delete_on_termination=true`;
   data gp3 12 GiB encrypted `delete_on_termination=false` (preserve data).
   12 GiB fits measured 2.8 GiB corpus; both sizes are variables.
@@ -52,12 +67,21 @@ reachability, mount persistence across stop/start if operator approves.
   (see A002 override). No personal IP recorded in tfvars/code.
 - A008 Provider: `hashicorp/aws` `>= 6.0, < 7.0` (registry latest 6.75.0
   at plan time; lock file pins exact). Terraform CLI v1.17.2 local.
-- A009 Litmus credentials: parity + offline checks on EC2; credentialed
-  queries (OpenAI/Cohere) run with keys only if operator explicitly
-  approves placing `.env` on the instance — otherwise run locally
-  against the same index and correlate. No secrets transmitted by default.
+- A009 SUPERSEDED by A011 (2026-12-18): credentialed queries must NOT use
+  a `.env` copied to the instance (even temporarily). Secrets come from
+  Secrets Manager via the instance role; see R006.
 - A010 Public IPv4: auto-assigned; released on stop (EBS data persists).
   Elastic IP deferred (cost) until F07.2 need is proven.
+- A011 Secrets Manager (2026-12-18, operator-directed): secrets
+  `nse-rag/openai-api-key` + `nse-rag/cohere-api-key` (R006 naming);
+  Terraform creates empty containers + EC2 role/profile/policy
+  (`GetSecretValue` on `...:secret:nse-rag/*` only, no write/delete).
+  Values seeded out-of-band from local `.env` on the operator machine
+  after approved apply; loader `infra/ec2/load_secrets.py` exposes them
+  as env vars only (never logged/persisted). `.env` excluded from Git
+  and all transfers (`--exclude='.env'`). Pre-existing inadvertent
+  on-instance `.env` (journal disclosure) is unused by this design and
+  flagged for operator-directed removal — not deleted without approval.
 
 ## Compatibility matrix
 
@@ -67,6 +91,8 @@ reachability, mount persistence across stop/start if operator approves.
 | Python 3.14 + `uv.lock` on Ubuntu 24.04 | UNKNOWN | litmus P001.6; uv installs managed Python |
 | chromadb/BM25 native wheels amd64 | UNKNOWN | litmus P001.6 (local host is arm64 macOS — not evidence) |
 | 2 GiB RAM for pytest/Chroma load | RISK | possible OOM; no swap in spec — escalate if hit, do not silently add |
+| Stdlib SigV4 loader on instance (no aws-cli/boto3) | UNKNOWN→tested-locally | `tests/test_load_secrets.py` (mocked HTTP) passes locally; live IMDS/Secrets Manager fetch unverified until approved apply + seeding |
+| Operator IAM can seed secret values | ASSUMED | `describe-secret`/`get-secret-value` on absent secrets return ResourceNotFound (authorized), not AccessDenied; `ListSecrets`/`accessanalyzer:ValidatePolicy` are denied. Actual put/create on seeded apply = unverified |
 
 ## Risks / mitigations
 
@@ -77,10 +103,12 @@ reachability, mount persistence across stop/start if operator approves.
 
 ## Affected files
 
-New: `infra/terraform/*.tf`, `terraform.tfvars.example`, `.gitignore`
-additions (state/tfvars), `docs/007-aws-infrastructure*.md`.
-No application code changes expected; litmus fixes, if any, are scoped
-compatibility fixes with regression tests.
+New/changed: `infra/terraform/*.tf` (IAM role/profile/policy, Secrets
+Manager containers, instance profile), `infra/ec2/load_secrets.py`,
+`tests/test_load_secrets.py`, README EC2-secrets note,
+`docs/007-aws-infrastructure*.md`. `.gitignore` already ignores `.env`,
+state and tfvars (unchanged). No application-code changes: the loader
+injects env vars for the existing CLI unchanged.
 
 ## Acceptance validation
 

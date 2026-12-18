@@ -45,3 +45,12 @@ variable "data_mount_point" {
   type        = string
   default     = "/mnt/nse-rag-data"
 }
+
+variable "secret_names" {
+  description = "Secrets Manager secret names (empty containers created by Terraform; values are seeded out-of-band from the operator's local .env and never enter Terraform state, Git, or the EC2 instance as a file). The instance role may only GetSecretValue on nse-rag/* (R006/A011)."
+  type        = set(string)
+  default = [
+    "nse-rag/openai-api-key",
+    "nse-rag/cohere-api-key",
+  ]
+}

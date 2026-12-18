@@ -39,3 +39,16 @@ output "ssh_command" {
   description = "SSH using the dedicated local private key (never committed)."
   value       = "ssh -i ~/.ssh/id_ed25519_nse_aws ubuntu@${aws_instance.this.public_dns}"
 }
+
+output "instance_role_name" {
+  value = aws_iam_role.ec2.name
+}
+
+output "secret_names" {
+  description = "Secrets Manager secret names to seed out-of-band from the local .env (values never in Terraform)."
+  value       = sort(tolist(var.secret_names))
+}
+
+output "secrets_read_policy_arn" {
+  value = aws_iam_policy.secrets_read.arn
+}

@@ -11,8 +11,11 @@ Canonical task/status source. Branch: `feat/aws-infra` (cut from main d7b514b).
 - [x] T007 Rsync repo + data/ to EBS (3.0 GB; NOTE .env inadvertently included, unused — see journal); uv sync --locked OK after apt build-essential (pystemmer/cc)
 - [x] T008 `IS_TESTING=1 uv run pytest -q` on instance — 35 passed, 10.83s (separate from local/CI)
 - [x] T009 Parity: chroma=36853 bm25=36853 PARITY_OK=True (no re-ingest)
-- [ ] T010 Representative queries dense/hybrid/hybrid-rerank (A009 credential gate — awaiting operator decision on on-instance .env)
+- [ ] T010 Representative queries dense/hybrid/hybrid-rerank — NOW via Secrets Manager loader (A011/R006); blocked on approved apply (T013) + out-of-band seeding (T015). The inadvertent on-instance `.env` must NOT be used.
 - [ ] T011 Journal evidence, state-backup note, follow-ups for F07.2 (443/HTTPS, ECR role, EIP?)
 - [ ] T012 Converge: lint/tests per AGENTS.md exact commands; commit per completed TODO; push
+- [x] T013 R006/A011 Terraform: Secrets Manager containers (`nse-rag/openai-api-key`, `nse-rag/cohere-api-key`) + EC2 role/profile, `GetSecretValue` on `nse-rag/*` only. fmt/validate OK; plan 6 add/1 change/0 destroy saved /tmp/f007-sm.tfplan. APPLY AWAITING explicit operator approval (also carries pending NVMe user_data fix)
+- [x] T014 EC2 startup loader `infra/ec2/load_secrets.py` (stdlib SigV4 + IMDSv2, `--check-only`, values env-only) + `tests/test_load_secrets.py` — 8 passed locally; live fetch unverified until T015
+- [ ] T015 After approved apply: seed secret values from local `.env` on operator machine (never print/copy to EC2); on instance run loader `--check-only`, then T010 queries; operator-directed removal decision for pre-existing inadvertent `.env`
 
-Phase gates: T005 blocked on T004 review + approval. T010 blocked on A009.
+Phase gates: T005 blocked on T004 review + approval. T010/T015 blocked on approved T013 apply. Access Analyzer `validate-policy` denied for operator user (see journal) — IAM scope verified structurally from planned policy instead.
