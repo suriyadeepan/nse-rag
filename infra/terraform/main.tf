@@ -177,9 +177,13 @@ resource "aws_iam_role" "ec2" {
 # region/account. The trailing /* covers Secrets Manager's random ARN
 # suffix (e.g. ...:secret:nse-rag/openai-api-key-AbCdEf). No write/delete,
 # no ListSecrets, no other services.
-resource "aws_iam_policy" "secrets_read" {
-  name        = "nse-rag-f007-secrets-read"
-  description = "Read-only access to nse-rag/* Secrets Manager secrets for the F007 EC2 instance (R006/A011)."
+# Inline role policy (not a managed policy): the operator user lacks
+# iam:CreatePolicy (apply failure 2026-12-18, see journal), while
+# iam:PutRolePolicy on this role is the authorized path. Same policy
+# document/scope as the abandoned managed-policy design.
+resource "aws_iam_role_policy" "secrets_read" {
+  name = "nse-rag-f007-secrets-read"
+  role = aws_iam_role.ec2.id
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -190,11 +194,6 @@ resource "aws_iam_policy" "secrets_read" {
       Resource = ["arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:nse-rag/*"]
     }]
   })
-}
-
-resource "aws_iam_role_policy_attachment" "secrets_read" {
-  role       = aws_iam_role.ec2.name
-  policy_arn = aws_iam_policy.secrets_read.arn
 }
 
 resource "aws_iam_instance_profile" "ec2" {

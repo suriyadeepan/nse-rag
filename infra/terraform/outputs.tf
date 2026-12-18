@@ -49,6 +49,6 @@ output "secret_names" {
   value       = sort(tolist(var.secret_names))
 }
 
-output "secrets_read_policy_arn" {
-  value = aws_iam_policy.secrets_read.arn
+output "secrets_read_inline_policy_name" {
+  value = aws_iam_role_policy.secrets_read.name
 }

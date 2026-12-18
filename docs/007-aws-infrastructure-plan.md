@@ -82,6 +82,13 @@ reachability, mount persistence across stop/start if operator approves.
   and all transfers (`--exclude='.env'`). Pre-existing inadvertent
   on-instance `.env` (journal disclosure) is unused by this design and
   flagged for operator-directed removal — not deleted without approval.
+- A012 Inline policy supersedes managed policy (2026-12-18,
+  operator-directed): the managed `aws_iam_policy` + attachment design
+  failed at apply (`iam:CreatePolicy` denied for `nse_rag_user`).
+  Replaced with a single inline `aws_iam_role_policy` on the EC2 role —
+  identical document/scope (`GetSecretValue` on `nse-rag/*` only).
+  Gate: `iam:list-role-policies` authorized; plan exactly 1 add/0/0;
+  apply OK. No operator permission changes made.
 
 ## Compatibility matrix
 
