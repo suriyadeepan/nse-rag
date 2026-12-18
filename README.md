@@ -118,3 +118,25 @@ git push origin v0.1.0
 ```
 
 Confirm the GitHub Actions workflow succeeds and the GitHub Release contains the package files built from `dist/`. Use a new version tag for every release; do not move or overwrite an existing release tag.
+
+## Containerized service on EC2 (F008)
+
+The image (`Dockerfile`, `linux/amd64`, Python 3.14, locked via `uv.lock`) contains no corpus, index or secrets. At runtime the existing EBS index is mounted read-only and credentials are fetched from AWS Secrets Manager by the instance role through `infra/ec2/load_secrets.py` (see `infra/ec2/container_entrypoint.py`); `.env` never goes to EC2.
+
+```bash
+# operator machine: build, tag with the immutable commit SHA, push to ECR
+docker buildx build --platform linux/amd64 -t nse-rag:<git-sha> --load .
+aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin <account>.dkr.ecr.ap-south-1.amazonaws.com
+docker tag nse-rag:<git-sha> <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+docker push <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+
+# EC2 (instance role pulls; no stored AWS keys): EBS index at /mnt/nse-rag-data/work/nse-rag/data/index
+aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin <account>.dkr.ecr.ap-south-1.amazonaws.com
+docker pull <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+docker run -d --name nse-rag --restart unless-stopped -p 127.0.0.1:8000:8000 \
+  -e NSE_INDEX_DIR=/app/data/index \
+  -v /mnt/nse-rag-data/work/nse-rag/data/index:/app/data/index:ro \
+  <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+```
+
+Exposure is private by decision A003: the container binds to `127.0.0.1` on the instance only. Reach it with an SSH tunnel (`ssh -L 8000:127.0.0.1:8000 ...`), then open `http://127.0.0.1:8000/` or `POST /api/query` (`dense|hybrid|hybrid-rerank`, default `hybrid`); `GET /health` reports index readiness. No ingestion runs at startup.

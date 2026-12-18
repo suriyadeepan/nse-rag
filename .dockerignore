@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+data/
+dist/
+eval/
+docs/
+infra/terraform/
+*.tfstate*
+*.tfplan
+.DS_Store
+.pytest_cache

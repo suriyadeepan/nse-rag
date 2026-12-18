@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1
+FROM python:3.14-slim AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir uv
+WORKDIR /app
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --locked --no-dev --no-install-project
+COPY src ./src
+RUN uv sync --locked --no-dev
+
+FROM python:3.14-slim AS runtime
+RUN groupadd -r app && useradd -r -g app app
+WORKDIR /app
+COPY --from=builder /app/.venv /opt/venv
+COPY src ./src
+COPY infra/ec2/load_secrets.py infra/ec2/container_entrypoint.py ./infra/ec2/
+ENV PATH="/opt/venv/bin:$PATH" PYTHONPATH="/app/src" VIRTUAL_ENV="/opt/venv"
+USER app
+EXPOSE 8000
+ENTRYPOINT ["python3", "infra/ec2/container_entrypoint.py"]
