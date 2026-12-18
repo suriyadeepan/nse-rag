@@ -52,3 +52,12 @@ output "secret_names" {
 output "secrets_read_inline_policy_name" {
   value = aws_iam_role_policy.secrets_read.name
 }
+
+output "ecr_repository_url" {
+  description = "Private ECR repository for the F07.2 application image."
+  value       = aws_ecr_repository.app.repository_url
+}
+
+output "ecr_pull_inline_policy_name" {
+  value = aws_iam_role_policy.ecr_pull.name
+}

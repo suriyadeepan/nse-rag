@@ -2,7 +2,7 @@
 
 ![](images/screencast.gif)
 
-A RAG tool to search downloaded exchange circular PDF/metadata collection with dense or hybrid retrieval and generating answers with inspectable PDF citations. The collection is not guaranteed to contain only NSE circulars. 
+A RAG tool to search downloaded exchange circular PDF/metadata collection with dense or hybrid retrieval and generating answers with inspectable PDF citations. The collection is not guaranteed to contain only NSE circulars.
 Read my [comprehensive blog](https://suriyadeepan.github.io/2026-11-27-building-nse-circular-intelligence-assistant/) on this.
 ## Architecture
 
@@ -118,3 +118,34 @@ git push origin v0.1.0
 ```
 
 Confirm the GitHub Actions workflow succeeds and the GitHub Release contains the package files built from `dist/`. Use a new version tag for every release; do not move or overwrite an existing release tag.
+
+## Containerized service on EC2
+
+The image (`Dockerfile`, `linux/amd64`, Python 3.14, locked via `uv.lock`) contains no corpus, index or secrets. At runtime the existing EBS index is mounted read-only and credentials are fetched from AWS Secrets Manager by the instance role through `infra/ec2/load_secrets.py` (see `infra/ec2/container_entrypoint.py`); `.env` never goes to EC2.
+
+```bash
+# operator machine: build, tag with the immutable commit SHA, push to ECR
+docker buildx build --platform linux/amd64 -t nse-rag:<git-sha> --load .
+aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin <account>.dkr.ecr.ap-south-1.amazonaws.com
+docker tag nse-rag:<git-sha> <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+docker push <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+
+# EC2 (Docker via apt `docker.io`; no stored AWS keys — the instance role
+# pulls ECR and the container entrypoint fetches Secrets Manager values
+# via IMDSv2; Terraform sets http_put_response_hop_limit=2 for containers).
+# `uvx --from awscli` supplies the AWS CLI where none is installed:
+sudo apt-get update && sudo apt-get install -y docker.io
+sudo systemctl enable --now docker
+/home/ubuntu/.local/bin/uvx --from awscli aws ecr get-login-password --region ap-south-1 | sudo docker login --username AWS --password-stdin <account>.dkr.ecr.ap-south-1.amazonaws.com
+sudo docker pull <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+# --user must match the EBS file owner (ubuntu 1000:1000): Chroma's SQLite
+# opens the index read-write, so a read-only mount or foreign uid fails
+# with InternalError. The app only reads; it never ingests at startup.
+sudo docker run -d --name nse-rag --restart unless-stopped --user 1000:1000 \
+  -p 127.0.0.1:8000:8000 \
+  -e NSE_INDEX_DIR=/app/data/index \
+  -v /mnt/nse-rag-data/work/nse-rag/data/index:/app/data/index \
+  <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
+```
+
+Exposure is private by decision A003: the container binds to `127.0.0.1` on the instance only. Reach it with an SSH tunnel (`ssh -L 8000:127.0.0.1:8000 ...`), then open `http://127.0.0.1:8000/` or `POST /api/query` (`dense|hybrid|hybrid-rerank`, default `hybrid`); `GET /health` reports index readiness. No ingestion runs at startup.

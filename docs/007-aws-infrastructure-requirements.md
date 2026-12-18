@@ -34,12 +34,12 @@ compatibility before containerizing or deploying the application.
 
 ### R003 — Linux x86_64 compatibility litmus test
 
-- Validate on Linux x86_64 before building/deploying the Docker image (F008).
+- Validate on Linux x86_64 before building/deploying the Docker image .
 - Preserve Python 3.14, `.python-version`, `uv.lock`.
 - Run `uv sync --locked` and `uv run pytest -q`.
 - Reopen existing index; verify Chroma/BM25 node-ID parity.
 - Representative queries in `dense`, `hybrid`, `hybrid-rerank` modes.
-- Record failures; resolve compatibility issues before F008.
+- Record failures; resolve compatibility issues before F07.2.
 - Do not re-ingest or regenerate embeddings.
 
 ### R004 — Infrastructure as Code

@@ -101,7 +101,7 @@ resource "aws_instance" "this" {
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required"
-    http_put_response_hop_limit = 1
+    http_put_response_hop_limit = 2 # F07.2: containers need hop 2 to reach IMDSv2 (hop-1 PUT timed out in container, verified on EC2 2026-12-18)
   }
 
   user_data = <<-EOT
@@ -199,4 +199,50 @@ resource "aws_iam_role_policy" "secrets_read" {
 resource "aws_iam_instance_profile" "ec2" {
   name = "nse-rag-f007-ec2"
   role = aws_iam_role.ec2.name
+}
+
+# --- F07.2: private ECR repo + read-only pull for the existing EC2 role ----
+# Inline role policy (same pattern as secrets_read, A012): the operator user
+# cannot create managed policies. Pull/auth only, only on this repository
+# (GetAuthorizationToken is the one action AWS requires on "*").
+resource "aws_ecr_repository" "app" {
+  name                 = "nse-rag"
+  image_tag_mutability = "IMMUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+
+  force_delete = false
+
+  tags = {
+    Feature = "F07.2"
+  }
+}
+
+resource "aws_iam_role_policy" "ecr_pull" {
+  name = "nse-rag-f008-ecr-pull"
+  role = aws_iam_role.ec2.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "AllowEcrAuth"
+        Effect   = "Allow"
+        Action   = ["ecr:GetAuthorizationToken"]
+        Resource = ["*"]
+      },
+      {
+        Sid    = "AllowEcrPullAppRepo"
+        Effect = "Allow"
+        Action = [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer",
+        ]
+        Resource = [aws_ecr_repository.app.arn]
+      },
+    ]
+  })
 }
