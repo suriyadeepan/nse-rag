@@ -201,7 +201,7 @@ resource "aws_iam_instance_profile" "ec2" {
   role = aws_iam_role.ec2.name
 }
 
-# --- F008: private ECR repo + read-only pull for the existing EC2 role ----
+# --- F07.2: private ECR repo + read-only pull for the existing EC2 role ----
 # Inline role policy (same pattern as secrets_read, A012): the operator user
 # cannot create managed policies. Pull/auth only, only on this repository
 # (GetAuthorizationToken is the one action AWS requires on "*").
@@ -216,7 +216,7 @@ resource "aws_ecr_repository" "app" {
   force_delete = false
 
   tags = {
-    Feature = "F008"
+    Feature = "F07.2"
   }
 }
 

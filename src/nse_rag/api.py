@@ -1,4 +1,4 @@
-"""Thin FastAPI query service over the existing retrieval pipeline (F008).
+"""Thin FastAPI query service over the existing retrieval pipeline .
 
 Reuses ``open_local_indexes``, ``retrieve`` and ``answer_from_passages``;
 no retrieval/answer logic lives here. Queries are serialized behind one

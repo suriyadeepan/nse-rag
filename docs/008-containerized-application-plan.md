@@ -1,4 +1,4 @@
-# F008 — Containerized Application — Plan
+# F07.2 — Containerized Application — Plan
 
 ## Decisions
 - A001 DECIDED (spec R001/R004): new thin `src/nse_rag/api.py` FastAPI app reusing `open_local_indexes` (opened once at startup), `retrieve`, `answer_from_passages`. CLI unchanged (its dense default stays; API default is `hybrid` per R004). Defaults candidate_top_k=20, top_k=5.

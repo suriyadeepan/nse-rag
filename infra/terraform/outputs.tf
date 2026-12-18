@@ -54,7 +54,7 @@ output "secrets_read_inline_policy_name" {
 }
 
 output "ecr_repository_url" {
-  description = "Private ECR repository for the F008 application image."
+  description = "Private ECR repository for the F07.2 application image."
   value       = aws_ecr_repository.app.repository_url
 }
 

@@ -2,7 +2,7 @@
 
 ![](images/screencast.gif)
 
-A RAG tool to search downloaded exchange circular PDF/metadata collection with dense or hybrid retrieval and generating answers with inspectable PDF citations. The collection is not guaranteed to contain only NSE circulars. 
+A RAG tool to search downloaded exchange circular PDF/metadata collection with dense or hybrid retrieval and generating answers with inspectable PDF citations. The collection is not guaranteed to contain only NSE circulars.
 Read my [comprehensive blog](https://suriyadeepan.github.io/2026-11-27-building-nse-circular-intelligence-assistant/) on this.
 ## Architecture
 
@@ -119,7 +119,7 @@ git push origin v0.1.0
 
 Confirm the GitHub Actions workflow succeeds and the GitHub Release contains the package files built from `dist/`. Use a new version tag for every release; do not move or overwrite an existing release tag.
 
-## Containerized service on EC2 (F008)
+## Containerized service on EC2
 
 The image (`Dockerfile`, `linux/amd64`, Python 3.14, locked via `uv.lock`) contains no corpus, index or secrets. At runtime the existing EBS index is mounted read-only and credentials are fetched from AWS Secrets Manager by the instance role through `infra/ec2/load_secrets.py` (see `infra/ec2/container_entrypoint.py`); `.env` never goes to EC2.
 

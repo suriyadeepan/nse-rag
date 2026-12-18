@@ -1,4 +1,4 @@
-# F008 — Containerized Application — TODO (canonical status)
+# F07.2 — Containerized Application — TODO (canonical status)
 
 - [x] T001 Plan approval (A003 = private SSH tunnel) — approved by operator
 - [x] T002 FastAPI service + UI + unit tests (P001); 48 passed

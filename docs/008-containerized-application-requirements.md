@@ -1,4 +1,4 @@
-# F008 — Containerized Application & Query Service — Requirements
+# F07.2 — Containerized Application & Query Service — Requirements
 
 Source spec: `docs/feat/F07.2-containerized-application.md` (local, gitignored). Canonical copy here.
 
