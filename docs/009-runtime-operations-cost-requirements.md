@@ -1,6 +1,6 @@
 # F07.3 (009) — Runtime, Operations & Cost Optimisation — Requirements
 
-Source spec: `docs/feat/F07.3-runtime-operations-cost.md` (gitignored local input, not committed). Feature renamed F008->F07.2 convention: this group feature is F07.3, docs prefix 009. Live-evidence baseline (2026-12-18 preflight): instance i-034bd6ce22c286f83 t3.small running, vol-0974af37315b240ea 12GiB in-use, fstab mount present, docker enabled, container unless-stopped on 127.0.0.1:8000, docker log config EMPTY (unbounded), no EBS snapshots exist, ce:GetCostAndUsage denied, access-analyzer validate-policy unavailable/denied.
+Source spec: `docs/feat/F07.3-runtime-operations-cost.md` (gitignored local input, not committed). This group feature is F07.3; docs prefix 009. Live-evidence baseline (2026-12-18 preflight): instance i-034bd6ce22c286f83 t3.small running, vol-0974af37315b240ea 12GiB in-use, fstab mount present, docker enabled, container unless-stopped on 127.0.0.1:8000, docker log config EMPTY (unbounded), no EBS snapshots exist, ce:GetCostAndUsage denied, access-analyzer validate-policy unavailable/denied.
 
 ## Objective
 

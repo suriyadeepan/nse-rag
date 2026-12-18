@@ -121,7 +121,7 @@ Confirm the GitHub Actions workflow succeeds and the GitHub Release contains the
 
 ## Containerized service on EC2
 
-The image (`Dockerfile`, `linux/amd64`, Python 3.14, locked via `uv.lock`) contains no corpus, index or secrets. At runtime the existing EBS index is mounted read-only and credentials are fetched from AWS Secrets Manager by the instance role through `infra/ec2/load_secrets.py` (see `infra/ec2/container_entrypoint.py`); `.env` never goes to EC2.
+The image (`Dockerfile`, `linux/amd64`, Python 3.14, locked via `uv.lock`) contains no corpus, index or secrets. At runtime the existing EBS index is mounted read-write (Chroma SQLite cannot open it read-only; the app only reads) and credentials are fetched from AWS Secrets Manager by the instance role through `infra/ec2/load_secrets.py` (see `infra/ec2/container_entrypoint.py`); `.env` never goes to EC2.
 
 ```bash
 # operator machine: build, tag with the immutable commit SHA, push to ECR
@@ -142,10 +142,55 @@ sudo docker pull <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
 # opens the index read-write, so a read-only mount or foreign uid fails
 # with InternalError. The app only reads; it never ingests at startup.
 sudo docker run -d --name nse-rag --restart unless-stopped --user 1000:1000 \
-  -p 127.0.0.1:8000:8000 \
+  --log-opt max-size=10m --log-opt max-file=5 -p 127.0.0.1:8000:8000 \
   -e NSE_INDEX_DIR=/app/data/index \
   -v /mnt/nse-rag-data/work/nse-rag/data/index:/app/data/index \
   <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
 ```
 
 Exposure is private by decision A003: the container binds to `127.0.0.1` on the instance only. Reach it with an SSH tunnel (`ssh -L 8000:127.0.0.1:8000 ...`), then open `http://127.0.0.1:8000/` or `POST /api/query` (`dense|hybrid|hybrid-rerank`, default `hybrid`); `GET /health` reports index readiness. No ingestion runs at startup.
+
+## Runtime operations (F07.3)
+
+Single-instance operations. No Kubernetes/ECS/RDS/NAT/load balancer; no CloudWatch (local bounded logs); no automated backups (manual EBS snapshots).
+
+**Start/stop (cost control).** Stop the instance when not needed — EC2 compute billing pauses, the 12 GiB EBS data volume persists and keeps billing small storage:
+
+```bash
+aws ec2 stop-instances --instance-ids i-034bd6ce22c286f83 --region ap-south-1
+aws ec2 start-instances --instance-ids i-034bd6ce22c286f83 --region ap-south-1
+# The public IP is auto-assigned and CHANGES on stop/start — always re-read it:
+aws ec2 describe-instances --instance-ids i-034bd6ce22c286f83 --region ap-south-1   --query 'Reservations[0].Instances[0].PublicIpAddress' --output text
+```
+
+**Access (SSH tunnel only; container binds `127.0.0.1:8000`).**
+
+```bash
+ssh -i ~/.ssh/id_ed25519_nse_aws -L 18001:127.0.0.1:8000 ubuntu@<public-ip>
+curl http://127.0.0.1:18001/health   # {"status":"ok","node_count":36853}
+```
+
+**Boot behaviour.** `docker.service` is enabled and has a systemd drop-in (`/etc/systemd/system/docker.service.d/nse-rag-mount.conf`, `RequiresMountsFor=/mnt/nse-rag-data`) so Docker waits for the EBS mount; the container uses `--restart unless-stopped`. Verified by a real stop/start on 2026-12-18 (new IP `13.233.63.118`, mount present, container auto-Up, health ok). Note: `docker kill` does **not** auto-restart under `unless-stopped` (daemon treats it as a manual stop); an actual process crash does restart. Use `docker restart` to restart deliberately.
+
+**Inspect / logs / restart.**
+
+```bash
+sudo docker ps                                   # container status
+sudo docker logs -f --tail 100 nse-rag           # logs (bounded: 10m x 5 files)
+sudo docker restart nse-rag                      # deliberate restart
+mountpoint /mnt/nse-rag-data                     # data volume must be mounted
+```
+
+**Manual backup (EBS snapshot) and restore test.**
+
+```bash
+aws ec2 create-snapshot --volume-id vol-0974af37315b240ea --region ap-south-1   --description "nse-rag manual backup YYYY-MM-DD"
+aws ec2 wait snapshot-completed --snapshot-ids <snap-id> --region ap-south-1
+# Restore = create a volume from the snapshot in the instance AZ, attach it
+# (/dev/sdg; /dev/sdf was already in use on this instance), mount READ-ONLY at a
+# scratch mountpoint (never over /mnt/nse-rag-data), verify data/index, then
+# unmount, detach and delete the temporary volume. Verified 2026-12-18 with
+# snap-00ce8cf7c301f91a5 (chroma.sqlite3 + nodes.jsonl intact).
+```
+
+**Costs (track separately; actuals BLOCKED for this operator).** `ce:GetCostAndUsage` and `pricing:GetProducts` are denied for `nse_rag_user`, so per-component actuals could not be read from AWS APIs at F07.3 close-out — check the AWS Billing console. Components: EC2 t3.small hours while running (stopped = no compute charge), 12 GiB gp3 EBS (bills while stopped), auto-assigned public IPv4 while running, EBS snapshot GB-month, and OpenAI/Cohere API usage by query mode. IAM Policy Validator (`access-analyzer:ValidatePolicy`) is likewise denied for the operator; policies were left unchanged and validation is recorded BLOCKED, not passed. Terraform state has an off-machine copy at `~/nse-rag-backups/` (chmod 600) — keep it backed up; it is the sole record of the live stack.
