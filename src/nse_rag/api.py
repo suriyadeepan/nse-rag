@@ -87,7 +87,6 @@ document.getElementById('q').addEventListener('submit',async e=>{
   const resp=await fetch('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:document.getElementById('question').value,mode:document.getElementById('mode').value})});
   const data=await resp.json(); if(!resp.ok) throw new Error(data.detail||resp.status);
   let html='<h2>'+esc(data.answer)+'</h2>';
-  if(data.insufficient_evidence) html+='<p><b>Insufficient evidence in the retrieved passages.</b></p>';
   html+=data.references.map(refHtml).join('');
   if(data.claims&&data.claims.length){html+='<h3>Claim checks</h3>'+data.claims.map(c=>'<p><span class="status-'+esc(c.status.replaceAll(' ','-'))+'">['+esc(c.status)+']</span> '+esc(c.claim)+'</p>'+c.references.map(refHtml).join('')).join('')+'<p><i>'+esc(data.validation_note)+'</i></p>'}
   out.innerHTML=html;

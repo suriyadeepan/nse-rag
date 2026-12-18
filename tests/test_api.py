@@ -65,6 +65,8 @@ def test_health_and_ui():
         page = client.get("/")
         assert page.status_code == 200
         assert "hybrid-rerank" in page.text and "Citation" not in page.text  # mode select present
+        # regression: insufficient-evidence banner must not duplicate the answer text
+        assert "Insufficient evidence in the retrieved passages.</b>" not in page.text
 
 
 def test_health_fails_closed_when_indexes_unavailable():
