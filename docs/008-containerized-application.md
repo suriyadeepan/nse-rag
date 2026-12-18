@@ -11,3 +11,8 @@ Implementation history/decisions/evidence. Task status lives only in the TODO.
 - Operator approved plan with A003 option 1 (private 127.0.0.1 bind + SSH tunnel, no SG change).
 - 12->8 GiB data-volume shrink raised then explicitly dropped by operator: keep 12 GiB. Evidence: AWS CLI `modify-volume --help` states target size must be >= existing size, so shrink would need new-volume migration; not pursued.
 - Implementation begins: FastAPI/uvicorn deps added (`uv add`), API/UI/container next. Terraform apply/EC2 changes remain separate gates.
+
+## 2026-12-18 — Terraform ECR applied; local image build bug found/fixed
+- Apply (operator-approved, fresh plan): 2 added/0/0 — `aws_ecr_repository.app` (`nse-rag`, IMMUTABLE, scan-on-push) + inline `nse-rag-f008-ecr-pull` on existing role. Verified via `iam get-role-policy` (GetAuthorizationToken on `*` as AWS requires; pull actions only on repo ARN) and scoped `ecr describe-repositories`. Operator create rights existed despite earlier unscoped DescribeRepositories denial.
+- Local amd64 image built (261 MB, amd64/linux; no `.env`/PDFs inside) but startup crashed: entrypoint `execvp("uvicorn")` ENOENT. Root cause: venv console-script shebang `#!/app/.venv/bin/python` (builder path) vs runtime venv copied to `/opt/venv`. Fixed per plan A011 (venv at `/app/.venv`, `python -m uvicorn`, pinned entrypoint python). Rebuild+smoke pending.
+- Real-index API smoke (host, TestClient): `/health` ok node_count=36853, UI 200.

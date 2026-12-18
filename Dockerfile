@@ -11,10 +11,10 @@ RUN uv sync --locked --no-dev
 FROM python:3.14-slim AS runtime
 RUN groupadd -r app && useradd -r -g app app
 WORKDIR /app
-COPY --from=builder /app/.venv /opt/venv
+COPY --from=builder /app/.venv /app/.venv
 COPY src ./src
 COPY infra/ec2/load_secrets.py infra/ec2/container_entrypoint.py ./infra/ec2/
-ENV PATH="/opt/venv/bin:$PATH" PYTHONPATH="/app/src" VIRTUAL_ENV="/opt/venv"
+ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH="/app/src" VIRTUAL_ENV="/app/.venv"
 USER app
 EXPOSE 8000
-ENTRYPOINT ["python3", "infra/ec2/container_entrypoint.py"]
+ENTRYPOINT ["/app/.venv/bin/python", "infra/ec2/container_entrypoint.py"]

@@ -20,8 +20,8 @@ def main() -> int:
         env = resolve_env(lambda name: fetch_secret(name, creds, region))
         os.environ.update(env)
     os.execvp(
-        "uvicorn",
-        ["uvicorn", "nse_rag.api:app", "--host", "0.0.0.0", "--port", os.environ.get("NSE_PORT", "8000")],
+        sys.executable,
+        [sys.executable, "-m", "uvicorn", "nse_rag.api:app", "--host", "0.0.0.0", "--port", os.environ.get("NSE_PORT", "8000")],
     )
     return 127  # pragma: no cover
 

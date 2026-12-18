@@ -34,3 +34,6 @@ Host EC2 Ubuntu 24.04 x86_64 VERIFIED (F007). Local host arm64 macOS — amd64 i
 
 ## Risks
 pystemmer build on slim (A005 experiment); Chroma ro-mount (A007 experiment); IMDS hop from container (A006 verify); ECR apply AccessDenied for operator (A008 stop); 2 GiB RAM container+index on t3.small (F007 litmus OK without container — watch on-instance); OpenAI credits for live mode checks.
+
+- A011 DECIDED (build failure fix): builder venv console scripts embed `#!/app/.venv/bin/python`; runtime copied venv to `/opt/venv` so `uvicorn` exec failed ENOENT. Fix: runtime venv at `/app/.venv` (same path), entrypoint execs `sys.executable -m uvicorn` (no shebang reliance), ENTRYPOINT pinned to `/app/.venv/bin/python`.
+- A012 DECIDED (operator-directed remaining-tasks order): local verify -> push ECR (tag = commit SHA after fix commit) -> EC2 deploy via instance role -> verify 3 modes via SSH tunnel -> restart persistence (`--restart unless-stopped`; Docker service enabled on boot) -> docs/commit. No Terraform changes in this phase (ECR+pull policy already applied, verified live).
