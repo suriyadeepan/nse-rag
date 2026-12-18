@@ -22,3 +22,9 @@
 - Rename: user directed F009 -> F07.3 everywhere. Spec title + F07.1 local spec reference renamed (gitignored inputs); 009 docs contain no F009/F008 feature labels (filenames keep 009- prefix per convention; historical F008->F07.2 rename record in 008 journal retained as history).
 - T008 DONE: README Runtime operations (F07.3) runbook added; stale read-only-mount line corrected to read-write; docker run example gained log opts.
 - TF gates: fmt -check OK, validate OK, pytest 48 passed. terraform plan detailed-exitcode=2 ONLY from aws_instance public_ip/public_dns drift after approved stop/start test (65.2.183.133 -> 13.233.63.118); no resource add/destroy/replace. No terraform apply run (A008: no TF changes in this feature); IP drift refreshes on next approved apply.
+
+## 2026-12-18 CONVERGE CLOSE-OUT
+- Lineage R001-R005 -> P001-P009 -> T001-T008 verified against live evidence (not just TODO checks).
+- CONVERGED with caveats: (1) actual per-component AWS costs BLOCKED — ce:GetCostAndUsage + pricing:GetProducts denied for operator; formulas/components recorded, actuals never invented. (2) IAM Policy Validator BLOCKED — access-analyzer:ValidatePolicy denied; no IAM policy was added/changed in this feature (A008), so nothing unvalidated shipped. (3) hybrid/hybrid-rerank post-change evidence is server-side HTTP 200 (log POST count) with dense client-parsed (insufficient=False, refs=3, claims=5); harness backgrounding ate client stdout for hybrid re-runs.
+- Gates: uv run pytest 48 passed; terraform fmt -check/validate OK; plan = outputs-only IP drift, no infra change, no apply.
+- No UI change => no headed demo required (autopilot gate N/A, tunnel/live checks used). F07.3 rename F009->F07.3 complete in tracked 009 docs (filenames keep 009- prefix).
