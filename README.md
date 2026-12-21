@@ -2,8 +2,6 @@
 
 ![NSE RAG web interface at https://15.207.74.20/ui](images/web-ui.png)
 
-![](images/screencast.gif)
-
 A RAG tool to search downloaded exchange circular PDF/metadata collection with dense or hybrid retrieval and generating answers with inspectable PDF citations. The collection is not guaranteed to contain only NSE circulars.
 Read my [comprehensive blog](https://suriyadeepan.github.io/2026-11-27-building-nse-circular-intelligence-assistant/) on this.
 
