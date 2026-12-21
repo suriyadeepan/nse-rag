@@ -5,5 +5,5 @@
 - [x] T003 (P002,R003) Update `infra/ec2/Caddyfile` with `/ui` static handle before proxy
 - [x] T004 (P004) DEPLOY GATE: start instance, deploy ui.html+Caddyfile, validate, restart caddy
 - [x] T005 (P005) Verify externally: /ui, /health, 401/200 auth, 3 modes, :8000 isolation, log scan
-- [ ] T006 (P006) Headed-browser demo confirmed by operator
-- [ ] T007 (P007) Journal/README update, commit/push, PR merge, stop instance
+- [x] T006 (P006) Headed-browser demo confirmed by operator
+- [x] T007 (P007) Journal/README update, commit/push, PR merge, stop instance

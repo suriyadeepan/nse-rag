@@ -21,3 +21,7 @@
 - Caddy access log: 0 `Authorization` occurrences. Journal errors only startup EOF/502 while app loaded indexes.
 - Automated: `uv run pytest` 57 passed (50 existing + 7 new UI tests).
 - Pending: headed-browser demo by operator (T006); instance left running for demo.
+
+## 2026-12-21 — Demo + close-out
+- Operator headed-browser demo at `https://15.207.74.20/ui` confirmed working ("works"; operator asked where the API key is — answered: Secrets Manager `nse-rag/api-key`, retrieve via AWS CLI, never printed in chat/logs).
+- Converged: README F08.3 paragraph added; PR merged; instance stopped after merge (EIP idle charge remains).
