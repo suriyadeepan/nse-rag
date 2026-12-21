@@ -151,7 +151,9 @@ sudo docker run -d --name nse-rag --restart unless-stopped --user 1000:1000 \
   <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
 ```
 
-Exposure is private by decision A003: the container binds to `127.0.0.1` on the instance only. Reach it with an SSH tunnel (`ssh -L 8000:127.0.0.1:8000 ...`), then open `http://127.0.0.1:8000/` or `POST /api/query` (`dense|hybrid|hybrid-rerank`, default `hybrid`); `GET /health` reports index readiness. No ingestion runs at startup.
+Exposure is private by decision A003: the container binds to `127.0.0.1` on the instance only. Reach it with an SSH tunnel (`ssh -L 8000:127.0.0.1:8000 ...`), then open `http://127.0.0.1:8000/` or `POST /api/query` (`dense|hybrid|hybrid-rerank`, default `hybrid`); `GET /health` reports index readiness. No ingestion runs at startup. On future VPC-private activation (F08.1: peer SG verified + approved) the bind becomes the instance private IP only (`<private-ip>:8000`) with a peer-security-group ingress rule (`peer_sg_id` Terraform variable, empty = inactive); `private_ip`/`private_dns` outputs give the peer endpoint. Port 8000 is never publicly exposed.
+
+**API authentication (F08.1).** `POST /api/query` and `GET /` require `Authorization: Bearer <key>`; missing/invalid keys get HTTP 401, and with no digest configured the API fails closed. `/health` stays unauthenticated. The 256-bit key lives in Secrets Manager as `nse-rag/api-key` (plaintext, for client distribution — operator retrieves it via `aws secretsmanager get-secret-value --secret-id nse-rag/api-key --query SecretString --output text`); the server only ever fetches the SHA-256 digest `nse-rag/api-key-sha256` at container startup through the existing entrypoint and compares digests in constant time. Neither value is in Git, the image, or logs. Example: `curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{"question":"...","mode":"hybrid"}' http://127.0.0.1:8000/api/query` (through the tunnel).
 
 ## Runtime operations (F07.3)
 
