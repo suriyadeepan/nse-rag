@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>NSE RAG — Query Interface</title>
+  <style>
+    /* ==========================================================================
+       Coastal Dusk Design Tokens
+       ========================================================================== */
+    :root {
+      --deep-teal: #203A43;
+      --deep-teal-dark: #182c33;
+      --slate-blue: #2C5364;
+      --slate-blue-elevated: #325d70;
+      --warm-sand: #E0C097;
+      --warm-sand-hover: #ebd1ae;
+      --soft-cream: #F5E6CC;
+      --soft-cream-muted: rgba(245, 230, 204, 0.72);
+      --soft-cream-subtle: rgba(245, 230, 204, 0.5);
+      --muted-coral: #D98C73;
+      --muted-coral-bg: rgba(217, 140, 115, 0.12);
+      --muted-coral-border: rgba(217, 140, 115, 0.45);
+      --sand-border: rgba(224, 192, 151, 0.22);
+      --sand-border-strong: rgba(224, 192, 151, 0.48);
+      --sand-tint: rgba(224, 192, 151, 0.1);
+      --shadow-card: 0 14px 36px rgba(10, 22, 27, 0.35);
+      --shadow-subtle: 0 4px 14px rgba(10, 22, 27, 0.22);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --radius-pill: 999px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* ==========================================================================
+       Base Reset & Layout
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--soft-cream);
+      background-color: var(--deep-teal);
+      background-image:
+        radial-gradient(ellipse 85% 55% at 50% -10%, rgba(44, 83, 100, 0.85), transparent 70%),
+        linear-gradient(180deg, var(--deep-teal) 0%, var(--deep-teal-dark) 100%);
+      background-attachment: fixed;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* ==========================================================================
+       Header
+       ========================================================================== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--sand-border);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--soft-cream);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-accent-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--warm-sand);
+      box-shadow: 0 0 12px rgba(224, 192, 151, 0.55);
+      flex-shrink: 0;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--soft-cream-muted);
+    }
+
+    .endpoint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-pill);
+      background-color: rgba(44, 83, 100, 0.65);
+      border: 1px solid var(--sand-border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--warm-sand);
+      white-space: nowrap;
+    }
+
+    .endpoint-badge svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    /* ==========================================================================
+       Cards & Surfaces
+       ========================================================================== */
+    .card {
+      background: linear-gradient(155deg, rgba(44, 83, 100, 0.92) 0%, rgba(36, 68, 82, 0.95) 100%);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 1.5rem;
+    }
+
+    .section-heading {
+      margin: 0 0 1rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm-sand);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* ==========================================================================
+       Query Form Controls
+       ========================================================================== */
+    .query-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .form-row-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 720px) {
+      .form-row-grid {
+        grid-template-columns: 1.15fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--soft-cream);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--soft-cream-subtle);
+    }
+
+    .token-input-wrap {
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    .text-input,
+    .query-textarea {
+      width: 100%;
+      background-color: var(--deep-teal);
+      color: var(--soft-cream);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .text-input {
+      padding: 0.65rem 0.85rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
+    .query-textarea {
+      padding: 0.85rem 1rem;
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .text-input::placeholder,
+    .query-textarea::placeholder {
+      color: var(--soft-cream-subtle);
+      font-family: var(--font-sans);
+      letter-spacing: normal;
+    }
+
+    .text-input:focus,
+    .query-textarea:focus {
+      outline: none;
+      border-color: var(--warm-sand);
+      box-shadow: 0 0 0 3px rgba(224, 192, 151, 0.18);
+    }
+
+    .text-input:disabled,
+    .query-textarea:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Segmented Radio Control for Retrieval Mode */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.3rem;
+      padding: 0.25rem;
+      background-color: var(--deep-teal);
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius-md);
+    }
+
+    .mode-option {
+      position: relative;
+      display: flex;
+    }
+
+    .mode-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .mode-option label {
+      width: 100%;
+      text-align: center;
+      padding: 0.5rem 0.35rem;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--soft-cream-muted);
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    .mode-option label:hover {
+      color: var(--soft-cream);
+      background-color: rgba(224, 192, 151, 0.08);
+    }
+
+    .mode-option input[type="radio"]:checked + label {
+      background-color: var(--warm-sand);
+      color: var(--deep-teal);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(10, 22, 27, 0.28);
+    }
+
+    .mode-option input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--warm-sand);
+      outline-offset: 2px;
+    }
+
+    .mode-option input[type="radio"]:disabled + label {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Buttons */
+    .btn-secondary {
+      padding: 0 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--sand-border);
+      background-color: rgba(32, 58, 67, 0.85);
+      color: var(--soft-cream-muted);
+      font-family: var(--font-sans);
+      font-size: 0.825rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--warm-sand);
+      color: var(--soft-cream);
+      background-color: var(--deep-teal);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 0.25rem;
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--soft-cream-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 0.12rem 0.42rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--warm-sand);
+      background-color: var(--deep-teal);
+      border: 1px solid var(--sand-border);
+      border-radius: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.72rem 1.65rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--warm-sand);
+      background-color: var(--warm-sand);
+      color: var(--deep-teal);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: var(--shadow-subtle);
+      transition: background-color 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+      min-width: 148px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--warm-sand-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading Indicator */
+    .loading-banner {
+      display: none;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: var(--radius-md);
+      background-color: rgba(32, 58, 67, 0.75);
+      border: 1px solid var(--sand-border);
+      color: var(--warm-sand);
+      font-size: 0.9rem;
+    }
+
+    .loading-banner.is-visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(224, 192, 151, 0.25);
+      border-top-color: var(--warm-sand);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ==========================================================================
+       Error Banner Area
+       ========================================================================== */
+    .error-banner {
+      display: none;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 1.1rem 1.25rem;
+      border-radius: var(--radius-lg);
+      background-color: var(--muted-coral-bg);
+      border: 1px solid var(--muted-coral-border);
+      border-left: 4px solid var(--muted-coral);
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .error-banner.is-visible {
+      display: flex;
+    }
+
+    .error-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .error-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-coral);
+    }
+
+    .error-status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-pill);
+      background-color: rgba(217, 140, 115, 0.18);
+      border: 1px solid var(--muted-coral-border);
+      color: var(--soft-cream);
+    }
+
+    .error-message {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--soft-cream);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       Empty State
+       ========================================================================== */
+    .empty-state {
+      text-align: center;
+      padding: 2.75rem 1.5rem;
+      border-radius: var(--radius-lg);
+      border: 1px dashed var(--sand-border);
+      background-color: rgba(44, 83, 100, 0.25);
+      color: var(--soft-cream-muted);
+    }
+
+    .empty-state-title {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--soft-cream);
+    }
+
+    .empty-state-desc {
+      margin: 0 auto;
+      max-width: 520px;
+      font-size: 0.9rem;
+      color: var(--soft-cream-subtle);
+    }
+
+    /* ==========================================================================
+       Results Area
+       ========================================================================== */
+    .results-stack {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .results-stack.is-visible {
+      display: flex;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--deep-teal);
+      border: 1px solid var(--sand-border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--warm-sand);
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    .answer-body {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.72;
+      color: var(--soft-cream);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Claim Validation */
+    .claims-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .claim-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      background-color: rgba(32, 58, 67, 0.75);
+      border: 1px solid var(--sand-border);
+    }
+
+    @media (min-width: 640px) {
+      .claim-item {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+    }
+
+    .claim-text {
+      margin: 0;
+      font-size: 0.925rem;
+      color: var(--soft-cream);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .claim-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.7rem;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+
+    .claim-badge--supported {
+      background-color: rgba(224, 192, 151, 0.16);
+      border: 1px solid var(--sand-border-strong);
+      color: var(--warm-sand);
+    }
+
+    .claim-badge--unsupported {
+      background-color: var(--muted-coral-bg);
+      border: 1px solid var(--muted-coral-border);
+      color: var(--muted-coral);
+    }
+
+    .claim-badge--neutral {
+      background-color: rgba(245, 230, 204, 0.1);
+      border: 1px solid rgba(245, 230, 204, 0.3);
+      color: var(--soft-cream);
+    }
+
+    /* Citations & Supporting Passages */
+    .passages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .passage-card {
+      padding: 1.05rem 1.15rem;
+      border-radius: var(--radius-md);
+      background-color: rgba(32, 58, 67, 0.78);
+      border: 1px solid var(--sand-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .passage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(224, 192, 151, 0.14);
+    }
+
+    .passage-source {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--warm-sand);
+      word-break: break-word;
+    }
+
+    .passage-meta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .passage-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--sand-tint);
+      border: 1px solid var(--sand-border);
+      color: var(--soft-cream-muted);
+    }
+
+    .passage-text {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.62;
+      color: var(--soft-cream-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .section-empty-note {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--soft-cream-subtle);
+      font-style: italic;
+    }
+
+    /* Utility */
+    .is-hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <h1 class="brand-title">
+          <span class="brand-accent-dot" aria-hidden="true"></span>
+          NSE RAG
+        </h1>
+        <p class="brand-subtitle">National Stock Exchange Retrieval-Augmented Query Interface</p>
+      </div>
+      <div class="endpoint-badge" title="Same-origin HTTPS API endpoint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>POST /api/query</span>
+      </div>
+    </header>
+
+    <!-- Query Form Card -->
+    <main>
+      <section class="card" aria-label="Query submission form">
+        <form id="queryForm" class="query-form" novalidate>
+          <div class="form-row-grid">
+            <!-- Masked API Token Input (No reveal toggle; memory-only) -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="apiToken">Bearer API Token</label>
+              </div>
+              <div class="token-input-wrap">
+                <input
+                  id="apiToken"
+                  name="apiToken"
+                  type="password"
+                  class="text-input"
+                  placeholder="Enter authorized API token"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                >
+                <button type="button" id="clearTokenBtn" class="btn-secondary">Clear</button>
+              </div>
+              <span class="field-hint">Held in page memory only; cleared on reload or close.</span>
+            </div>
+
+            <!-- Retrieval Mode Segmented Selector -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <span class="field-label" id="modeLabel">Retrieval Mode</span>
+              </div>
+              <div class="mode-selector" role="radiogroup" aria-labelledby="modeLabel">
+                <div class="mode-option">
+                  <input type="radio" id="modeDense" name="retrievalMode" value="dense">
+                  <label for="modeDense">dense</label>
+                </div>
+                <div class="mode-option">
+                  <input type="radio" id="modeHybrid" name="retrievalMode" value="hybrid">
+                  <label for="modeHybrid">hybrid</label>
+                </div>
+                <div class="mode-option">
+                  <input type="radio" id="modeHybridRerank" name="retrievalMode" value="hybrid-rerank" checked>
+                  <label for="modeHybridRerank">hybrid-rerank</label>
+                </div>
+              </div>
+              <span class="field-hint">Select dense, hybrid, or hybrid-rerank retrieval.</span>
+            </div>
+          </div>
+
+          <!-- Multiline Query Input -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="queryInput">Query</label>
+            </div>
+            <textarea
+              id="queryInput"
+              name="queryInput"
+              class="query-textarea"
+              placeholder="Ask about NSE filings, disclosures, or market circulars..."
+              required
+            ></textarea>
+          </div>
+
+          <!-- Submit Controls -->
+          <div class="form-actions">
+            <span class="shortcut-hint">
+              Press <span class="kbd">Ctrl</span> / <span class="kbd">Cmd</span> + <span class="kbd">Enter</span> to submit
+            </span>
+            <button type="submit" id="submitBtn" class="btn-primary">Run Query</button>
+          </div>
+
+          <!-- Loading State -->
+          <div id="loadingBanner" class="loading-banner" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="loadingText">Submitting query to /api/query...</span>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Distinct Error Banner Area -->
+    <section id="errorBanner" class="error-banner" role="alert" aria-live="assertive">
+      <div class="error-header">
+        <span id="errorCategory" class="error-category"></span>
+        <span id="errorStatusPill" class="error-status-pill is-hidden"></span>
+      </div>
+      <p id="errorMessage" class="error-message"></p>
+    </section>
+
+    <!-- Calm Empty State (shown before first successful query) -->
+    <section id="emptyState" class="empty-state" aria-label="No results yet">
+      <h2 class="empty-state-title">Ready for NSE RAG Queries</h2>
+      <p class="empty-state-desc">
+        Provide your Bearer token, choose a retrieval mode, and submit a question to inspect the generated answer, claim validation statuses, and supporting passages.
+      </p>
+    </section>
+
+    <!-- Results Stack -->
+    <section id="resultsStack" class="results-stack" aria-label="Query results">
+      <!-- 1. Answer Card -->
+      <article class="card">
+        <div class="section-heading">
+          <span>Answer</span>
+          <div id="answerMetaPills" class="meta-pills"></div>
+        </div>
+        <p id="answerBody" class="answer-body"></p>
+      </article>
+
+      <!-- 2. Claim Validation Card -->
+      <article id="claimsCard" class="card">
+        <div class="section-heading">
+          <span>Claim Validation</span>
+          <span id="claimsCountPill" class="meta-pill"></span>
+        </div>
+        <div id="claimsContainer" class="claims-list"></div>
+      </article>
+
+      <!-- 3. Citations & Supporting Passages Card -->
+      <article id="passagesCard" class="card">
+        <div class="section-heading">
+          <span>Citations &amp; Supporting Passages</span>
+          <span id="passagesCountPill" class="meta-pill"></span>
+        </div>
+        <div id="passagesContainer" class="passages-list"></div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         DOM References
+         ======================================================================== */
+      const queryForm = document.getElementById("queryForm");
+      const apiTokenInput = document.getElementById("apiToken");
+      const clearTokenBtn = document.getElementById("clearTokenBtn");
+      const modeRadios = Array.from(document.querySelectorAll('input[name="retrievalMode"]'));
+      const queryInput = document.getElementById("queryInput");
+      const submitBtn = document.getElementById("submitBtn");
+      const loadingBanner = document.getElementById("loadingBanner");
+      const loadingText = document.getElementById("loadingText");
+
+      const errorBanner = document.getElementById("errorBanner");
+      const errorCategory = document.getElementById("errorCategory");
+      const errorStatusPill = document.getElementById("errorStatusPill");
+      const errorMessage = document.getElementById("errorMessage");
+
+      const emptyState = document.getElementById("emptyState");
+      const resultsStack = document.getElementById("resultsStack");
+      const answerMetaPills = document.getElementById("answerMetaPills");
+      const answerBody = document.getElementById("answerBody");
+
+      const claimsCard = document.getElementById("claimsCard");
+      const claimsCountPill = document.getElementById("claimsCountPill");
+      const claimsContainer = document.getElementById("claimsContainer");
+
+      const passagesCard = document.getElementById("passagesCard");
+      const passagesCountPill = document.getElementById("passagesCountPill");
+      const passagesContainer = document.getElementById("passagesContainer");
+
+      /* ========================================================================
+         In-Memory State (No persistence, no storage, no logging of tokens)
+         ======================================================================== */
+      let isSubmitting = false;
+
+      /**
+       * Clears the masked token field from page memory on reload/unload or user action.
+       */
+      function wipeTokenFromMemory() {
+        apiTokenInput.value = "";
+      }
+
+      window.addEventListener("pagehide", wipeTokenFromMemory);
+      window.addEventListener("beforeunload", wipeTokenFromMemory);
+
+      clearTokenBtn.addEventListener("click", function () {
+        wipeTokenFromMemory();
+        apiTokenInput.focus();
+      });
+
+      /* ========================================================================
+         UI State Helpers (Strictly Safe DOM Manipulation via textContent)
+         ======================================================================== */
+      function getSelectedMode() {
+        const checked = modeRadios.find(function (radio) {
+          return radio.checked;
+        });
+        return checked ? checked.value : "hybrid-rerank";
+      }
+
+      function setFormDisabled(disabled) {
+        apiTokenInput.disabled = disabled;
+        clearTokenBtn.disabled = disabled;
+        queryInput.disabled = disabled;
+        submitBtn.disabled = disabled;
+        modeRadios.forEach(function (radio) {
+          radio.disabled = disabled;
+        });
+      }
+
+      function showLoading(mode) {
+        loadingText.textContent = "Querying /api/query using " + mode + " retrieval...";
+        loadingBanner.classList.add("is-visible");
+      }
+
+      function hideLoading() {
+        loadingBanner.classList.remove("is-visible");
+      }
+
+      function hideError() {
+        errorBanner.classList.remove("is-visible");
+        errorCategory.textContent = "";
+        errorMessage.textContent = "";
+        errorStatusPill.textContent = "";
+        errorStatusPill.classList.add("is-hidden");
+      }
+
+      /**
+       * Renders one of the 3 distinct error categories safely via textContent.
+       * @param {"Authentication Error"|"API Error"|"Network Failure"} category
+       * @param {string} message
+       * @param {string} [statusLabel]
+       */
+      function showError(category, message, statusLabel) {
+        errorCategory.textContent = category;
+        errorMessage.textContent = message;
+        if (statusLabel) {
+          errorStatusPill.textContent = statusLabel;
+          errorStatusPill.classList.remove("is-hidden");
+        } else {
+          errorStatusPill.textContent = "";
+          errorStatusPill.classList.add("is-hidden");
+        }
+        errorBanner.classList.add("is-visible");
+      }
+
+      /**
+       * Helper to create an element with optional className and safe textContent.
+       */
+      function createEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) {
+          el.className = className;
+        }
+        if (text !== undefined && text !== null) {
+          el.textContent = String(text);
+        }
+        return el;
+      }
+
+      /* ========================================================================
+         Response Normalization & Safe Rendering
+         ======================================================================== */
+
+      /**
+       * Extracts claim validation items from common API response shapes without
+       * altering claim text or status meanings.
+       */
+      function extractClaims(data) {
+        const raw =
+          data.claims ??
+          data.claim_validation ??
+          data.claim_statuses ??
+          data.validation ??
+          null;
+
+        if (!raw) {
+          return [];
+        }
+
+        if (Array.isArray(raw)) {
+          return raw;
+        }
+
+        if (typeof raw === "object") {
+          if (Array.isArray(raw.claims)) {
+            return raw.claims;
+          }
+          if (Array.isArray(raw.results)) {
+            return raw.results;
+          }
+          return Object.entries(raw).map(function (entry) {
+            return { claim: entry[0], status: entry[1] };
+          });
+        }
+
+        return [];
+      }
+
+      /**
+       * Maps a claim status string to a visual badge style without modifying the label.
+       */
+      function getClaimBadgeClass(statusValue) {
+        const normalized = String(statusValue || "").toLowerCase();
+        if (
+          normalized.includes("unsupported") ||
+          normalized.includes("contradict") ||
+          normalized.includes("false") ||
+          normalized.includes("refuted") ||
+          normalized.includes("unverified") ||
+          normalized.includes("fail")
+        ) {
+          return "claim-badge claim-badge--unsupported";
+        }
+        if (
+          normalized.includes("supported") ||
+          normalized.includes("verified") ||
+          normalized.includes("true") ||
+          normalized.includes("grounded") ||
+          normalized.includes("pass")
+        ) {
+          return "claim-badge claim-badge--supported";
+        }
+        return "claim-badge claim-badge--neutral";
+      }
+
+      /**
+       * Extracts citations / supporting passages from common API response shapes.
+       */
+      function extractPassages(data) {
+        const candidates = [
+          data.supporting_passages,
+          data.passages,
+          data.sources,
+          data.citations,
+          data.contexts
+        ];
+
+        for (let i = 0; i < candidates.length; i += 1) {
+          if (Array.isArray(candidates[i]) && candidates[i].length > 0) {
+            return candidates[i];
+          }
+        }
+
+        // Return empty array if all are empty/missing
+        return [];
+      }
+
+      /**
+       * Renders the full API response safely using createElement / textContent / replaceChildren.
+       */
+      function renderResults(data, requestedMode, clientElapsedMs) {
+        // 1. Answer Card
+        const answerText =
+          typeof data.answer === "string"
+            ? data.answer
+            : typeof data.response === "string"
+              ? data.response
+              : typeof data.text === "string"
+                ? data.text
+                : "No answer text returned by the API.";
+
+        answerBody.textContent = answerText;
+
+        const pills = [];
+        const resolvedMode = data.mode || data.retrieval_mode || requestedMode;
+        if (resolvedMode) {
+          pills.push(createEl("span", "meta-pill", "mode: " + resolvedMode));
+        }
+
+        const latencyVal =
+          data.latency_ms ?? data.elapsed_ms ?? data.duration_ms ?? null;
+        if (typeof latencyVal === "number" && Number.isFinite(latencyVal)) {
+          pills.push(createEl("span", "meta-pill", Math.round(latencyVal) + " ms"));
+        } else if (typeof data.latency === "number" && Number.isFinite(data.latency)) {
+          pills.push(createEl("span", "meta-pill", data.latency.toFixed(2) + " s"));
+        } else if (typeof clientElapsedMs === "number") {
+          pills.push(createEl("span", "meta-pill", Math.round(clientElapsedMs) + " ms"));
+        }
+
+        answerMetaPills.replaceChildren.apply(answerMetaPills, pills);
+
+        // 2. Claim Validation Section
+        const claims = extractClaims(data);
+        const claimNodes = [];
+
+        if (claims.length === 0) {
+          claimsCountPill.textContent = "0 claims";
+          claimNodes.push(
+            createEl("p", "section-empty-note", "No claim validation statuses were returned for this response.")
+          );
+        } else {
+          claimsCountPill.textContent = claims.length + (claims.length === 1 ? " claim" : " claims");
+          claims.forEach(function (item, idx) {
+            const row = createEl("div", "claim-item");
+
+            if (typeof item === "string") {
+              row.appendChild(createEl("p", "claim-text", item));
+              row.appendChild(createEl("span", "claim-badge claim-badge--neutral", "reported"));
+            } else if (item && typeof item === "object") {
+              const textVal =
+                item.claim ??
+                item.text ??
+                item.statement ??
+                item.description ??
+                ("Claim #" + (idx + 1));
+
+              const statusVal =
+                item.status ??
+                item.verdict ??
+                item.label ??
+                (typeof item.supported === "boolean"
+                  ? item.supported
+                    ? "supported"
+                    : "unsupported"
+                  : "unknown");
+
+              row.appendChild(createEl("p", "claim-text", textVal));
+              row.appendChild(createEl("span", getClaimBadgeClass(statusVal), statusVal));
+            }
+
+            claimNodes.push(row);
+          });
+        }
+
+        claimsContainer.replaceChildren.apply(claimsContainer, claimNodes);
+        claimsCard.classList.remove("is-hidden");
+
+        // 3. Citations & Supporting Passages Section
+        const passages = extractPassages(data);
+        const passageNodes = [];
+
+        if (passages.length === 0) {
+          passagesCountPill.textContent = "0 items";
+          passageNodes.push(
+            createEl("p", "section-empty-note", "No citations or supporting passages were returned.")
+          );
+        } else {
+          passagesCountPill.textContent = passages.length + (passages.length === 1 ? " item" : " items");
+          passages.forEach(function (entry, idx) {
+            const card = createEl("div", "passage-card");
+
+            if (typeof entry === "string") {
+              const header = createEl("div", "passage-header");
+              header.appendChild(createEl("span", "passage-source", "Citation #" + (idx + 1)));
+              card.appendChild(header);
+              card.appendChild(createEl("p", "passage-text", entry));
+            } else if (entry && typeof entry === "object") {
+              const header = createEl("div", "passage-header");
+
+              const sourceName =
+                entry.source ??
+                entry.document ??
+                entry.doc_name ??
+                entry.title ??
+                entry.filename ??
+                entry.doc_id ??
+                ("Source #" + (idx + 1));
+
+              header.appendChild(createEl("span", "passage-source", sourceName));
+
+              const metaGroup = createEl("div", "passage-meta-group");
+
+              const citationId = entry.citation_id ?? entry.id ?? entry.chunk_id ?? null;
+              if (citationId !== null && citationId !== undefined && String(citationId) !== String(sourceName)) {
+                metaGroup.appendChild(createEl("span", "passage-tag", "id: " + citationId));
+              }
+
+              const pageVal = entry.page ?? entry.page_number ?? null;
+              if (pageVal !== null && pageVal !== undefined) {
+                metaGroup.appendChild(createEl("span", "passage-tag", "p. " + pageVal));
+              }
+
+              const sectionVal = entry.section ?? entry.heading ?? null;
+              if (sectionVal !== null && sectionVal !== undefined) {
+                metaGroup.appendChild(createEl("span", "passage-tag", sectionVal));
+              }
+
+              const scoreVal = entry.score ?? entry.relevance_score ?? entry.rerank_score ?? null;
+              if (typeof scoreVal === "number" && Number.isFinite(scoreVal)) {
+                metaGroup.appendChild(createEl("span", "passage-tag", "score: " + scoreVal.toFixed(4)));
+              }
+
+              if (metaGroup.childNodes.length > 0) {
+                header.appendChild(metaGroup);
+              }
+
+              card.appendChild(header);
+
+              const bodyText =
+                entry.passage ??
+                entry.text ??
+                entry.content ??
+                entry.excerpt ??
+                entry.snippet ??
+                "";
+
+              if (bodyText) {
+                card.appendChild(createEl("p", "passage-text", bodyText));
+              }
+            }
+
+            passageNodes.push(card);
+          });
+        }
+
+        passagesContainer.replaceChildren.apply(passagesContainer, passageNodes);
+        passagesCard.classList.remove("is-hidden");
+
+        emptyState.classList.add("is-hidden");
+        resultsStack.classList.add("is-visible");
+      }
+
+      /* ========================================================================
+         API Submission Handler
+         ======================================================================== */
+      async function handleSubmit(event) {
+        event.preventDefault();
+
+        // Prevent duplicate submissions while a request is in flight
+        if (isSubmitting) {
+          return;
+        }
+
+        hideError();
+
+        // Read token from masked input without storing or logging it
+        const token = apiTokenInput.value.trim();
+        const query = queryInput.value.trim();
+        const mode = getSelectedMode();
+
+        if (!token) {
+          showError(
+            "Authentication Error",
+            "An API Bearer token is required before submitting a query to /api/query."
+          );
+          apiTokenInput.focus();
+          return;
+        }
+
+        if (!query) {
+          showError(
+            "API Error",
+            "Please enter a query before submitting."
+          );
+          queryInput.focus();
+          return;
+        }
+
+        isSubmitting = true;
+        setFormDisabled(true);
+        showLoading(mode);
+
+        const startedAt = performance.now();
+
+        try {
+          const response = await fetch("/api/query", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json",
+              "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({
+              query: query,
+              mode: mode
+            }),
+            credentials: "omit",
+            cache: "no-store"
+          });
+
+          const elapsedMs = performance.now() - startedAt;
+
+          // Parse response body safely
+          let payload = null;
+          let rawText = "";
+          const contentType = response.headers.get("content-type") || "";
+
+          if (contentType.includes("application/json")) {
+            try {
+              payload = await response.json();
+            } catch (_jsonErr) {
+              payload = null;
+            }
+          } else {
+            try {
+              rawText = await response.text();
+            } catch (_textErr) {
+              rawText = "";
+            }
+          }
+
+          if (!response.ok) {
+            const detail =
+              (payload && (payload.detail || payload.message || payload.error)) ||
+              rawText.trim() ||
+              response.statusText ||
+              "Request failed.";
+
+            const detailText =
+              typeof detail === "string" ? detail : JSON.stringify(detail);
+
+            if (response.status === 401 || response.status === 403) {
+              showError(
+                "Authentication Error",
+                "The server rejected the Bearer token. Verify your credentials and try again. (" + detailText + ")",
+                "HTTP " + response.status
+              );
+            } else {
+              showError(
+                "API Error",
+                detailText,
+                "HTTP " + response.status
+              );
+            }
+            return;
+          }
+
+          if (!payload || typeof payload !== "object") {
+            showError(
+              "API Error",
+              "The server returned a 2xx response, but the body was not valid JSON."
+            );
+            return;
+          }
+
+          renderResults(payload, mode, elapsedMs);
+        } catch (_networkError) {
+          showError(
+            "Network Failure",
+            "Unable to reach /api/query over HTTPS. Check your network connection or verify that the service is running."
+          );
+        } finally {
+          isSubmitting = false;
+          hideLoading();
+          setFormDisabled(false);
+        }
+      }
+
+      queryForm.addEventListener("submit", handleSubmit);
+
+      // Keyboard shortcut: Ctrl+Enter or Cmd+Enter in query textarea
+      queryInput.addEventListener("keydown", function (event) {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          if (!isSubmitting) {
+            queryForm.requestSubmit();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
