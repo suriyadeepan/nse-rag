@@ -25,9 +25,10 @@ from typing import Callable
 SECRET_ENV_MAP = {
     "nse-rag/openai-api-key": "OPENAI_API_KEY",
     "nse-rag/cohere-api-key": "COHERE_API_KEY",
+    "nse-rag/api-key-sha256": "NSE_RAG_API_KEY_SHA256",
 }
 REQUIRED_SECRETS = ("nse-rag/openai-api-key",)
-OPTIONAL_SECRETS = ("nse-rag/cohere-api-key",)
+OPTIONAL_SECRETS = ("nse-rag/cohere-api-key", "nse-rag/api-key-sha256")
 IMDS_BASE = "http://169.254.169.254"
 USER_AGENT = "nse-rag-load-secrets/1.0"
 

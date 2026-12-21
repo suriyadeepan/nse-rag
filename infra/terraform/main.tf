@@ -67,6 +67,20 @@ resource "aws_security_group" "ssh" {
   }
 }
 
+# F08.1 R005: peer-only API ingress. Inactive until peer_sg_id is set to a
+# verified peer SG (count=0 by default). Never 0.0.0.0/0.
+resource "aws_security_group_rule" "peer_api" {
+  count = var.peer_sg_id != "" ? 1 : 0
+
+  type                     = "ingress"
+  from_port                = 8000
+  to_port                  = 8000
+  protocol                 = "tcp"
+  security_group_id        = aws_security_group.ssh.id
+  source_security_group_id = var.peer_sg_id
+  description              = "F08.1 private API from verified peer SG only"
+}
+
 resource "aws_ebs_volume" "data" {
   availability_zone = var.availability_zone
   size              = var.data_volume_size_gib

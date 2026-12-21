@@ -9,12 +9,12 @@ DECIDED:
 - A007 `/health` unauthenticated: preserves F07.2/F07.3 health checks; exposes only status/node_count, no secrets. Evidence: decide fail-closed tiebreaker does not require auth on a non-sensitive liveness probe; R002 leaves contract to implementation.
 - A008 Auth unset behaviour: fail closed. If no digest is configured, `/api/query` returns 401 (never silently open). Local/UI use must supply digest env var in tests/dev. Evidence: R002 "require a Bearer API key"; decide tiebreaker fail-closed. (Operator may override at approval.)
 
-ESCALATE (approval digest, 2026-12-21):
-- A001 Replace F07.2/F07.3 loopback-only model with VPC-private exposure? Recommendation: approve in principle, activate only when A002 satisfied.
-- A002 Peer SG ID + same VPC/region confirmation. Evidence: only instance in ap-south-1 is nse-rag itself (i-034bd6ce22c286f83, stopped, vpc-083870d1bb182e228, 172.31.43.79); no peer discoverable; other regions UnauthorizedOperation for nse_rag_user. Recommendation: user supplies sg-xxxx + confirms topology; until then ingress stays inactive (count=0).
-- A003 Docker host bind when activated: (a) private-IP-only `-p 172.31.43.79:8000:8000` + SG rule [RECOMMENDED, defence in depth, R001] vs (b) all interfaces `-p 8000:8000`, SG sole boundary.
-- A005 Digest delivery: (a) Secrets Manager `nse-rag/api-key-sha256` fetched optionally by existing entrypoint, digest only (never raw key on EC2) [RECOMMENDED: reuses loader + existing nse-rag/* GetSecretValue role, no IAM change; needs separate approval to create/seed that one secret container] vs (b) `-e NSE_RAG_API_KEY_SHA256=...` docker run env (visible in inspect/ps, weaker).
-- A006 UI `/`: stays unauthenticated static page (no data); its fetch will 401 without a key header — acceptable, or require key entry in UI? Recommendation: leave UI as-is for this feature (peer is a service client, not browser); note in README.
+ESCALATE (resolved by operator 2026-12-21):
+- A001 APPROVED in principle: target VPC-private access; do NOT activate inter-service connectivity until NSE Intelligence is deployed.
+- A002 PENDING peer deployment: no peer ingress rule until its actual SG ID and VPC are verified. TF rule stays count=0 (peer_sg_id default "").
+- A003 DECIDED: private-IP-only bind `172.31.43.79:8000` on activation; SSH tunnel preserved; never public 8000. Until activation the live container keeps the loopback bind.
+- A005 DECIDED: 256-bit CSPRNG Bearer key; plaintext in Secrets Manager (`nse-rag/api-key`, future client access), SHA-256 digest in `nse-rag/api-key-sha256` retrieved at runtime by entrypoint; constant-time compare; 401 missing/invalid; curl-tested via SSH tunnel; never logged. Secret containers added via TF `secret_names`; values seeded out-of-band, never in Git/state.
+- A006 DECIDED (overrides plan recommendation): auth applies to `/` as well (401 without valid key); `/` implementation unchanged, no UI changes. `/health` remains unauthenticated (A007).
 
 ## Plan items
 

@@ -8,13 +8,15 @@ reranking must stay sequential (existing rate-limit pacing).
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import os
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Callable, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, field_validator
 
@@ -113,10 +115,24 @@ def create_app(
     open_indexes: Callable[..., Any] = open_local_indexes,
     retrieve_fn: Callable[..., Any] = retrieve,
     answer_fn: Callable[..., Any] = answer_from_passages,
+    api_key_sha256: str | None = None,
 ) -> FastAPI:
     resolved_dir = Path(index_dir or os.environ.get("NSE_INDEX_DIR") or DEFAULT_INDEX_DIR)
     state: dict[str, Any] = {"indexes": indexes, "error": None}
     lock = threading.Lock()
+    expected_digest = (api_key_sha256 or os.environ.get("NSE_RAG_API_KEY_SHA256") or "").strip().lower()
+
+    def require_auth(request: Request) -> None:
+        # Fail closed: no configured digest means no authenticated access (F08.1 A008).
+        if not expected_digest:
+            raise HTTPException(status_code=401, detail="unauthorized")
+        header = request.headers.get("authorization", "")
+        scheme, _, token = header.partition(" ")
+        if scheme.lower() != "bearer" or not token.strip():
+            raise HTTPException(status_code=401, detail="unauthorized")
+        supplied_digest = hashlib.sha256(token.strip().encode("utf-8")).hexdigest()
+        if not hmac.compare_digest(supplied_digest, expected_digest):
+            raise HTTPException(status_code=401, detail="unauthorized")
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -136,11 +152,11 @@ def create_app(
             raise HTTPException(status_code=503, detail="indexes unavailable: " + str(state["error"]))
         return {"status": "ok", "node_count": getattr(state["indexes"], "node_count", None)}
 
-    @app.get("/", response_class=HTMLResponse)
+    @app.get("/", response_class=HTMLResponse, dependencies=[Depends(require_auth)])
     def index() -> str:
         return INDEX_HTML
 
-    @app.post("/api/query", response_model=QueryResponse)
+    @app.post("/api/query", response_model=QueryResponse, dependencies=[Depends(require_auth)])
     def query(req: QueryRequest) -> QueryResponse:
         if state["indexes"] is None:
             raise HTTPException(status_code=503, detail="indexes unavailable")
