@@ -26,3 +26,5 @@ infra/terraform/.terraform/
 *.tfstate.backup
 infra/terraform/terraform.tfvars
 *.tfplan
+
+scripts/spin_up_public.sh
