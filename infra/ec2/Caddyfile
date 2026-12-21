@@ -25,7 +25,16 @@ https://15.207.74.20 {
 		max_size 64KiB
 	}
 
-	reverse_proxy 127.0.0.1:8000
+	@ui path /ui /ui.html
+	handle @ui {
+		root * /var/www/nse-rag
+		rewrite * /ui.html
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
 
 	log {
 		output file /var/log/caddy/access.log {
