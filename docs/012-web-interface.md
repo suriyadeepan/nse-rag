@@ -13,3 +13,11 @@
 - `infra/ec2/ui.html` derived from `templates/template-01.html` with 3 adaptations: request field `query`->`question`, passages candidates include `data.references`, source label prefers `circular_id`. Template committed verbatim per operator.
 - Caddyfile: `@ui path /ui /ui.html` handle (root `/var/www/nse-rag`, rewrite to `/ui.html`) before catch-all `handle { reverse_proxy 127.0.0.1:8000 }`.
 - Tests: `tests/test_web_ui.py` 7 passed; full suite 57 passed.
+
+## 2026-12-21 — Deployment + external verification (real-world, separate from automated tests)
+- Started `i-0b93de5a61326db4b`; backed up live Caddyfile to `/etc/caddy/Caddyfile.f082-backup`; `caddy validate` (sudo) passed before install; restarted caddy only. No container/Terraform change.
+- External HTTPS: `/ui` 200 text/html 42,536B without token; `/ui.html` 200; `/health` 200 (36,853 nodes); `/` and `/api/query` 401 with no/invalid token; HTTP 308 to HTTPS; external :8000 timed out.
+- Valid-token `POST /api/query` (CMTR/123 question): all 3 modes HTTP 200 — hybrid answered w/ refs+claims, dense/hybrid-rerank returned insufficient-evidence (pre-existing mode behavior, API unchanged). Known-good IEX question in hybrid-rerank: 200, 5 references, 7 claims.
+- Caddy access log: 0 `Authorization` occurrences. Journal errors only startup EOF/502 while app loaded indexes.
+- Automated: `uv run pytest` 57 passed (50 existing + 7 new UI tests).
+- Pending: headed-browser demo by operator (T006); instance left running for demo.
