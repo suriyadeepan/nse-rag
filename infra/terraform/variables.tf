@@ -52,5 +52,13 @@ variable "secret_names" {
   default = [
     "nse-rag/openai-api-key",
     "nse-rag/cohere-api-key",
+    "nse-rag/api-key",
+    "nse-rag/api-key-sha256",
   ]
+}
+
+variable "peer_sg_id" {
+  description = "F08.1: verified NSE Intelligence security group ID for the private API ingress rule. Empty (default) = rule inactive; never set to a permissive source. Requires explicit approval + verified peer VPC/region before use."
+  type        = string
+  default     = ""
 }

@@ -61,3 +61,13 @@ output "ecr_repository_url" {
 output "ecr_pull_inline_policy_name" {
   value = aws_iam_role_policy.ecr_pull.name
 }
+
+output "private_ip" {
+  description = "F08.1: VPC-private endpoint address for peer consumption (bind target on activation)."
+  value       = aws_instance.this.private_ip
+}
+
+output "private_dns" {
+  description = "F08.1: VPC-private DNS name for peer consumption."
+  value       = aws_instance.this.private_dns
+}

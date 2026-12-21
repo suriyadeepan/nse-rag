@@ -63,7 +63,7 @@ def test_resolve_env_maps_names_and_skips_missing_optional(capsys):
         return FAKE
 
     env = mod.resolve_env(fetcher)
-    assert env == {"OPENAI_API_KEY": FAKE}
+    assert env == {"OPENAI_API_KEY": FAKE, "NSE_RAG_API_KEY_SHA256": FAKE}
     assert FAKE not in capsys.readouterr().out
 
 
