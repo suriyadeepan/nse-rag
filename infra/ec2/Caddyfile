@@ -1,0 +1,42 @@
+# F08.2: public HTTPS (Elastic IP) -> loopback FastAPI. Port 8000 stays private.
+# IP cert: Let's Encrypt shortlived profile (~6-day certs, auto-renewed by Caddy).
+# HTTP (port 80) is used only for ACME http-01 + automatic redirect to HTTPS;
+# Caddy's redirect never proxies the request, so no Authorization header is
+# forwarded over HTTP.
+{
+	default_sni 15.207.74.20
+	servers {
+		timeouts {
+			read_header 10s
+			write 120s
+			idle 120s
+		}
+	}
+}
+
+https://15.207.74.20 {
+	tls {
+		issuer acme https://acme-v02.api.letsencrypt.org/directory {
+			profile shortlived
+		}
+	}
+
+	request_body {
+		max_size 64KiB
+	}
+
+	reverse_proxy 127.0.0.1:8000
+
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 10mb
+			roll_keep 5
+			roll_keep_for 168h
+		}
+		format filter {
+			wrap json
+			request>headers>Authorization delete
+			request>headers>Cookie delete
+		}
+	}
+}

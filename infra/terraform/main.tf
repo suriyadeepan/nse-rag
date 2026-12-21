@@ -7,8 +7,15 @@
 data "aws_caller_identity" "current" {}
 
 data "aws_ami" "ubuntu" {
-  most_recent = true
+  # F08.2 A010: pinned to the AMI in state (ami-07a348a62693d5f3f) so `most_recent`
+  # drift cannot force instance replacement. Bump deliberately in a separate change.
+  most_recent = false
   owners      = ["099720109477"] # Canonical
+
+  filter {
+    name   = "image-id"
+    values = ["ami-07a348a62693d5f3f"]
+  }
 
   filter {
     name   = "name"
@@ -47,13 +54,29 @@ resource "aws_key_pair" "this" {
 
 resource "aws_security_group" "ssh" {
   name        = "nse-rag-f007-ssh"
-  description = "F007 SSH access (operator override: open, see plan A002)"
+  description = "F007 SSH access (operator override: open, see plan A002)" # unchanged: ForceNew, F08.2 A010 no-replacement constraint
   vpc_id      = data.aws_vpc.default.id
 
   ingress {
-    description = "SSH - open to internet per operator override 2026-12-18 (contradicts R001)"
+    description = "SSH - trusted operator CIDR only (F08.2 A007; replaces 2026-12-18 0.0.0.0/0 override)"
     from_port   = 22
     to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = [var.ssh_ingress_cidr]
+  }
+
+  ingress {
+    description = "F08.2 HTTPS API via Caddy (reverse proxy to loopback FastAPI)"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    description = "F08.2 HTTP: ACME http-01 validation + redirect to HTTPS (no Authorization forwarded over HTTP)"
+    from_port   = 80
+    to_port     = 80
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -65,6 +88,20 @@ resource "aws_security_group" "ssh" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
+}
+
+# F08.2 R001: stable public IPv4 (Elastic IP) for the HTTPS endpoint.
+# Charged in-use and idle (~$0.005/hr, VPC pricing) — A001 approved 2026-12-21.
+resource "aws_eip" "this" {
+  domain = "vpc"
+  tags = {
+    Name = "nse-rag-f082"
+  }
+}
+
+resource "aws_eip_association" "this" {
+  instance_id   = aws_instance.this.id
+  allocation_id = aws_eip.this.id
 }
 
 # F08.1 R005: peer-only API ingress. Inactive until peer_sg_id is set to a
@@ -103,7 +140,7 @@ resource "aws_instance" "this" {
   iam_instance_profile        = aws_iam_instance_profile.ec2.name
   subnet_id                   = data.aws_subnet.default.id
   vpc_security_group_ids      = [aws_security_group.ssh.id]
-  associate_public_ip_address = true
+  associate_public_ip_address = true # F08.2 recovery: matches launched instance state; Elastic IP association provides the stable public IPv4 (config false forced replacement)
 
   root_block_device {
     volume_size           = var.root_volume_size_gib

@@ -37,7 +37,7 @@ output "data_mount_point" {
 
 output "ssh_command" {
   description = "SSH using the dedicated local private key (never committed)."
-  value       = "ssh -i ~/.ssh/id_ed25519_nse_aws ubuntu@${aws_instance.this.public_dns}"
+  value       = "ssh -i ~/.ssh/id_ed25519_nse_aws ubuntu@${aws_eip.this.public_ip}"
 }
 
 output "instance_role_name" {
@@ -70,4 +70,14 @@ output "private_ip" {
 output "private_dns" {
   description = "F08.1: VPC-private DNS name for peer consumption."
   value       = aws_instance.this.private_dns
+}
+
+output "elastic_ip" {
+  description = "F08.2: stable public HTTPS endpoint address."
+  value       = aws_eip.this.public_ip
+}
+
+output "https_endpoint" {
+  description = "F08.2: public HTTPS endpoint (Bearer auth required except /health)."
+  value       = "https://${aws_eip.this.public_ip}"
 }

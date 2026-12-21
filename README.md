@@ -151,9 +151,11 @@ sudo docker run -d --name nse-rag --restart unless-stopped --user 1000:1000 \
   <account>.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:<git-sha>
 ```
 
-Exposure is private by decision A003: the container binds to `127.0.0.1` on the instance only. Reach it with an SSH tunnel (`ssh -L 8000:127.0.0.1:8000 ...`), then open `http://127.0.0.1:8000/` or `POST /api/query` (`dense|hybrid|hybrid-rerank`, default `hybrid`); `GET /health` reports index readiness. No ingestion runs at startup. On future VPC-private activation (F08.1: peer SG verified + approved) the bind becomes the instance private IP only (`<private-ip>:8000`) with a peer-security-group ingress rule (`peer_sg_id` Terraform variable, empty = inactive); `private_ip`/`private_dns` outputs give the peer endpoint. Port 8000 is never publicly exposed.
+Exposure: the container still binds to `127.0.0.1:8000` on the instance only (F08.1 A003); since F08.2 a Caddy reverse proxy (systemd, `infra/ec2/Caddyfile`) on the same host publishes it over HTTPS at the stable Elastic IP endpoint below. Port 8000 is never publicly exposed. The SSH tunnel (`ssh -L 8000:127.0.0.1:8000 ...`) still works for local access. On future VPC-private activation (F08.1: peer SG verified + approved) the bind becomes the instance private IP only (`<private-ip>:8000`) with a peer-security-group ingress rule (`peer_sg_id` Terraform variable, empty = inactive); `private_ip`/`private_dns` outputs give the peer endpoint.
 
 **API authentication (F08.1).** `POST /api/query` and `GET /` require `Authorization: Bearer <key>`; missing/invalid keys get HTTP 401, and with no digest configured the API fails closed. `/health` stays unauthenticated. The 256-bit key lives in Secrets Manager as `nse-rag/api-key` (plaintext, for client distribution — operator retrieves it via `aws secretsmanager get-secret-value --secret-id nse-rag/api-key --query SecretString --output text`); the server only ever fetches the SHA-256 digest `nse-rag/api-key-sha256` at container startup through the existing entrypoint and compares digests in constant time. Neither value is in Git, the image, or logs. Example: `curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{"question":"...","mode":"hybrid"}' http://127.0.0.1:8000/api/query` (through the tunnel).
+
+**Public HTTPS API (F08.2).** `https://15.207.74.20` (Elastic IP; `terraform output https_endpoint` in `infra/terraform`). Caddy (systemd `caddy.service`, config `/etc/caddy/Caddyfile`, source `infra/ec2/Caddyfile`) obtains a publicly trusted Let's Encrypt IP certificate (`shortlived` profile, ~6-day validity, auto-renewed; ports 80+443 public in the security group, 8000 never public) and proxies to `127.0.0.1:8000`. HTTP redirects to HTTPS and never forwards an `Authorization` header over HTTP. Request bodies are capped at 64KiB, proxy timeouts are 120s, and access logs are bounded with the `Authorization` header filtered out. Authentication is unchanged: Bearer key required on `/` and `/api/query` (401 otherwise), `/health` unauthenticated. Rate limiting is deferred (A004 — base Caddy has no rate-limit directive; auth gates the LLM path). Recovery: `sudo systemctl restart caddy`; logs `sudo journalctl -u caddy` and `/var/log/caddy/access.log`. Verified 2026-12-21: issuance, forced re-obtainment (renewal path), reboot recovery, EIP stability across stop/start, all three retrieval modes over HTTPS.
 
 ## Runtime operations (F07.3)
 
@@ -162,13 +164,13 @@ Single-instance operations. No Kubernetes/ECS/RDS/NAT/load balancer; no CloudWat
 **Start/stop (cost control).** Stop the instance when not needed — EC2 compute billing pauses, the 12 GiB EBS data volume persists and keeps billing small storage:
 
 ```bash
-aws ec2 stop-instances --instance-ids i-034bd6ce22c286f83 --region ap-south-1
-aws ec2 start-instances --instance-ids i-034bd6ce22c286f83 --region ap-south-1
-# The public IP is auto-assigned and CHANGES on stop/start — always re-read it:
-aws ec2 describe-instances --instance-ids i-034bd6ce22c286f83 --region ap-south-1   --query 'Reservations[0].Instances[0].PublicIpAddress' --output text
+aws ec2 stop-instances --instance-ids i-0b93de5a61326db4b --region ap-south-1
+aws ec2 start-instances --instance-ids i-0b93de5a61326db4b --region ap-south-1
+# F08.2: the Elastic IP is stable across stop/start (terraform output elastic_ip);
+# it is charged ~$0.005/hr in-use AND idle, even while the instance is stopped.
 ```
 
-**Access (SSH tunnel only; container binds `127.0.0.1:8000`).**
+**Access.** Public HTTPS via Caddy (F08.2) or SSH tunnel (container binds `127.0.0.1:8000`).
 
 ```bash
 ssh -i ~/.ssh/id_ed25519_nse_aws -L 18001:127.0.0.1:8000 ubuntu@<public-ip>

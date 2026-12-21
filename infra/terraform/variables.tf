@@ -62,3 +62,9 @@ variable "peer_sg_id" {
   type        = string
   default     = ""
 }
+
+variable "ssh_ingress_cidr" {
+  description = "F08.2: trusted operator CIDR for SSH ingress (set in gitignored terraform.tfvars). Never 0.0.0.0/0."
+  type        = string
+  default     = ""
+}
