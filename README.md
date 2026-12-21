@@ -164,8 +164,8 @@ Single-instance operations. No Kubernetes/ECS/RDS/NAT/load balancer; no CloudWat
 **Start/stop (cost control).** Stop the instance when not needed — EC2 compute billing pauses, the 12 GiB EBS data volume persists and keeps billing small storage:
 
 ```bash
-aws ec2 stop-instances --instance-ids i-034bd6ce22c286f83 --region ap-south-1
-aws ec2 start-instances --instance-ids i-034bd6ce22c286f83 --region ap-south-1
+aws ec2 stop-instances --instance-ids i-0b93de5a61326db4b --region ap-south-1
+aws ec2 start-instances --instance-ids i-0b93de5a61326db4b --region ap-south-1
 # F08.2: the Elastic IP is stable across stop/start (terraform output elastic_ip);
 # it is charged ~$0.005/hr in-use AND idle, even while the instance is stopped.
 ```

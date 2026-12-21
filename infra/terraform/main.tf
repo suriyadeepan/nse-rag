@@ -140,7 +140,7 @@ resource "aws_instance" "this" {
   iam_instance_profile        = aws_iam_instance_profile.ec2.name
   subnet_id                   = data.aws_subnet.default.id
   vpc_security_group_ids      = [aws_security_group.ssh.id]
-  associate_public_ip_address = false # F08.2: public IPv4 via Elastic IP association; matches state (true forces replacement)
+  associate_public_ip_address = true # F08.2 recovery: matches launched instance state; Elastic IP association provides the stable public IPv4 (config false forced replacement)
 
   root_block_device {
     volume_size           = var.root_volume_size_gib
