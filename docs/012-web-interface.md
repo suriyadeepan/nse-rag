@@ -25,3 +25,6 @@
 ## 2026-12-21 — Demo + close-out
 - Operator headed-browser demo at `https://15.207.74.20/ui` confirmed working ("works"; operator asked where the API key is — answered: Secrets Manager `nse-rag/api-key`, retrieve via AWS CLI, never printed in chat/logs).
 - Converged: README F08.3 paragraph added; PR merged; instance stopped after merge (EIP idle charge remains).
+
+## 2026-12-21 — Theme refresh (template-02 colors only)
+- Operator: switch UI theme using `templates/template-02.html`, conservative color-only edits. Applied template-02 color declarations + palette tokens onto existing `ui.html`; layout/spacing/fonts/radii/script/HTML unchanged. Two shorthand leftovers fixed manually (`.card` background -> `var(--surface)`, mode hover -> `var(--accent-primary-soft)`); t1 dark body gradient dropped (t2 body has none). Old-palette remnant scan clean; 57 tests pass. Not yet deployed (instance stopped).
