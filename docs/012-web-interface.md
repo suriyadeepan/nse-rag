@@ -28,3 +28,6 @@
 
 ## 2026-12-21 — Theme refresh (template-02 colors only)
 - Operator: switch UI theme using `templates/template-02.html`, conservative color-only edits. Applied template-02 color declarations + palette tokens onto existing `ui.html`; layout/spacing/fonts/radii/script/HTML unchanged. Two shorthand leftovers fixed manually (`.card` background -> `var(--surface)`, mode hover -> `var(--accent-primary-soft)`); t1 dark body gradient dropped (t2 body has none). Old-palette remnant scan clean; 57 tests pass. Not yet deployed (instance stopped).
+
+## 2026-12-21 — Retheme deployed + demo respun
+- Started instance, deployed rethemed `ui.html` to `/var/www/nse-rag/` (md5 verified local==EC2==served over HTTPS). `/health` 200 after index load (36,853 nodes). Operator confirmed demo working in browser with new light theme. Instance stopped again afterward per operator instruction.
