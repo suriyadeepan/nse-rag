@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,7 +15,9 @@ from llama_index.embeddings.openai import OpenAIEmbedding
 from llama_index.retrievers.bm25 import BM25Retriever
 from llama_index.vector_stores.chroma import ChromaVectorStore
 
-from nse_rag.ingest import discover_pdfs, iter_pdf_nodes, load_metadata_for_pdfs
+from nse_rag.ingest import discover_pdfs, extract_pdf_nodes, iter_pdf_nodes, load_metadata_for_pdfs
+from nse_rag.manifest import Manifest, file_sha256
+from nse_rag.schema import IngestStatus
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_PDF_DIR = Path("data/pdfs")
@@ -201,3 +204,143 @@ def build_local_indexes(
         embedding_model=model,
     )
     return IndexBuildResult(summary, indexes)
+
+
+@dataclass(frozen=True)
+class IncrementalSummary:
+    pending: int
+    indexed: int
+    failed: int
+    nodes_indexed: int
+
+
+@dataclass(frozen=True)
+class IncrementalBuildResult:
+    summary: IncrementalSummary
+    indexes: LocalIndexes
+
+
+def _deterministic_node_id(doc_id: str, page_number: object, ordinal: int) -> str:
+    return hashlib.sha256(f"{doc_id}|{page_number}|{ordinal}".encode()).hexdigest()[:32]
+
+
+def _belongs_to(node: TextNode, doc_ids: set[str], legacy_ids: set[str]) -> bool:
+    meta = node.metadata or {}
+    if meta.get("doc_id") in doc_ids:
+        return True
+    return bool(legacy_ids) and meta.get("circular_id") in legacy_ids
+
+
+def _rewrite_corpus(corpus_path: Path, nodes: list[TextNode]) -> None:
+    tmp_path = corpus_path.with_suffix(".jsonl.tmp")
+    with tmp_path.open("w", encoding="utf-8") as fh:
+        for node in nodes:
+            fh.write(node.model_dump_json() + "\n")
+    tmp_path.replace(corpus_path)
+
+
+def build_local_indexes_incremental(
+    pdf_dir: Path = DEFAULT_PDF_DIR,
+    metadata_dir: Path = DEFAULT_METADATA_DIR,
+    persist_dir: Path = DEFAULT_INDEX_DIR,
+    *,
+    manifest: Manifest,
+    batch_size: int = DEFAULT_BATCH_SIZE,
+    collection_name: str = DEFAULT_COLLECTION_NAME,
+    embedding_model: BaseEmbedding | None = None,
+    logger: logging.Logger = LOGGER,
+    _fail_hook=None,
+) -> IncrementalBuildResult:
+    """Embed only manifest-pending docs into the existing collection.
+
+    Per document, in order: extract -> delete prior nodes for the doc ->
+    insert new nodes -> rewrite corpus -> mark ``indexed``. A crash before
+    the mark leaves the doc pending and the rerun reprocesses it idempotently
+    (deterministic node ids). Startup reconciles corpus/Chroma drift only
+    for pending docs; drift elsewhere fails closed.
+    """
+    if batch_size < 1:
+        raise ValueError("batch_size must be at least 1")
+    persist_dir = Path(persist_dir)
+    persist_dir.mkdir(parents=True, exist_ok=True)
+    pending = manifest.pending_for_ingest()
+    pending_ids = {rec.doc_id for rec in pending}
+    pending_legacy = {rec.legacy_circular_id for rec in pending if rec.legacy_circular_id}
+
+    client = chromadb.PersistentClient(path=str(persist_dir))
+    names = {c.name for c in client.list_collections()}
+    if collection_name in names:
+        collection = client.get_collection(collection_name)
+    else:
+        collection = client.create_collection(name=collection_name, metadata={"hnsw:space": "cosine"})
+    vector_store = ChromaVectorStore(chroma_collection=collection)
+    storage_context = StorageContext.from_defaults(vector_store=vector_store)
+    model = _embedding_model(embedding_model)
+    dense_index = VectorStoreIndex([], storage_context=storage_context, embed_model=model)
+
+    corpus_path = persist_dir / NODE_CORPUS_FILENAME
+    corpus: dict[str, TextNode] = {}
+    if corpus_path.exists():
+        for node in _read_node_corpus(corpus_path):
+            corpus[node.node_id] = node
+    chroma_ids: set[str] = set()
+    for offset in range(0, collection.count(), ID_READ_BATCH_SIZE):
+        chroma_ids.update(collection.get(limit=ID_READ_BATCH_SIZE, offset=offset, include=[])["ids"])
+
+    # Reconcile drift restricted to pending docs; anything else fails closed.
+    orphan_corpus = [nid for nid in corpus if nid not in chroma_ids]
+    for nid in orphan_corpus:
+        if _belongs_to(corpus[nid], pending_ids, pending_legacy):
+            del corpus[nid]
+        else:
+            raise ValueError(f"node corpus/Chroma drift outside pending docs: {nid}")
+    orphan_chroma = [nid for nid in chroma_ids if nid not in corpus]
+    if orphan_chroma:
+        keep_pending = {nid for nid, n in corpus.items() if _belongs_to(n, pending_ids, pending_legacy)}
+        # ids only in Chroma cannot be attributed; only tolerate when corpus was rebuilt
+        if not corpus:
+            collection.delete(ids=orphan_chroma)
+        else:
+            raise ValueError(f"Chroma nodes missing from corpus: {orphan_chroma[:3]}")
+
+    indexed = failed = nodes_indexed = 0
+    for rec in pending:
+        pdf_path = Path(rec.local_path) if rec.local_path else Path(pdf_dir) / f"{rec.legacy_circular_id or rec.doc_id}.pdf"
+        try:
+            if not pdf_path.exists():
+                raise FileNotFoundError(f"pending PDF missing: {pdf_path}")
+            nodes = extract_pdf_nodes(pdf_path, {}, doc_metadata=rec)
+            if not nodes:
+                raise ValueError(f"no usable text extracted from {pdf_path}")
+            for ordinal, node in enumerate(nodes):
+                node.id_ = _deterministic_node_id(rec.doc_id, node.metadata.get("page_number"), ordinal)
+            old_ids = [nid for nid, n in corpus.items() if _belongs_to(n, {rec.doc_id}, {rec.legacy_circular_id} if rec.legacy_circular_id else set())]
+            if old_ids:
+                collection.delete(ids=old_ids)
+                for nid in old_ids:
+                    corpus.pop(nid, None)
+            for start in range(0, len(nodes), batch_size):
+                dense_index.insert_nodes(nodes[start:start + batch_size])
+            for node in nodes:
+                corpus[node.node_id] = node
+            _rewrite_corpus(corpus_path, list(corpus.values()))
+            manifest.mark_status(rec.doc_id, IngestStatus.INDEXED, sha256=file_sha256(pdf_path), chunk_count=len(nodes), error=None)
+            indexed += 1
+            nodes_indexed += len(nodes)
+        except Exception as error:  # per-doc isolation; rerun resumes via manifest
+            logger.warning("Incremental ingest failed for %s: %s", rec.doc_id, error)
+            try:
+                manifest.mark_status(rec.doc_id, IngestStatus.FAILED, error=str(error)[:500])
+            except KeyError:
+                pass
+            failed += 1
+            continue
+        if _fail_hook is not None:
+            _fail_hook(rec.doc_id)
+
+    if not corpus_path.exists():
+        _rewrite_corpus(corpus_path, list(corpus.values()))
+    summary = IncrementalSummary(pending=len(pending), indexed=indexed, failed=failed, nodes_indexed=nodes_indexed)
+    logger.info("Incremental ingest: %s", summary)
+    indexes = open_local_indexes(persist_dir, collection_name=collection_name, embedding_model=model)
+    return IncrementalBuildResult(summary, indexes)

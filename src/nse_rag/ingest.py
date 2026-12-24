@@ -12,6 +12,8 @@ import pymupdf
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.schema import TextNode
 
+from nse_rag.schema import DocumentMetadata
+
 LOGGER = logging.getLogger(__name__)
 AGGREGATE_METADATA = "all_circulars_metadata.json"
 NODE_METADATA_FIELDS = (
@@ -129,13 +131,18 @@ def extract_pdf_nodes(
     *,
     splitter: SentenceSplitter | None = None,
     logger: logging.Logger = LOGGER,
+    doc_metadata: DocumentMetadata | None = None,
 ) -> list[TextNode]:
     """Extract and chunk non-empty PDF pages, retaining actual 1-based pages."""
     pdf_path = Path(pdf_path)
     splitter = splitter or SentenceSplitter(chunk_size=500, chunk_overlap=50)
     record = metadata or {}
-    circular_id = str(record.get("circular_id") or pdf_path.stem)
-    title = record.get("title")
+    if doc_metadata is not None:
+        circular_id = doc_metadata.legacy_circular_id or pdf_path.stem
+        title = doc_metadata.title
+    else:
+        circular_id = str(record.get("circular_id") or pdf_path.stem)
+        title = record.get("title")
     identity = f"Circular ID: {circular_id}"
     if isinstance(title, str) and title.strip():
         identity += f" | Title: {title.strip()}"
@@ -163,6 +170,20 @@ def extract_pdf_nodes(
                 pdf_path=str(pdf_path),
                 page_number=page_index,
             )
+            if doc_metadata is not None:
+                page_metadata.update(
+                    doc_id=doc_metadata.doc_id,
+                    doc_type=doc_metadata.doc_type.value,
+                    source_system=doc_metadata.source_system.value,
+                )
+                if doc_metadata.legacy_circular_id:
+                    page_metadata["legacy_circular_id"] = doc_metadata.legacy_circular_id
+                if doc_metadata.isin:
+                    page_metadata["isin"] = doc_metadata.isin
+                if doc_metadata.symbol:
+                    page_metadata["symbol"] = doc_metadata.symbol
+                if doc_metadata.filing_date:
+                    page_metadata["filing_date"] = doc_metadata.filing_date.isoformat()
             if isinstance(title, str) and title.strip():
                 page_metadata["title"] = title
 
