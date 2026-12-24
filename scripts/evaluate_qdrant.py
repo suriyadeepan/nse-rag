@@ -66,8 +66,8 @@ def main() -> int:
     ]
     all_pass = True
     for mode, base in BASELINES.items():
-        got = results["metrics"][mode]
-        recall = got.get("recall_at_5", got.get("recall@5"))
+        got = results["metrics"][mode]["overall"]
+        recall = got.get("recall@5")
         mrr = got.get("mrr")
         ok = recall >= base["recall_at_5"] and mrr >= base["mrr"]
         if mode == "hybrid" and p50[mode] is not None and p50[mode] > HYBRID_P50_LIMIT_S:
