@@ -30,3 +30,5 @@ Source spec: `docs/feat/F09.2-qdrant-storage.md` (never committed). F09.1 docs: 
 ## Deviations from spec (AGENTS.md / operator win)
 - A001 overrides spec's provisional 1536-dim/OpenAI assumption: LAN embedding server, dim 1536.
 - Branch `feat/qdrant-storage` per spec candidate (<=20 chars incl. prefix).
+
+- **Gate B acceptance (2026-12-24, operator):** strict no-regression criterion narrowly failed on the temporary 4B model (see journal + eval/f09.2-parity-report.md); operator accepted the new system and directed merge/move-on. Recorded deviation; default backend remains chroma until T009 deployment.
