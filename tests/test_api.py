@@ -39,7 +39,7 @@ def test_query_defaults_to_hybrid_and_returns_citations_and_claims():
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert captured["mode"] == "hybrid"
-    assert captured["candidate_top_k"] == 20 and captured["top_k"] == 5
+    assert captured["candidate_top_k"] == 30 and captured["top_k"] == 5
     assert body["references"][0]["circular_id"] == "NSE/CMTR/4"
     assert body["references"][0]["page_number"] == 3
     assert body["claims"][0]["status"] == "Supported"

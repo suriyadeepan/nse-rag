@@ -1,0 +1,34 @@
+# F09.2 local/EC2-ready compose: app + private Qdrant.
+# Qdrant is reachable only on the Compose network (service DNS `qdrant:6333`);
+# the optional host publish binds loopback only. 6333 is NEVER public.
+# NOTE: EC2 deployment is a later approved step (embedding server is LAN-local).
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    restart: unless-stopped
+    volumes:
+      - qdrant-data:/qdrant/storage
+    expose:
+      - "6333"
+    ports:
+      - "127.0.0.1:6333:6333"
+    command: ["--uri", "http://0.0.0.0:6333"]
+
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NSE_INDEX_BACKEND: "qdrant"
+      QDRANT_URL: "http://qdrant:6333"
+      QDRANT_COLLECTION: "nse_equity_chunks"
+      EMBEDDING_BASE_URL: "${EMBEDDING_BASE_URL:-http://192.168.1.39:8889/v1}"
+      EMBEDDING_MODEL: "${EMBEDDING_MODEL:-default}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - qdrant
+
+volumes:
+  qdrant-data:

@@ -1,0 +1,1577 @@
+{
+  "results": {
+    "query_count": 24,
+    "settings": {
+      "candidate_top_k": 30,
+      "top_k": 5,
+      "cohere_min_interval_seconds": 6.2
+    },
+    "queries": [
+      {
+        "query": "What is the subject of NSE circular 0001fd562caa1c25?",
+        "type": "exact_id",
+        "expected_ids": [
+          "0001fd562caa1c25"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3",
+              "6800176a78d2fd87"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3",
+              "6800176a78d2fd87",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "837e3a4f7bd1479b",
+              "0001fd562caa1c25",
+              "d7170e498cdf78c3",
+              "6800176a78d2fd87"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "837e3a4f7bd1479b",
+              "0001fd562caa1c25",
+              "d7170e498cdf78c3",
+              "6800176a78d2fd87",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 1.0,
+            "mrr": 0.5
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "54b5341c1dd20ce4",
+              "b6b1fe8878ad9909",
+              "e30fee5949c6e824",
+              "750a1f0fa7840b15"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "54b5341c1dd20ce4",
+              "b6b1fe8878ad9909",
+              "e30fee5949c6e824",
+              "750a1f0fa7840b15"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "What is the subject of NSE circular 000205e2a3e7c439?",
+        "type": "exact_id",
+        "expected_ids": [
+          "000205e2a3e7c439"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "000205e2a3e7c439",
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "000205e2a3e7c439",
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b",
+              "000205e2a3e7c439",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "000205e2a3e7c439",
+              "2fb2e469abe27a00"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "000205e2a3e7c439",
+              "000205e2a3e7c439",
+              "000205e2a3e7c439",
+              "000205e2a3e7c439",
+              "2fb2e469abe27a00"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "What is the subject of NSE circular 0006c75b3e7d74a0?",
+        "type": "exact_id",
+        "expected_ids": [
+          "0006c75b3e7d74a0"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "0006c75b3e7d74a0",
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0006c75b3e7d74a0",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "0006c75b3e7d74a0",
+              "2abbf507a263f0b0",
+              "e30fee5949c6e824",
+              "6514dedb7f5f5a90",
+              "d7170e498cdf78c3"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0006c75b3e7d74a0",
+              "2abbf507a263f0b0",
+              "e30fee5949c6e824",
+              "6514dedb7f5f5a90",
+              "d7170e498cdf78c3"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "What is the subject of NSE circular 002a2392b14074e2?",
+        "type": "exact_id",
+        "expected_ids": [
+          "002a2392b14074e2"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "837e3a4f7bd1479b",
+              "002a2392b14074e2"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "837e3a4f7bd1479b",
+              "002a2392b14074e2",
+              "002a2392b14074e2",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 1.0,
+            "mrr": 0.5
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "002a2392b14074e2",
+              "9e25063e3ef74ace",
+              "6394e6b6ae93bc69",
+              "20bab4ef161b2d8e"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "002a2392b14074e2",
+              "002a2392b14074e2",
+              "9e25063e3ef74ace",
+              "6394e6b6ae93bc69",
+              "20bab4ef161b2d8e"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "What is the subject of NSE circular 00b388f1536c50c4?",
+        "type": "exact_id",
+        "expected_ids": [
+          "00b388f1536c50c4"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "118c81c3e20390bc",
+              "e30fee5949c6e824",
+              "6d9c6d88cfd6e814"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "118c81c3e20390bc",
+              "e30fee5949c6e824",
+              "6d9c6d88cfd6e814",
+              "e30fee5949c6e824"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "What is the subject of NSE circular 0277f3f018affc12?",
+        "type": "exact_id",
+        "expected_ids": [
+          "0277f3f018affc12"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3",
+              "6800176a78d2fd87"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b",
+              "6800176a78d2fd87"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "0277f3f018affc12",
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0277f3f018affc12",
+              "837e3a4f7bd1479b",
+              "d7170e498cdf78c3",
+              "0277f3f018affc12",
+              "837e3a4f7bd1479b"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "0277f3f018affc12",
+              "1b622ba141bcd112",
+              "5ab69a4231722e2f",
+              "2abbf507a263f0b0"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0277f3f018affc12",
+              "0277f3f018affc12",
+              "1b622ba141bcd112",
+              "5ab69a4231722e2f",
+              "2abbf507a263f0b0"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "In the Gayatri Projects suspension revocation notice, when does trading resume?",
+        "type": "keyword_phrase",
+        "expected_ids": [
+          "0001fd562caa1c25"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "73e106d5476f2a5d",
+              "e6aa50ef9d0eca67",
+              "dae611c3ca81e182",
+              "39a40082fd58f524"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "73e106d5476f2a5d",
+              "e6aa50ef9d0eca67",
+              "dae611c3ca81e182",
+              "39a40082fd58f524"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "73e106d5476f2a5d",
+              "dae611c3ca81e182",
+              "9b13e3e59268be15",
+              "0e7af2820597b3cf"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "73e106d5476f2a5d",
+              "dae611c3ca81e182",
+              "9b13e3e59268be15",
+              "0e7af2820597b3cf"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "3bc2aeb5428fd94d",
+              "73e106d5476f2a5d",
+              "0e4fd8494f9e4b78"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "3bc2aeb5428fd94d",
+              "73e106d5476f2a5d",
+              "0e4fd8494f9e4b78"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "Which company was provisionally empanelled as an algorithmic trading solutions provider, and what type of algo was listed?",
+        "type": "keyword_phrase",
+        "expected_ids": [
+          "0006c75b3e7d74a0"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "450491def5758600",
+              "4b351d4b68e3378c",
+              "0fca1b4b5e9a09b8",
+              "1ed973f00593342a",
+              "732f5cf18e3b454e"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "450491def5758600",
+              "4b351d4b68e3378c",
+              "0fca1b4b5e9a09b8",
+              "1ed973f00593342a",
+              "732f5cf18e3b454e"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "450491def5758600",
+              "2e05513156afee5a",
+              "e4f0180d0a8bbe75",
+              "4b351d4b68e3378c",
+              "0fca1b4b5e9a09b8"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "450491def5758600",
+              "2e05513156afee5a",
+              "e4f0180d0a8bbe75",
+              "4b351d4b68e3378c",
+              "0fca1b4b5e9a09b8"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "578b584051d67986",
+              "a9ed0d1da406450d",
+              "f49f05863b093d53",
+              "e4f0180d0a8bbe75",
+              "cd80ea4799646e77"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "578b584051d67986",
+              "a9ed0d1da406450d",
+              "f49f05863b093d53",
+              "e4f0180d0a8bbe75",
+              "cd80ea4799646e77"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      {
+        "query": "During the November 21, 2026 SLBM mock session, do trades create fund pay-in or pay-out obligations?",
+        "type": "keyword_phrase",
+        "expected_ids": [
+          "000205e2a3e7c439"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "db100b858136dd8e",
+              "a5553eace43592e2",
+              "c774ab7f450c189d",
+              "404a80d126422d54",
+              "79fd58ee8e46169b"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "db100b858136dd8e",
+              "a5553eace43592e2",
+              "c774ab7f450c189d",
+              "404a80d126422d54",
+              "79fd58ee8e46169b"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "db100b858136dd8e",
+              "857fb988590d5993",
+              "a5553eace43592e2",
+              "2f29ca0e2651c763",
+              "fd25b22e93bdf02d"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "db100b858136dd8e",
+              "857fb988590d5993",
+              "a5553eace43592e2",
+              "2f29ca0e2651c763",
+              "fd25b22e93bdf02d"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "000205e2a3e7c439",
+              "c774ab7f450c189d",
+              "91065c4dba53abe0",
+              "db100b858136dd8e",
+              "a5553eace43592e2"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "000205e2a3e7c439",
+              "c774ab7f450c189d",
+              "91065c4dba53abe0",
+              "db100b858136dd8e",
+              "a5553eace43592e2"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "Which series are covered by the June 2026 Reversal Trade Cancellation Mechanism stock list?",
+        "type": "keyword_phrase",
+        "expected_ids": [
+          "02370ae61ea8c0e5"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "02370ae61ea8c0e5",
+              "5ea43a6d5e8773b9",
+              "3a45bf59750c5b45",
+              "656d65f6a5a19e27"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "02370ae61ea8c0e5",
+              "02370ae61ea8c0e5",
+              "5ea43a6d5e8773b9",
+              "3a45bf59750c5b45",
+              "656d65f6a5a19e27"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "02370ae61ea8c0e5",
+              "37dad31c01cd8de3",
+              "3a45bf59750c5b45",
+              "bbdc9e41288588af"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "02370ae61ea8c0e5",
+              "37dad31c01cd8de3",
+              "3a45bf59750c5b45",
+              "02370ae61ea8c0e5",
+              "bbdc9e41288588af"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "02370ae61ea8c0e5",
+              "3a45bf59750c5b45",
+              "fea032a81eb145d7",
+              "a3cd1a83fa639041"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "02370ae61ea8c0e5",
+              "02370ae61ea8c0e5",
+              "3a45bf59750c5b45",
+              "fea032a81eb145d7",
+              "a3cd1a83fa639041"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "When does the name Hercules Hoists Limited change to Hercules Investments Limited?",
+        "type": "keyword_phrase",
+        "expected_ids": [
+          "00b388f1536c50c4"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "1f09cbd3ec9bfeff",
+              "5592f959febce9b4",
+              "826cbbf22e154dab",
+              "70524b2b8f68e87e"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "1f09cbd3ec9bfeff",
+              "5592f959febce9b4",
+              "826cbbf22e154dab",
+              "70524b2b8f68e87e"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "3440ee036036aadf",
+              "1f09cbd3ec9bfeff",
+              "5592f959febce9b4",
+              "c650334c86e22de2"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "3440ee036036aadf",
+              "1f09cbd3ec9bfeff",
+              "5592f959febce9b4",
+              "c650334c86e22de2"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "3440ee036036aadf",
+              "54941fa134d1bc88",
+              "826cbbf22e154dab",
+              "4d354113d95c8c1b"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "3440ee036036aadf",
+              "54941fa134d1bc88",
+              "826cbbf22e154dab",
+              "4d354113d95c8c1b"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "Name one settlement holiday listed for the commodity derivatives segment on a weekend in 2026.",
+        "type": "keyword_phrase",
+        "expected_ids": [
+          "019be8813f32f2c3"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "019be8813f32f2c3",
+              "2abbf507a263f0b0",
+              "77cf5f376885908e",
+              "c4c620db4fac4d55"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "019be8813f32f2c3",
+              "2abbf507a263f0b0",
+              "019be8813f32f2c3",
+              "77cf5f376885908e",
+              "c4c620db4fac4d55"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "d743c25a73a6834b",
+              "019be8813f32f2c3",
+              "4ebd3918b50c8277",
+              "2abbf507a263f0b0",
+              "cf2aed00f9317bde"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "d743c25a73a6834b",
+              "019be8813f32f2c3",
+              "4ebd3918b50c8277",
+              "2abbf507a263f0b0",
+              "cf2aed00f9317bde"
+            ],
+            "recall@5": 1.0,
+            "mrr": 0.5
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "019be8813f32f2c3",
+              "77cf5f376885908e",
+              "2abbf507a263f0b0"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "019be8813f32f2c3",
+              "019be8813f32f2c3",
+              "77cf5f376885908e",
+              "2abbf507a263f0b0",
+              "77cf5f376885908e"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "A trading suspension on Gayatri Projects was lifted; on what date did the exchange say trading would restart?",
+        "type": "semantic",
+        "expected_ids": [
+          "0001fd562caa1c25"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "73e106d5476f2a5d",
+              "39a40082fd58f524",
+              "fef0d2fc1b953892"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "73e106d5476f2a5d",
+              "39a40082fd58f524",
+              "fef0d2fc1b953892"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "6517fe7ba220abb2",
+              "73e106d5476f2a5d",
+              "6800176a78d2fd87"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "6517fe7ba220abb2",
+              "73e106d5476f2a5d",
+              "6800176a78d2fd87"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "08fcc7778e1589c6",
+              "73e106d5476f2a5d",
+              "4efeb2d3f6ba0fe3"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "08fcc7778e1589c6",
+              "73e106d5476f2a5d",
+              "4efeb2d3f6ba0fe3"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "Which firm received provisional approval to offer whitebox algorithmic trading solutions to NSE members?",
+        "type": "semantic",
+        "expected_ids": [
+          "0006c75b3e7d74a0"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "075fa795bfc794af",
+              "450491def5758600",
+              "a9ed0d1da406450d",
+              "0fca1b4b5e9a09b8",
+              "4b351d4b68e3378c"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "075fa795bfc794af",
+              "450491def5758600",
+              "a9ed0d1da406450d",
+              "0fca1b4b5e9a09b8",
+              "4b351d4b68e3378c"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "075fa795bfc794af",
+              "2e05513156afee5a",
+              "450491def5758600",
+              "e8b451aad1300db5",
+              "a9ed0d1da406450d"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "075fa795bfc794af",
+              "2e05513156afee5a",
+              "450491def5758600",
+              "e8b451aad1300db5",
+              "a9ed0d1da406450d"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "578b584051d67986",
+              "a9ed0d1da406450d",
+              "4b351d4b68e3378c",
+              "685ef1eb32d7f89f",
+              "e52cbb40cdcb32d4"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "578b584051d67986",
+              "a9ed0d1da406450d",
+              "4b351d4b68e3378c",
+              "685ef1eb32d7f89f",
+              "e52cbb40cdcb32d4"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      {
+        "query": "What market segment will the new Treasury bills and state loans be available in, and starting when?",
+        "type": "semantic",
+        "expected_ids": [
+          "002a2392b14074e2"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "e908d486834b9428",
+              "a8d00932f7455659",
+              "174cbcaa71d94a69",
+              "187b51b1b4f00b1b",
+              "377b3ee7cab47655"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "e908d486834b9428",
+              "a8d00932f7455659",
+              "174cbcaa71d94a69",
+              "187b51b1b4f00b1b",
+              "377b3ee7cab47655"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "434c8c37eb3de7dc",
+              "e908d486834b9428",
+              "a8d00932f7455659",
+              "5f02086710202d82",
+              "4c400346f6cbe6fc"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "434c8c37eb3de7dc",
+              "e908d486834b9428",
+              "a8d00932f7455659",
+              "5f02086710202d82",
+              "4c400346f6cbe6fc"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "174cbcaa71d94a69",
+              "a8d00932f7455659",
+              "37c22253117184f6",
+              "8d25cbc096a55f4a"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "174cbcaa71d94a69",
+              "a8d00932f7455659",
+              "174cbcaa71d94a69",
+              "37c22253117184f6",
+              "8d25cbc096a55f4a"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      {
+        "query": "What change to the company name does the exchange announce for the HERCULES symbol?",
+        "type": "semantic",
+        "expected_ids": [
+          "00b388f1536c50c4"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "5592f959febce9b4",
+              "b38e32bbbee23cca",
+              "70524b2b8f68e87e",
+              "a1529c4ad03442f9"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "5592f959febce9b4",
+              "b38e32bbbee23cca",
+              "70524b2b8f68e87e",
+              "a1529c4ad03442f9"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "3440ee036036aadf",
+              "5592f959febce9b4",
+              "b38e32bbbee23cca",
+              "c650334c86e22de2"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "3440ee036036aadf",
+              "5592f959febce9b4",
+              "b38e32bbbee23cca",
+              "c650334c86e22de2"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "3440ee036036aadf",
+              "5592f959febce9b4",
+              "826cbbf22e154dab",
+              "6f06cd97af810398"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "3440ee036036aadf",
+              "5592f959febce9b4",
+              "826cbbf22e154dab",
+              "6f06cd97af810398"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "For Diwali's 2026 Muhurat trading, what date does the notice give for the session?",
+        "type": "semantic",
+        "expected_ids": [
+          "0277f3f018affc12"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "ff07caf10ad43c57",
+              "346d1c0fec400a5a",
+              "1dc3a9b0ae6e9fd9",
+              "c006b8b1b08166d2",
+              "ad2123def0060290"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "ff07caf10ad43c57",
+              "346d1c0fec400a5a",
+              "1dc3a9b0ae6e9fd9",
+              "c006b8b1b08166d2",
+              "ad2123def0060290"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "346d1c0fec400a5a",
+              "ff07caf10ad43c57",
+              "c006b8b1b08166d2",
+              "1dc3a9b0ae6e9fd9",
+              "440d25cc95ad3b89"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "346d1c0fec400a5a",
+              "ff07caf10ad43c57",
+              "c006b8b1b08166d2",
+              "1dc3a9b0ae6e9fd9",
+              "440d25cc95ad3b89"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "c006b8b1b08166d2",
+              "440d25cc95ad3b89",
+              "ff07caf10ad43c57",
+              "10ef0f2598154c05",
+              "1dc3a9b0ae6e9fd9"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "c006b8b1b08166d2",
+              "440d25cc95ad3b89",
+              "ff07caf10ad43c57",
+              "10ef0f2598154c05",
+              "1dc3a9b0ae6e9fd9"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      {
+        "query": "What additional margin measure did the clearing corporation announce for precious-metal futures in October 2025?",
+        "type": "semantic",
+        "expected_ids": [
+          "0056795fa8001874"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "101946529e2f69ba",
+              "4c3d7923918c7b7f",
+              "0056795fa8001874",
+              "514948159820a7f4",
+              "1e0de9d95ce536ac"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "101946529e2f69ba",
+              "4c3d7923918c7b7f",
+              "0056795fa8001874",
+              "514948159820a7f4",
+              "1e0de9d95ce536ac"
+            ],
+            "recall@5": 1.0,
+            "mrr": 0.3333333333333333
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "0056795fa8001874",
+              "101946529e2f69ba",
+              "4c3d7923918c7b7f",
+              "6d627db077a621dd",
+              "514948159820a7f4"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0056795fa8001874",
+              "101946529e2f69ba",
+              "4c3d7923918c7b7f",
+              "6d627db077a621dd",
+              "514948159820a7f4"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "101946529e2f69ba",
+              "0056795fa8001874",
+              "4c3d7923918c7b7f",
+              "196eb3f1f8413236"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "101946529e2f69ba",
+              "0056795fa8001874",
+              "0056795fa8001874",
+              "4c3d7923918c7b7f",
+              "196eb3f1f8413236"
+            ],
+            "recall@5": 1.0,
+            "mrr": 0.5
+          }
+        }
+      },
+      {
+        "query": "Give the effective dates for the Hercules name change and the Current Infraprojects move from trade-for-trade to the rolling segment.",
+        "type": "multi_circular",
+        "expected_ids": [
+          "00b388f1536c50c4",
+          "0006ec6de19b9b41"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "3ab5eeab75edee48",
+              "7fd005a6bf36803d",
+              "9a8ad3130b03d45c",
+              "f588bf707995bd98"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "3ab5eeab75edee48",
+              "7fd005a6bf36803d",
+              "9a8ad3130b03d45c",
+              "f588bf707995bd98"
+            ],
+            "recall@5": 0.5,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "00b388f1536c50c4",
+              "c64ff6b1b45b800e",
+              "9947d71c6372a6cf",
+              "3ab5eeab75edee48",
+              "3b648e688e750b68"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "00b388f1536c50c4",
+              "c64ff6b1b45b800e",
+              "9947d71c6372a6cf",
+              "3ab5eeab75edee48",
+              "3b648e688e750b68"
+            ],
+            "recall@5": 0.5,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "0006ec6de19b9b41",
+              "00b388f1536c50c4",
+              "3ab5eeab75edee48",
+              "9947d71c6372a6cf",
+              "7fd005a6bf36803d"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0006ec6de19b9b41",
+              "00b388f1536c50c4",
+              "3ab5eeab75edee48",
+              "9947d71c6372a6cf",
+              "7fd005a6bf36803d"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "Which circulars cover Gayatri Projects' trading resumption and Current Infraprojects' transfer to the rolling segment, and what are their effective dates?",
+        "type": "multi_circular",
+        "expected_ids": [
+          "0001fd562caa1c25",
+          "0006ec6de19b9b41"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "0006ec6de19b9b41",
+              "9a8ad3130b03d45c",
+              "dae611c3ca81e182",
+              "f588bf707995bd98"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "0006ec6de19b9b41",
+              "9a8ad3130b03d45c",
+              "dae611c3ca81e182",
+              "f588bf707995bd98"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "0001fd562caa1c25",
+              "0006ec6de19b9b41",
+              "6517fe7ba220abb2",
+              "9a8ad3130b03d45c",
+              "dae611c3ca81e182"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0001fd562caa1c25",
+              "0006ec6de19b9b41",
+              "6517fe7ba220abb2",
+              "9a8ad3130b03d45c",
+              "dae611c3ca81e182"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "0006ec6de19b9b41",
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "9a8ad3130b03d45c",
+              "f588bf707995bd98"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0006ec6de19b9b41",
+              "0001fd562caa1c25",
+              "dae611c3ca81e182",
+              "9a8ad3130b03d45c",
+              "f588bf707995bd98"
+            ],
+            "recall@5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      {
+        "query": "Identify the circulars about new Treasury bills/SDLs and extra margin on gold/silver futures; when did the listing take effect and what contracts attracted the margin?",
+        "type": "multi_circular",
+        "expected_ids": [
+          "002a2392b14074e2",
+          "0056795fa8001874"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "0056795fa8001874",
+              "1e0de9d95ce536ac",
+              "4b0e015795a92a3d",
+              "514948159820a7f4"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "0056795fa8001874",
+              "1e0de9d95ce536ac",
+              "4b0e015795a92a3d",
+              "514948159820a7f4",
+              "0056795fa8001874"
+            ],
+            "recall@5": 0.5,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "1e0de9d95ce536ac",
+              "0056795fa8001874",
+              "d5e66584212ca309",
+              "2abbf507a263f0b0"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "1e0de9d95ce536ac",
+              "0056795fa8001874",
+              "d5e66584212ca309",
+              "2abbf507a263f0b0",
+              "0056795fa8001874"
+            ],
+            "recall@5": 0.5,
+            "mrr": 0.5
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "101946529e2f69ba",
+              "514948159820a7f4",
+              "0056795fa8001874",
+              "4b0e015795a92a3d",
+              "1e0de9d95ce536ac"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "101946529e2f69ba",
+              "514948159820a7f4",
+              "0056795fa8001874",
+              "4b0e015795a92a3d",
+              "1e0de9d95ce536ac"
+            ],
+            "recall@5": 0.5,
+            "mrr": 0.3333333333333333
+          }
+        }
+      },
+      {
+        "query": "Which notices set out 2026 commodity settlement holidays and the 2026 Muhurat session, and what dates do they specify?",
+        "type": "multi_circular",
+        "expected_ids": [
+          "019be8813f32f2c3",
+          "0277f3f018affc12"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "019be8813f32f2c3",
+              "77cf5f376885908e",
+              "2abbf507a263f0b0",
+              "c4c620db4fac4d55"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "019be8813f32f2c3",
+              "77cf5f376885908e",
+              "2abbf507a263f0b0",
+              "019be8813f32f2c3",
+              "c4c620db4fac4d55"
+            ],
+            "recall@5": 0.5,
+            "mrr": 1.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "d743c25a73a6834b",
+              "019be8813f32f2c3",
+              "4ebd3918b50c8277",
+              "c818188c29e029c3",
+              "77cf5f376885908e"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "d743c25a73a6834b",
+              "019be8813f32f2c3",
+              "4ebd3918b50c8277",
+              "c818188c29e029c3",
+              "77cf5f376885908e"
+            ],
+            "recall@5": 0.5,
+            "mrr": 0.5
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "77cf5f376885908e",
+              "019be8813f32f2c3",
+              "2abbf507a263f0b0"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "77cf5f376885908e",
+              "019be8813f32f2c3",
+              "77cf5f376885908e",
+              "019be8813f32f2c3",
+              "2abbf507a263f0b0"
+            ],
+            "recall@5": 0.5,
+            "mrr": 0.5
+          }
+        }
+      },
+      {
+        "query": "Compare the exchange's January ASM notice with its April ESM notice: which surveillance measures do they concern and when were the notices issued?",
+        "type": "multi_circular",
+        "expected_ids": [
+          "004593f561909ea9",
+          "01c1933b3b9a9c71"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "18b63c0edba8f3fa",
+              "4c9e26932c237369",
+              "f54ed0a0a3b60d65",
+              "ee7b61bc16334761",
+              "0ec4c81fa8ccf5be"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "18b63c0edba8f3fa",
+              "4c9e26932c237369",
+              "f54ed0a0a3b60d65",
+              "ee7b61bc16334761",
+              "0ec4c81fa8ccf5be"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "18b63c0edba8f3fa",
+              "e664bb381c1ca765",
+              "4c9e26932c237369",
+              "99245ac5447d8251",
+              "0e64d230942ba283"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "18b63c0edba8f3fa",
+              "e664bb381c1ca765",
+              "4c9e26932c237369",
+              "99245ac5447d8251",
+              "0e64d230942ba283"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "99245ac5447d8251",
+              "61930e6b17d9103b",
+              "cf3b124ab53d394d",
+              "52df66596570f692",
+              "65b19419cf24a9cc"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "99245ac5447d8251",
+              "61930e6b17d9103b",
+              "cf3b124ab53d394d",
+              "52df66596570f692",
+              "65b19419cf24a9cc"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      {
+        "query": "Which circulars describe the June RTCM stock list and ST-ASM Stage I inclusion, and what eligibility or margin rule does each notice state?",
+        "type": "multi_circular",
+        "expected_ids": [
+          "02370ae61ea8c0e5",
+          "00f8f41b17a62f91"
+        ],
+        "modes": {
+          "dense": {
+            "ranked_ids": [
+              "6c5858aafb0d6738",
+              "0ec4c81fa8ccf5be",
+              "b3214cbafab0aa71",
+              "a4c7a6367bfdcc9f"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "6c5858aafb0d6738",
+              "0ec4c81fa8ccf5be",
+              "6c5858aafb0d6738",
+              "b3214cbafab0aa71",
+              "a4c7a6367bfdcc9f"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid": {
+            "ranked_ids": [
+              "6c5858aafb0d6738",
+              "87efda5fa8d531ed",
+              "a4c7a6367bfdcc9f",
+              "b3214cbafab0aa71",
+              "0ec4c81fa8ccf5be"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "6c5858aafb0d6738",
+              "87efda5fa8d531ed",
+              "a4c7a6367bfdcc9f",
+              "b3214cbafab0aa71",
+              "0ec4c81fa8ccf5be"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "hybrid-rerank": {
+            "ranked_ids": [
+              "52d6efe2c479ad12",
+              "87efda5fa8d531ed",
+              "a4c7a6367bfdcc9f",
+              "30c4f4f2599f5586",
+              "b3214cbafab0aa71"
+            ],
+            "retrieved_chunk_circular_ids": [
+              "52d6efe2c479ad12",
+              "87efda5fa8d531ed",
+              "a4c7a6367bfdcc9f",
+              "30c4f4f2599f5586",
+              "b3214cbafab0aa71"
+            ],
+            "recall@5": 0.0,
+            "mrr": 0.0
+          }
+        }
+      }
+    ],
+    "metrics": {
+      "dense": {
+        "overall": {
+          "query_count": 24,
+          "recall@5": 0.3958333333333333,
+          "mrr": 0.4305555555555556
+        },
+        "by_type": {
+          "exact_id": {
+            "query_count": 6,
+            "recall@5": 0.0,
+            "mrr": 0.0
+          },
+          "keyword_phrase": {
+            "query_count": 6,
+            "recall@5": 0.6666666666666666,
+            "mrr": 0.6666666666666666
+          },
+          "multi_circular": {
+            "query_count": 6,
+            "recall@5": 0.4166666666666667,
+            "mrr": 0.6666666666666666
+          },
+          "semantic": {
+            "query_count": 6,
+            "recall@5": 0.5,
+            "mrr": 0.3888888888888889
+          }
+        }
+      },
+      "hybrid": {
+        "overall": {
+          "query_count": 24,
+          "recall@5": 0.6458333333333334,
+          "mrr": 0.6041666666666666
+        },
+        "by_type": {
+          "exact_id": {
+            "query_count": 6,
+            "recall@5": 1.0,
+            "mrr": 0.8333333333333334
+          },
+          "keyword_phrase": {
+            "query_count": 6,
+            "recall@5": 0.6666666666666666,
+            "mrr": 0.5833333333333334
+          },
+          "multi_circular": {
+            "query_count": 6,
+            "recall@5": 0.4166666666666667,
+            "mrr": 0.5
+          },
+          "semantic": {
+            "query_count": 6,
+            "recall@5": 0.5,
+            "mrr": 0.5
+          }
+        }
+      },
+      "hybrid-rerank": {
+        "overall": {
+          "query_count": 24,
+          "recall@5": 0.7083333333333334,
+          "mrr": 0.6805555555555555
+        },
+        "by_type": {
+          "exact_id": {
+            "query_count": 6,
+            "recall@5": 1.0,
+            "mrr": 1.0
+          },
+          "keyword_phrase": {
+            "query_count": 6,
+            "recall@5": 0.8333333333333334,
+            "mrr": 0.8333333333333334
+          },
+          "multi_circular": {
+            "query_count": 6,
+            "recall@5": 0.5,
+            "mrr": 0.47222222222222227
+          },
+          "semantic": {
+            "query_count": 6,
+            "recall@5": 0.5,
+            "mrr": 0.4166666666666667
+          }
+        }
+      }
+    }
+  },
+  "p50_s": {
+    "dense": 0.1046,
+    "hybrid": 0.086,
+    "hybrid-rerank": 1.1265
+  },
+  "points": 36853
+}

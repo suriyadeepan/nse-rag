@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 from pathlib import Path
 from typing import Sequence
 
 from nse_rag.answer import ClaimStatus, answer_from_passages
+from nse_rag.filters import QueryFilter
 from nse_rag.index_store import (
     DEFAULT_INDEX_DIR,
     DEFAULT_METADATA_DIR,
@@ -15,7 +17,9 @@ from nse_rag.index_store import (
     NODE_CORPUS_FILENAME,
     build_local_indexes,
     build_local_indexes_incremental,
+    build_qdrant_indexes_incremental,
     open_local_indexes,
+    open_qdrant_indexes,
 )
 from nse_rag.manifest import Manifest
 from nse_rag.retrieval import RetrievalMode, RetrievalSettings, retrieve
@@ -32,6 +36,8 @@ def _add_ingest_parser(subparsers) -> None:
     parser.add_argument("--metadata-dir", type=Path, default=DEFAULT_METADATA_DIR)
     parser.add_argument("--index-dir", type=Path, default=DEFAULT_INDEX_DIR)
     parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--backend", choices=["chroma", "qdrant"], default=None,
+                        help="index backend (default: $NSE_INDEX_BACKEND or chroma)")
     parser.add_argument("--incremental", action="store_true",
                         help="embed only manifest-pending docs (resumable)")
     parser.add_argument("--manifest", type=Path, default=None,
@@ -49,7 +55,14 @@ def _add_query_parser(subparsers) -> None:
         help="dense, hybrid (BM25 + dense RRF), or hybrid-rerank (adds one Cohere rerank call)",
     )
     parser.add_argument("--index-dir", type=Path, default=DEFAULT_INDEX_DIR)
-    parser.add_argument("--candidate-top-k", type=int, default=20)
+    parser.add_argument("--backend", choices=["chroma", "qdrant"], default=None,
+                        help="index backend (default: $NSE_INDEX_BACKEND or chroma)")
+    parser.add_argument("--symbol")
+    parser.add_argument("--isin")
+    parser.add_argument("--doc-type", dest="doc_type")
+    parser.add_argument("--from-date", dest="from_date")
+    parser.add_argument("--to-date", dest="to_date")
+    parser.add_argument("--candidate-top-k", type=int, default=30)
     parser.add_argument("--top-k", type=int, default=5)
     parser.set_defaults(handler=_query)
 
@@ -71,6 +84,17 @@ def _manifest_path(args: argparse.Namespace) -> Path:
 
 
 def _ingest(args: argparse.Namespace) -> None:
+    backend = getattr(args, "backend", None) or os.environ.get("NSE_INDEX_BACKEND") or "chroma"
+    if getattr(args, "incremental", False) and backend == "qdrant":
+        with Manifest(_manifest_path(args)) as manifest:
+            result = build_qdrant_indexes_incremental(
+                args.pdf_dir, args.metadata_dir, args.index_dir,
+                manifest=manifest, batch_size=args.batch_size,
+            )
+        s = result.summary
+        print(f"Qdrant incremental ingest complete: pending={s.pending}, indexed={s.indexed}, "
+              f"failed={s.failed}, chunks indexed={s.nodes_indexed}")
+        return
     if getattr(args, "incremental", False):
         with Manifest(_manifest_path(args)) as manifest:
             result = build_local_indexes_incremental(
@@ -106,8 +130,21 @@ def _query(args: argparse.Namespace) -> None:
         candidate_top_k=args.candidate_top_k,
         top_k=args.top_k,
     )
-    indexes = open_local_indexes(args.index_dir)
-    passages = retrieve(question, indexes, mode=args.mode, settings=settings)
+    backend = getattr(args, "backend", None) or os.environ.get("NSE_INDEX_BACKEND") or "chroma"
+    filters = QueryFilter(
+        symbol=args.symbol, isin=args.isin, doc_type=args.doc_type,
+        from_date=args.from_date, to_date=args.to_date,
+    )
+    if backend == "qdrant":
+        indexes = open_qdrant_indexes(args.index_dir)
+    else:
+        if not filters.is_empty:
+            raise SystemExit("metadata filters require --backend qdrant")
+        indexes = open_local_indexes(args.index_dir)
+    if filters.is_empty and backend != "qdrant":
+        passages = retrieve(question, indexes, mode=args.mode, settings=settings)
+    else:
+        passages = retrieve(question, indexes, mode=args.mode, settings=settings, filters=filters)
     answer = answer_from_passages(question, passages)
 
     print(f"Question: {question}\n")
