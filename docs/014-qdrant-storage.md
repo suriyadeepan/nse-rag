@@ -36,3 +36,8 @@ Durable implementation journal (decisions, facts, evidence — not task status; 
   - **Gate A — engine parity (isolated):** same Qwen vectors, same texts, same sparse encoding, same k=30 in BOTH stores (Chroma test collection loaded with migration vectors vs Qdrant) on a representative subset covering the 24 benchmark questions' expected docs plus neighbours; compare rankings/Recall@5/MRR per mode. Proves Qdrant search+fusion implementation matches Chroma behaviour.
   - **Gate B — system acceptance (user-facing):** full Qdrant+Qwen (+k=30) 24-query benchmark vs historical F002 Chroma+OpenAI numbers. Proves users are no worse off overall; explicitly NOT an engine-only comparison.
 - Cutover requires A pass; B pass required to declare the model switch acceptable (fail B -> escalate model decision, engine may still be adopted with OpenAI embeddings if operator chooses).
+
+## 2026-12-24 — Parallel embedding experiment (negative result)
+- Sequential throughput measured: batch8 1.55s (~5/s), batch16 2.65s (~6/s), batch32 4.65s (~6.9/s).
+- Parallel test: 4 concurrent batch8 requests via curl (32 distinct chunks) finished in 4.96s wall = 6.5/s aggregate — identical to sequential. Server serializes requests internally (single model instance); parallel clients do not increase throughput.
+- Conclusion: full 36,853-chunk Gate B migration is ~1.5-2h regardless of batching/concurrency. Migration is resumable/idempotent, so run detached; no code change for parallelism (would add complexity for zero gain).
