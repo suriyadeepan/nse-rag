@@ -42,6 +42,8 @@ def _add_ingest_parser(subparsers) -> None:
                         help="embed only manifest-pending docs (resumable)")
     parser.add_argument("--manifest", type=Path, default=None,
                         help="manifest sqlite path (default: <index-dir>/manifest.sqlite3)")
+    parser.add_argument("--limit", type=int, default=None,
+                        help="max documents to ingest this run (incremental only, F09.3 A005)")
     parser.set_defaults(handler=_ingest)
 
 
@@ -89,7 +91,7 @@ def _ingest(args: argparse.Namespace) -> None:
         with Manifest(_manifest_path(args)) as manifest:
             result = build_qdrant_indexes_incremental(
                 args.pdf_dir, args.metadata_dir, args.index_dir,
-                manifest=manifest, batch_size=args.batch_size,
+                manifest=manifest, batch_size=args.batch_size, limit=getattr(args, 'limit', None),
             )
         s = result.summary
         print(f"Qdrant incremental ingest complete: pending={s.pending}, indexed={s.indexed}, "
@@ -99,7 +101,7 @@ def _ingest(args: argparse.Namespace) -> None:
         with Manifest(_manifest_path(args)) as manifest:
             result = build_local_indexes_incremental(
                 args.pdf_dir, args.metadata_dir, args.index_dir,
-                manifest=manifest, batch_size=args.batch_size,
+                manifest=manifest, batch_size=args.batch_size, limit=getattr(args, 'limit', None),
             )
         s = result.summary
         print(f"Incremental ingest complete: pending={s.pending}, indexed={s.indexed}, "

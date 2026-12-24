@@ -143,3 +143,20 @@ class DeterministicEmbedder:
             norm = math.sqrt(sum(v * v for v in vec)) or 1.0
             vectors.append([v / norm for v in vec])
         return vectors
+
+
+def verify_embedder_space(embedder, *, expected_model: str | None = None, expected_dim: int = EMBEDDING_DIM) -> None:
+    """Fail closed before writing points if the embedder is not the expected
+    model space (F09.3 A006). Model identity is only checkable when the
+    embedder exposes one (RemoteEmbedder.model) and an expectation is given;
+    dimension is always probed. Never logs keys or vector content."""
+    model = getattr(embedder, "model", None)
+    if expected_model is not None and model is not None and model != expected_model:
+        raise EmbeddingError(f"embedding model mismatch: expected {expected_model!r}, got {model!r}")
+    probe_dim = int(getattr(embedder, "dim", expected_dim))
+    if probe_dim != expected_dim:
+        raise EmbeddingError(f"embedding dimension mismatch: expected {expected_dim}, got {probe_dim}")
+    vectors = embedder.embed(["hello world"])
+    if len(vectors) != 1 or len(vectors[0]) != expected_dim:
+        got = len(vectors[0]) if vectors else 0
+        raise EmbeddingError(f"embedding probe dimension mismatch: expected {expected_dim}, got {got}")

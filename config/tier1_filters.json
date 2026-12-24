@@ -1,0 +1,29 @@
+{
+  "min_file_size_bytes": 5120,
+  "max_file_size_bytes": 52428800,
+  "doc_type_categories": {
+    "transcript": ["earnings call transcript", "transcript", "concall transcript", "investor conference call", "analyst meet transcript"],
+    "investor_presentation": ["investor presentation", "investor meet presentation", "presentation to investors", "company presentation"],
+    "financial_result": ["financial results", "quarterly results", "audited financial results", "unaudited financial results", "statement of standalone", "statement of consolidated"],
+    "reg30_event": ["regulation 30", "material event", "outcome of board meeting"]
+  },
+  "doc_type_keywords": {
+    "transcript": ["earnings call transcript", "concall transcript", "transcript of"],
+    "investor_presentation": ["investor presentation", "investor meet"],
+    "financial_result": ["financial results for the quarter", "financial results for the year"]
+  },
+  "noise_categories": [
+    "trading window", "newspaper publication", "esop", "employee stock option",
+    "lost share certificate", "reg. 74(5)", "regulation 74", "postal ballot",
+    "board meeting intimation", "intimation of board meeting",
+    "committee reconstitution", "reconstitution of committee",
+    "shareholder letter", "schedule of analyst", "audio", "video",
+    "recordings", "link for audio"
+  ],
+  "materiality_keywords": [
+    "order", "contract", "acquisition", "capex", "capital expenditure",
+    "capacity expansion", "plant commissioning", "commissioning", "regulatory order",
+    "resignation", "guidance", "merger", "demerger", "buyback", "dividend",
+    "fundraising", "qip", "preferential", "credit rating", "expan"
+  ]
+}
