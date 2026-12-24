@@ -13,6 +13,8 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import urllib.error
 import urllib.request
 from collections import Counter
@@ -58,6 +60,29 @@ class RemoteEmbedder:
             results.extend(self._embed_batch(texts[start:start + self.batch_size]))
         return results
 
+
+    def _embed_via_curl(self, body: bytes, headers: dict[str, str]) -> dict | None:
+        curl = shutil.which("curl")
+        if not curl:
+            return None
+        args = [curl, "-sS", "-m", str(self.timeout), "-w", "\n%{http_code}"]
+        for name, value in headers.items():
+            args += ["-H", f"{name}: {value}"]
+        args += ["-d", body.decode("utf-8"), self.base_url + "/embeddings"]
+        try:
+            result = subprocess.run(args, capture_output=True, text=True, timeout=self.timeout + 5)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if result.returncode != 0 or "\n" not in result.stdout:
+            return None
+        payload, _, code = result.stdout.rpartition("\n")
+        if code.strip() != "200":
+            raise EmbeddingError(f"embedding endpoint HTTP {code.strip()} at {self.base_url}")
+        try:
+            return json.loads(payload)
+        except json.JSONDecodeError:
+            return None
+
     def _embed_batch(self, texts: list[str]) -> list[list[float]]:
         body = json.dumps({"model": self.model, "input": texts, "encoding_format": "float"}).encode("utf-8")
         headers = {"Content-Type": "application/json"}
@@ -70,7 +95,12 @@ class RemoteEmbedder:
         except urllib.error.HTTPError as error:
             raise EmbeddingError(f"embedding endpoint HTTP {error.code} at {self.base_url}") from None
         except (urllib.error.URLError, TimeoutError, OSError) as error:
-            raise EmbeddingError(f"embedding endpoint unreachable at {self.base_url}: {type(error).__name__}") from None
+            # macOS Local Network permission is per-process: python processes
+            # can get Errno 65 (no route) to LAN hosts while curl succeeds.
+            # Fall back to curl when available (Linux/EC2 uses urllib path).
+            data = self._embed_via_curl(body, headers)
+            if data is None:
+                raise EmbeddingError(f"embedding endpoint unreachable at {self.base_url}: {type(error).__name__}") from None
         try:
             items = sorted(data["data"], key=lambda item: item["index"])
             vectors = [list(map(float, item["embedding"])) for item in items]
