@@ -168,6 +168,52 @@ class Manifest:
                 inserted += 1
         return UpsertStats(inserted, already, duplicates)
 
+
+    def records_by_status(self, status: IngestStatus) -> list[DocumentMetadata]:
+        rows = self._conn.execute(
+            "SELECT * FROM documents WHERE status = ? ORDER BY discovered_at, doc_id",
+            (status.value,),
+        ).fetchall()
+        return [self._row_to_metadata(row) for row in rows]
+
+    def find_by_sha256(self, sha256: str | None, *, exclude_doc_id: str | None = None) -> str | None:
+        """First non-skipped_dup doc_id sharing this content hash, else None."""
+        if not sha256:
+            return None
+        row = self._conn.execute(
+            "SELECT doc_id FROM documents WHERE sha256 = ? AND status != 'skipped_dup' "
+            "AND (? IS NULL OR doc_id != ?) LIMIT 1",
+            (sha256, exclude_doc_id, exclude_doc_id),
+        ).fetchone()
+        return row["doc_id"] if row else None
+
+    def update_metadata(self, doc_id: str, *, isin: str | None = None, doc_type=None, symbol: str | None = None) -> None:
+        """Resolve identifiers/doc_type in place (triage); recomputes dedup_key."""
+        rec = self.get(doc_id)
+        if rec is None:
+            raise KeyError(f"unknown doc_id: {doc_id}")
+        meta = self._row_to_metadata(rec) if isinstance(rec, dict) else rec
+        merged = meta.model_copy(update={
+            "isin": isin if isin is not None else meta.isin,
+            "doc_type": doc_type if doc_type is not None else meta.doc_type,
+            "symbol": symbol if symbol is not None else meta.symbol,
+        })
+        with self._conn:
+            self._conn.execute(
+                "UPDATE documents SET isin = ?, symbol = ?, doc_type = ?, dedup_key = ?, updated_at = ? WHERE doc_id = ?",
+                (merged.isin, merged.symbol, merged.doc_type.value, merged.dedup_key, _now(), doc_id),
+            )
+
+
+    def set_local_path(self, doc_id: str, local_path: str) -> None:
+        with self._conn:
+            cur = self._conn.execute(
+                "UPDATE documents SET local_path = ?, updated_at = ? WHERE doc_id = ?",
+                (local_path, _now(), doc_id),
+            )
+        if cur.rowcount == 0:
+            raise KeyError(f"unknown doc_id: {doc_id}")
+
     def mark_status(
         self,
         doc_id: str,

@@ -9,6 +9,7 @@ dependencies = [
     "chromadb>=1.5.9",
     "cohere>=6.1.0",
     "fastapi>=0.168.3",
+    "httpx>=0.28,<1",
     "llama-index-core>=0.14.26",
     "llama-index-embeddings-openai>=0.8.0",
     "llama-index-llms-openai>=0.9.0",

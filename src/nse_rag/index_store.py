@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os as _os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -253,6 +254,7 @@ def build_local_indexes_incremental(
     embedding_model: BaseEmbedding | None = None,
     logger: logging.Logger = LOGGER,
     _fail_hook=None,
+    limit: int | None = None,
 ) -> IncrementalBuildResult:
     """Embed only manifest-pending docs into the existing collection.
 
@@ -266,7 +268,7 @@ def build_local_indexes_incremental(
         raise ValueError("batch_size must be at least 1")
     persist_dir = Path(persist_dir)
     persist_dir.mkdir(parents=True, exist_ok=True)
-    pending = manifest.pending_for_ingest()
+    pending = manifest.pending_for_ingest(limit=limit)
     pending_ids = {rec.doc_id for rec in pending}
     pending_legacy = {rec.legacy_circular_id for rec in pending if rec.legacy_circular_id}
 
@@ -390,6 +392,8 @@ def build_qdrant_indexes_incremental(
     collection_name: str | None = None,
     logger: logging.Logger = LOGGER,
     _fail_hook=None,
+    limit: int | None = None,
+    expected_embedding_model: str | None = None,
 ) -> "IncrementalBuildResult":
     """Manifest-pending docs -> Qdrant points -> mark indexed (F09.1 contract)."""
     if batch_size < 1:
@@ -399,7 +403,15 @@ def build_qdrant_indexes_incremental(
     indexes = open_qdrant_indexes(
         persist_dir, url=url, collection_name=collection_name, embedder=embedder, store=store
     )
-    pending = manifest.pending_for_ingest()
+    pending = manifest.pending_for_ingest(limit=limit)
+    if pending:
+        # A006: never mix vector spaces — fail before writing any point.
+        from nse_rag.embeddings import verify_embedder_space
+        verify_embedder_space(
+            indexes.embedder,
+            expected_model=expected_embedding_model or _os.environ.get("EMBEDDING_EXPECTED_MODEL") or None,
+            expected_dim=1536,  # collection dimension (F09.2); probe must match
+        )
     indexed = failed = nodes_indexed = 0
     for rec in pending:
         pdf_path = Path(rec.local_path) if rec.local_path else Path(pdf_dir) / f"{rec.legacy_circular_id or rec.doc_id}.pdf"
