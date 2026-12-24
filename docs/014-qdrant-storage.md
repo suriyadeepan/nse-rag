@@ -61,3 +61,7 @@ Durable implementation journal (decisions, facts, evidence — not task status; 
 ## 2026-12-24 — Operator acceptance & convergence
 - Operator reviewed Gate B run 2 numbers (dense 0.3958/0.4306, hybrid 0.6458/0.6042, hybrid-rerank 0.7083/0.6806 vs F002 baselines; hybrid p50 0.086s) and accepted the new system ("happy with the new system; move on"). Recorded as an approved deviation from the strict no-regression Gate B criterion: deficits are 1-2 questions of 24, on the temporary 4B model; MRR improved in dense/hybrid; latency much better than baseline. Gate A (same-vectors engine isolation) was not run as a formal gate; engine correctness is evidenced by unit/integration tests, Docker subset smoke, exact-ID hybrid behaviour after the sparse fix, and full-inventory migration.
 - Convergence: R001-R010 implemented (defaults still chroma; no EC2 deploy in this feature per A006). Follow-ups T009/T010 below remain open by design.
+
+## 2026-12-24 — Close-out
+- Merged via PR #12 (merge commit 5d235c7), CI green (Test pass x2), local main fast-forwarded to the merge commit. Feature branch `feat/qdrant-storage` left in place (delete on request).
+- CONVERGED with operator-accepted Gate B deviation (temporary 4B model). Default backend remains chroma; EC2 deployment is follow-up T009. Local Qdrant Gate B collection (36,853 points, 4B vectors) remains in local Docker volume `nse-qdrant-gateb-data` for inspection; no AWS resources were changed by F09.2.
