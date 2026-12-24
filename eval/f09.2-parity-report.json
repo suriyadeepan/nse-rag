@@ -33,38 +33,37 @@
           "hybrid": {
             "ranked_ids": [
               "837e3a4f7bd1479b",
-              "f0039e3c95332780",
-              "990be367253ac1f5",
+              "0001fd562caa1c25",
               "d7170e498cdf78c3",
-              "b5dbcc4a415e4fee"
+              "6800176a78d2fd87"
             ],
             "retrieved_chunk_circular_ids": [
               "837e3a4f7bd1479b",
-              "f0039e3c95332780",
-              "990be367253ac1f5",
+              "0001fd562caa1c25",
               "d7170e498cdf78c3",
-              "b5dbcc4a415e4fee"
+              "6800176a78d2fd87",
+              "837e3a4f7bd1479b"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 0.5
           },
           "hybrid-rerank": {
             "ranked_ids": [
-              "d2ebd252185a42eb",
-              "aba1ef5b4e03ad32",
-              "1b622ba141bcd112",
-              "d7170e498cdf78c3",
-              "26c042e9d116de98"
+              "0001fd562caa1c25",
+              "54b5341c1dd20ce4",
+              "b6b1fe8878ad9909",
+              "e30fee5949c6e824",
+              "750a1f0fa7840b15"
             ],
             "retrieved_chunk_circular_ids": [
-              "d2ebd252185a42eb",
-              "aba1ef5b4e03ad32",
-              "1b622ba141bcd112",
-              "d7170e498cdf78c3",
-              "26c042e9d116de98"
+              "0001fd562caa1c25",
+              "54b5341c1dd20ce4",
+              "b6b1fe8878ad9909",
+              "e30fee5949c6e824",
+              "750a1f0fa7840b15"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           }
         }
       },
@@ -92,38 +91,34 @@
           },
           "hybrid": {
             "ranked_ids": [
+              "000205e2a3e7c439",
               "d7170e498cdf78c3",
-              "f0039e3c95332780",
-              "990be367253ac1f5",
               "837e3a4f7bd1479b"
             ],
             "retrieved_chunk_circular_ids": [
+              "000205e2a3e7c439",
               "d7170e498cdf78c3",
-              "f0039e3c95332780",
-              "990be367253ac1f5",
               "837e3a4f7bd1479b",
+              "000205e2a3e7c439",
               "837e3a4f7bd1479b"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           },
           "hybrid-rerank": {
             "ranked_ids": [
-              "c948a7de5d57c479",
-              "15b87d3da3c48ae9",
-              "26c042e9d116de98",
-              "434578699f89a794",
-              "d2ebd252185a42eb"
+              "000205e2a3e7c439",
+              "2fb2e469abe27a00"
             ],
             "retrieved_chunk_circular_ids": [
-              "c948a7de5d57c479",
-              "15b87d3da3c48ae9",
-              "26c042e9d116de98",
-              "434578699f89a794",
-              "d2ebd252185a42eb"
+              "000205e2a3e7c439",
+              "000205e2a3e7c439",
+              "000205e2a3e7c439",
+              "000205e2a3e7c439",
+              "2fb2e469abe27a00"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           }
         }
       },
@@ -151,38 +146,37 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "f0039e3c95332780",
+              "0006c75b3e7d74a0",
               "837e3a4f7bd1479b",
-              "990be367253ac1f5",
-              "b5dbcc4a415e4fee"
+              "d7170e498cdf78c3"
             ],
             "retrieved_chunk_circular_ids": [
-              "f0039e3c95332780",
+              "0006c75b3e7d74a0",
               "837e3a4f7bd1479b",
               "837e3a4f7bd1479b",
-              "990be367253ac1f5",
-              "b5dbcc4a415e4fee"
+              "d7170e498cdf78c3",
+              "837e3a4f7bd1479b"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           },
           "hybrid-rerank": {
             "ranked_ids": [
+              "0006c75b3e7d74a0",
               "2abbf507a263f0b0",
-              "f0039e3c95332780",
-              "d7170e498cdf78c3",
-              "15b87d3da3c48ae9",
-              "aba1ef5b4e03ad32"
+              "e30fee5949c6e824",
+              "6514dedb7f5f5a90",
+              "d7170e498cdf78c3"
             ],
             "retrieved_chunk_circular_ids": [
+              "0006c75b3e7d74a0",
               "2abbf507a263f0b0",
-              "f0039e3c95332780",
-              "d7170e498cdf78c3",
-              "15b87d3da3c48ae9",
-              "aba1ef5b4e03ad32"
+              "e30fee5949c6e824",
+              "6514dedb7f5f5a90",
+              "d7170e498cdf78c3"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           }
         }
       },
@@ -210,38 +204,35 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "f0039e3c95332780",
               "837e3a4f7bd1479b",
-              "990be367253ac1f5",
-              "b5dbcc4a415e4fee"
+              "002a2392b14074e2"
             ],
             "retrieved_chunk_circular_ids": [
-              "f0039e3c95332780",
               "837e3a4f7bd1479b",
+              "002a2392b14074e2",
+              "002a2392b14074e2",
               "837e3a4f7bd1479b",
-              "990be367253ac1f5",
-              "b5dbcc4a415e4fee"
+              "837e3a4f7bd1479b"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 0.5
           },
           "hybrid-rerank": {
             "ranked_ids": [
-              "aba1ef5b4e03ad32",
-              "d2ebd252185a42eb",
-              "26c042e9d116de98",
-              "15b87d3da3c48ae9",
-              "f0039e3c95332780"
+              "002a2392b14074e2",
+              "9e25063e3ef74ace",
+              "6394e6b6ae93bc69",
+              "20bab4ef161b2d8e"
             ],
             "retrieved_chunk_circular_ids": [
-              "aba1ef5b4e03ad32",
-              "d2ebd252185a42eb",
-              "26c042e9d116de98",
-              "15b87d3da3c48ae9",
-              "f0039e3c95332780"
+              "002a2392b14074e2",
+              "002a2392b14074e2",
+              "9e25063e3ef74ace",
+              "6394e6b6ae93bc69",
+              "20bab4ef161b2d8e"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           }
         }
       },
@@ -269,39 +260,36 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "f0039e3c95332780",
+              "00b388f1536c50c4",
               "d7170e498cdf78c3",
-              "837e3a4f7bd1479b",
-              "990be367253ac1f5",
-              "b5dbcc4a415e4fee"
+              "837e3a4f7bd1479b"
             ],
             "retrieved_chunk_circular_ids": [
-              "f0039e3c95332780",
+              "00b388f1536c50c4",
               "d7170e498cdf78c3",
               "837e3a4f7bd1479b",
-              "990be367253ac1f5",
-              "b5dbcc4a415e4fee"
+              "837e3a4f7bd1479b",
+              "837e3a4f7bd1479b"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           },
           "hybrid-rerank": {
             "ranked_ids": [
-              "d7170e498cdf78c3",
-              "434578699f89a794",
-              "f0039e3c95332780",
-              "6800176a78d2fd87",
-              "317780c0fa1ae34e"
+              "00b388f1536c50c4",
+              "118c81c3e20390bc",
+              "e30fee5949c6e824",
+              "6d9c6d88cfd6e814"
             ],
             "retrieved_chunk_circular_ids": [
-              "d7170e498cdf78c3",
-              "434578699f89a794",
-              "f0039e3c95332780",
-              "6800176a78d2fd87",
-              "317780c0fa1ae34e"
+              "00b388f1536c50c4",
+              "118c81c3e20390bc",
+              "e30fee5949c6e824",
+              "6d9c6d88cfd6e814",
+              "e30fee5949c6e824"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           }
         }
       },
@@ -330,38 +318,36 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "f0039e3c95332780",
+              "0277f3f018affc12",
               "837e3a4f7bd1479b",
-              "990be367253ac1f5",
               "d7170e498cdf78c3"
             ],
             "retrieved_chunk_circular_ids": [
-              "f0039e3c95332780",
+              "0277f3f018affc12",
               "837e3a4f7bd1479b",
-              "990be367253ac1f5",
               "d7170e498cdf78c3",
+              "0277f3f018affc12",
               "837e3a4f7bd1479b"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           },
           "hybrid-rerank": {
             "ranked_ids": [
-              "27c6ab079a28b78d",
+              "0277f3f018affc12",
               "1b622ba141bcd112",
-              "aba1ef5b4e03ad32",
-              "d2ebd252185a42eb",
-              "d7170e498cdf78c3"
+              "5ab69a4231722e2f",
+              "2abbf507a263f0b0"
             ],
             "retrieved_chunk_circular_ids": [
-              "27c6ab079a28b78d",
+              "0277f3f018affc12",
+              "0277f3f018affc12",
               "1b622ba141bcd112",
-              "aba1ef5b4e03ad32",
-              "d2ebd252185a42eb",
-              "d7170e498cdf78c3"
+              "5ab69a4231722e2f",
+              "2abbf507a263f0b0"
             ],
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           }
         }
       },
@@ -393,17 +379,17 @@
           "hybrid": {
             "ranked_ids": [
               "0001fd562caa1c25",
-              "dae611c3ca81e182",
               "73e106d5476f2a5d",
-              "0e7af2820597b3cf",
-              "9b13e3e59268be15"
+              "dae611c3ca81e182",
+              "9b13e3e59268be15",
+              "0e7af2820597b3cf"
             ],
             "retrieved_chunk_circular_ids": [
               "0001fd562caa1c25",
-              "dae611c3ca81e182",
               "73e106d5476f2a5d",
-              "0e7af2820597b3cf",
-              "9b13e3e59268be15"
+              "dae611c3ca81e182",
+              "9b13e3e59268be15",
+              "0e7af2820597b3cf"
             ],
             "recall@5": 1.0,
             "mrr": 1.0
@@ -455,15 +441,15 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "2e05513156afee5a",
               "450491def5758600",
+              "2e05513156afee5a",
               "e4f0180d0a8bbe75",
               "4b351d4b68e3378c",
               "0fca1b4b5e9a09b8"
             ],
             "retrieved_chunk_circular_ids": [
-              "2e05513156afee5a",
               "450491def5758600",
+              "2e05513156afee5a",
               "e4f0180d0a8bbe75",
               "4b351d4b68e3378c",
               "0fca1b4b5e9a09b8"
@@ -521,36 +507,36 @@
               "db100b858136dd8e",
               "857fb988590d5993",
               "a5553eace43592e2",
-              "7e7147e70dc9398a",
-              "2f29ca0e2651c763"
+              "2f29ca0e2651c763",
+              "fd25b22e93bdf02d"
             ],
             "retrieved_chunk_circular_ids": [
               "db100b858136dd8e",
               "857fb988590d5993",
               "a5553eace43592e2",
-              "7e7147e70dc9398a",
-              "2f29ca0e2651c763"
+              "2f29ca0e2651c763",
+              "fd25b22e93bdf02d"
             ],
             "recall@5": 0.0,
             "mrr": 0.0
           },
           "hybrid-rerank": {
             "ranked_ids": [
-              "76e23a56402d0e35",
-              "321e92278118305b",
               "000205e2a3e7c439",
-              "36dee4f42bbb3519",
-              "8611bd721b04c7b2"
+              "c774ab7f450c189d",
+              "91065c4dba53abe0",
+              "db100b858136dd8e",
+              "a5553eace43592e2"
             ],
             "retrieved_chunk_circular_ids": [
-              "76e23a56402d0e35",
-              "321e92278118305b",
               "000205e2a3e7c439",
-              "36dee4f42bbb3519",
-              "8611bd721b04c7b2"
+              "c774ab7f450c189d",
+              "91065c4dba53abe0",
+              "db100b858136dd8e",
+              "a5553eace43592e2"
             ],
             "recall@5": 1.0,
-            "mrr": 0.3333333333333333
+            "mrr": 1.0
           }
         }
       },
@@ -583,14 +569,14 @@
               "02370ae61ea8c0e5",
               "37dad31c01cd8de3",
               "3a45bf59750c5b45",
-              "a35550274c96201c"
+              "bbdc9e41288588af"
             ],
             "retrieved_chunk_circular_ids": [
               "02370ae61ea8c0e5",
               "37dad31c01cd8de3",
               "3a45bf59750c5b45",
-              "a35550274c96201c",
-              "02370ae61ea8c0e5"
+              "02370ae61ea8c0e5",
+              "bbdc9e41288588af"
             ],
             "recall@5": 1.0,
             "mrr": 1.0
@@ -642,17 +628,17 @@
           "hybrid": {
             "ranked_ids": [
               "00b388f1536c50c4",
-              "1f09cbd3ec9bfeff",
               "3440ee036036aadf",
-              "c650334c86e22de2",
-              "5592f959febce9b4"
+              "1f09cbd3ec9bfeff",
+              "5592f959febce9b4",
+              "c650334c86e22de2"
             ],
             "retrieved_chunk_circular_ids": [
               "00b388f1536c50c4",
-              "1f09cbd3ec9bfeff",
               "3440ee036036aadf",
-              "c650334c86e22de2",
-              "5592f959febce9b4"
+              "1f09cbd3ec9bfeff",
+              "5592f959febce9b4",
+              "c650334c86e22de2"
             ],
             "recall@5": 1.0,
             "mrr": 1.0
@@ -703,21 +689,21 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "019be8813f32f2c3",
-              "cf2aed00f9317bde",
               "d743c25a73a6834b",
+              "019be8813f32f2c3",
               "4ebd3918b50c8277",
-              "2abbf507a263f0b0"
+              "2abbf507a263f0b0",
+              "cf2aed00f9317bde"
             ],
             "retrieved_chunk_circular_ids": [
-              "019be8813f32f2c3",
-              "cf2aed00f9317bde",
               "d743c25a73a6834b",
+              "019be8813f32f2c3",
               "4ebd3918b50c8277",
-              "2abbf507a263f0b0"
+              "2abbf507a263f0b0",
+              "cf2aed00f9317bde"
             ],
             "recall@5": 1.0,
-            "mrr": 1.0
+            "mrr": 0.5
           },
           "hybrid-rerank": {
             "ranked_ids": [
@@ -766,16 +752,16 @@
             "ranked_ids": [
               "0001fd562caa1c25",
               "dae611c3ca81e182",
-              "c987b860aafec2b4",
               "6517fe7ba220abb2",
-              "73e106d5476f2a5d"
+              "73e106d5476f2a5d",
+              "6800176a78d2fd87"
             ],
             "retrieved_chunk_circular_ids": [
               "0001fd562caa1c25",
               "dae611c3ca81e182",
-              "c987b860aafec2b4",
               "6517fe7ba220abb2",
-              "73e106d5476f2a5d"
+              "73e106d5476f2a5d",
+              "6800176a78d2fd87"
             ],
             "recall@5": 1.0,
             "mrr": 1.0
@@ -784,16 +770,16 @@
             "ranked_ids": [
               "0001fd562caa1c25",
               "dae611c3ca81e182",
+              "08fcc7778e1589c6",
               "73e106d5476f2a5d",
-              "4efeb2d3f6ba0fe3",
-              "39a40082fd58f524"
+              "4efeb2d3f6ba0fe3"
             ],
             "retrieved_chunk_circular_ids": [
               "0001fd562caa1c25",
               "dae611c3ca81e182",
+              "08fcc7778e1589c6",
               "73e106d5476f2a5d",
-              "4efeb2d3f6ba0fe3",
-              "39a40082fd58f524"
+              "4efeb2d3f6ba0fe3"
             ],
             "recall@5": 1.0,
             "mrr": 1.0
@@ -829,16 +815,16 @@
             "ranked_ids": [
               "075fa795bfc794af",
               "2e05513156afee5a",
-              "a9ed0d1da406450d",
               "450491def5758600",
-              "cd92a3d90fce0e5d"
+              "e8b451aad1300db5",
+              "a9ed0d1da406450d"
             ],
             "retrieved_chunk_circular_ids": [
               "075fa795bfc794af",
               "2e05513156afee5a",
-              "a9ed0d1da406450d",
               "450491def5758600",
-              "cd92a3d90fce0e5d"
+              "e8b451aad1300db5",
+              "a9ed0d1da406450d"
             ],
             "recall@5": 0.0,
             "mrr": 0.0
@@ -890,18 +876,18 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "e908d486834b9428",
               "434c8c37eb3de7dc",
-              "5f02086710202d82",
+              "e908d486834b9428",
               "a8d00932f7455659",
-              "174cbcaa71d94a69"
+              "5f02086710202d82",
+              "4c400346f6cbe6fc"
             ],
             "retrieved_chunk_circular_ids": [
-              "e908d486834b9428",
               "434c8c37eb3de7dc",
-              "5f02086710202d82",
+              "e908d486834b9428",
               "a8d00932f7455659",
-              "174cbcaa71d94a69"
+              "5f02086710202d82",
+              "4c400346f6cbe6fc"
             ],
             "recall@5": 0.0,
             "mrr": 0.0
@@ -953,17 +939,17 @@
           "hybrid": {
             "ranked_ids": [
               "00b388f1536c50c4",
+              "3440ee036036aadf",
               "5592f959febce9b4",
-              "c650334c86e22de2",
-              "7ebec4920b025689",
-              "b38e32bbbee23cca"
+              "b38e32bbbee23cca",
+              "c650334c86e22de2"
             ],
             "retrieved_chunk_circular_ids": [
               "00b388f1536c50c4",
+              "3440ee036036aadf",
               "5592f959febce9b4",
-              "c650334c86e22de2",
-              "7ebec4920b025689",
-              "b38e32bbbee23cca"
+              "b38e32bbbee23cca",
+              "c650334c86e22de2"
             ],
             "recall@5": 1.0,
             "mrr": 1.0
@@ -973,15 +959,15 @@
               "00b388f1536c50c4",
               "3440ee036036aadf",
               "5592f959febce9b4",
-              "70524b2b8f68e87e",
-              "b20021540796f50c"
+              "826cbbf22e154dab",
+              "6f06cd97af810398"
             ],
             "retrieved_chunk_circular_ids": [
               "00b388f1536c50c4",
               "3440ee036036aadf",
               "5592f959febce9b4",
-              "70524b2b8f68e87e",
-              "b20021540796f50c"
+              "826cbbf22e154dab",
+              "6f06cd97af810398"
             ],
             "recall@5": 1.0,
             "mrr": 1.0
@@ -1015,16 +1001,16 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "c006b8b1b08166d2",
-              "ff07caf10ad43c57",
               "346d1c0fec400a5a",
+              "ff07caf10ad43c57",
+              "c006b8b1b08166d2",
               "1dc3a9b0ae6e9fd9",
               "440d25cc95ad3b89"
             ],
             "retrieved_chunk_circular_ids": [
-              "c006b8b1b08166d2",
-              "ff07caf10ad43c57",
               "346d1c0fec400a5a",
+              "ff07caf10ad43c57",
+              "c006b8b1b08166d2",
               "1dc3a9b0ae6e9fd9",
               "440d25cc95ad3b89"
             ],
@@ -1141,21 +1127,21 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "a8a431fa3b16ab37",
               "00b388f1536c50c4",
+              "c64ff6b1b45b800e",
+              "9947d71c6372a6cf",
               "3ab5eeab75edee48",
-              "d7170e498cdf78c3",
-              "9947d71c6372a6cf"
+              "3b648e688e750b68"
             ],
             "retrieved_chunk_circular_ids": [
-              "a8a431fa3b16ab37",
               "00b388f1536c50c4",
+              "c64ff6b1b45b800e",
+              "9947d71c6372a6cf",
               "3ab5eeab75edee48",
-              "d7170e498cdf78c3",
-              "9947d71c6372a6cf"
+              "3b648e688e750b68"
             ],
             "recall@5": 0.5,
-            "mrr": 0.5
+            "mrr": 1.0
           },
           "hybrid-rerank": {
             "ranked_ids": [
@@ -1207,16 +1193,16 @@
             "ranked_ids": [
               "0001fd562caa1c25",
               "0006ec6de19b9b41",
-              "990be367253ac1f5",
-              "3ae5d9ab02c1610d",
-              "9a8ad3130b03d45c"
+              "6517fe7ba220abb2",
+              "9a8ad3130b03d45c",
+              "dae611c3ca81e182"
             ],
             "retrieved_chunk_circular_ids": [
               "0001fd562caa1c25",
               "0006ec6de19b9b41",
-              "990be367253ac1f5",
-              "3ae5d9ab02c1610d",
-              "9a8ad3130b03d45c"
+              "6517fe7ba220abb2",
+              "9a8ad3130b03d45c",
+              "dae611c3ca81e182"
             ],
             "recall@5": 1.0,
             "mrr": 1.0
@@ -1268,21 +1254,20 @@
           },
           "hybrid": {
             "ranked_ids": [
+              "1e0de9d95ce536ac",
               "0056795fa8001874",
               "d5e66584212ca309",
-              "1e0de9d95ce536ac",
-              "5f02086710202d82",
-              "e4e5ee1b7236f3b1"
+              "2abbf507a263f0b0"
             ],
             "retrieved_chunk_circular_ids": [
+              "1e0de9d95ce536ac",
               "0056795fa8001874",
               "d5e66584212ca309",
-              "1e0de9d95ce536ac",
-              "5f02086710202d82",
-              "e4e5ee1b7236f3b1"
+              "2abbf507a263f0b0",
+              "0056795fa8001874"
             ],
             "recall@5": 0.5,
-            "mrr": 1.0
+            "mrr": 0.5
           },
           "hybrid-rerank": {
             "ranked_ids": [
@@ -1393,36 +1378,36 @@
           },
           "hybrid": {
             "ranked_ids": [
-              "99245ac5447d8251",
               "18b63c0edba8f3fa",
+              "e664bb381c1ca765",
               "4c9e26932c237369",
-              "52df66596570f692",
-              "e664bb381c1ca765"
+              "99245ac5447d8251",
+              "0e64d230942ba283"
             ],
             "retrieved_chunk_circular_ids": [
-              "99245ac5447d8251",
               "18b63c0edba8f3fa",
+              "e664bb381c1ca765",
               "4c9e26932c237369",
-              "52df66596570f692",
-              "e664bb381c1ca765"
+              "99245ac5447d8251",
+              "0e64d230942ba283"
             ],
             "recall@5": 0.0,
             "mrr": 0.0
           },
           "hybrid-rerank": {
             "ranked_ids": [
-              "5a54f57491a4f1db",
               "99245ac5447d8251",
-              "41e944a3a2bb1d06",
+              "61930e6b17d9103b",
               "cf3b124ab53d394d",
-              "52df66596570f692"
+              "52df66596570f692",
+              "65b19419cf24a9cc"
             ],
             "retrieved_chunk_circular_ids": [
-              "5a54f57491a4f1db",
               "99245ac5447d8251",
-              "41e944a3a2bb1d06",
+              "61930e6b17d9103b",
               "cf3b124ab53d394d",
-              "52df66596570f692"
+              "52df66596570f692",
+              "65b19419cf24a9cc"
             ],
             "recall@5": 0.0,
             "mrr": 0.0
@@ -1457,15 +1442,15 @@
           "hybrid": {
             "ranked_ids": [
               "6c5858aafb0d6738",
-              "a4c7a6367bfdcc9f",
               "87efda5fa8d531ed",
+              "a4c7a6367bfdcc9f",
               "b3214cbafab0aa71",
               "0ec4c81fa8ccf5be"
             ],
             "retrieved_chunk_circular_ids": [
               "6c5858aafb0d6738",
-              "a4c7a6367bfdcc9f",
               "87efda5fa8d531ed",
+              "a4c7a6367bfdcc9f",
               "b3214cbafab0aa71",
               "0ec4c81fa8ccf5be"
             ],
@@ -1526,19 +1511,19 @@
       "hybrid": {
         "overall": {
           "query_count": 24,
-          "recall@5": 0.3958333333333333,
-          "mrr": 0.4166666666666667
+          "recall@5": 0.6458333333333334,
+          "mrr": 0.6041666666666666
         },
         "by_type": {
           "exact_id": {
             "query_count": 6,
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 0.8333333333333334
           },
           "keyword_phrase": {
             "query_count": 6,
             "recall@5": 0.6666666666666666,
-            "mrr": 0.6666666666666666
+            "mrr": 0.5833333333333334
           },
           "multi_circular": {
             "query_count": 6,
@@ -1555,19 +1540,19 @@
       "hybrid-rerank": {
         "overall": {
           "query_count": 24,
-          "recall@5": 0.4583333333333333,
-          "mrr": 0.40277777777777773
+          "recall@5": 0.7083333333333334,
+          "mrr": 0.6805555555555555
         },
         "by_type": {
           "exact_id": {
             "query_count": 6,
-            "recall@5": 0.0,
-            "mrr": 0.0
+            "recall@5": 1.0,
+            "mrr": 1.0
           },
           "keyword_phrase": {
             "query_count": 6,
             "recall@5": 0.8333333333333334,
-            "mrr": 0.7222222222222222
+            "mrr": 0.8333333333333334
           },
           "multi_circular": {
             "query_count": 6,
@@ -1584,9 +1569,9 @@
     }
   },
   "p50_s": {
-    "dense": 0.1248,
-    "hybrid": 0.0834,
-    "hybrid-rerank": 1.1595
+    "dense": 0.1046,
+    "hybrid": 0.086,
+    "hybrid-rerank": 1.1265
   },
   "points": 36853
 }

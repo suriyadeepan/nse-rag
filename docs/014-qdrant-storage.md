@@ -45,3 +45,15 @@ Durable implementation journal (decisions, facts, evidence — not task status; 
 ## 2026-12-24 — 4B temporary model speed test
 - Operator temporarily switched embedding server to qwen3-embedding 4B (8Q0). Sequential realistic-chunk throughput: batch16 1.70s (9.4/s), batch32 2.46s (13.0/s), batch64 5.96s (10.7/s) — vs 8B baseline ~6-7/s. Roughly 1.6-1.9x faster; full corpus would be ~50-65 min instead of ~1.5-2h. Output dimension unchanged at 1536 (server-side).
 - Caveat: 4B vectors are a different embedding space from 8B. A Gate B migration run on the temporary 4B model validates the 4B system, not 8B; switching back to 8B later requires a full re-migration.
+
+## 2026-12-24 — Gate B full migration complete (4B temporary model)
+- Operator chose option 1: run Gate B on the temporary qwen3-4B embedding model.
+- Full migration finished: chunks_read=36853, documents_seen=7591, points_in_qdrant=36853, mismatches={} (exact F001 inventory incl. 43 byte-identical duplicate identities). Manifest stats unchanged (7548 indexed / 43 skipped_dup / 23 downloaded).
+- Gate B benchmark script `scripts/evaluate_qdrant.py` launched against the migrated collection (24 queries x 3 modes, k=30, Cohere pacing). Result recorded in eval/f09.2-parity-report.md when complete.
+
+## 2026-12-24 — Gate B run 1 FAIL, sparse stopword fix, run 2 still narrow FAIL
+- Run 1 (4B temporary model, k=30): dense R@5 0.3958/MRR 0.4306, hybrid 0.3958/0.4167, hybrid-rerank 0.4583/0.4028 vs baselines 0.4375/0.4063, 0.7083/0.5708, 0.7292/0.7153 — FAIL all modes.
+- Diagnosis (smallest experiments): sparse-only search for full-sentence queries returned identical results regardless of the circular-ID token; isolated rare-token and topical sparse queries worked perfectly. Cause: Qdrant IDF modifier keeps all weights positive, so ubiquitous tokens (the/is/of + corpus boilerplate circular/subject/nse present in every chunk header) drown discriminative tokens; rank_bm25's IDF goes <=0 for such terms instead. Removing grammatical+boilerplate stopwords query-side raised sparse-only top-1 from 6/24 to 13.5/24.
+- Fix (commit a8607a4): `sparse_vector(..., drop_stopwords=True)` for queries only (index encoding unchanged, no re-migration needed); regression tests test_query_stopwords_removed_but_id_kept + test_hybrid_id_query_not_drowned_by_stopwords.
+- Run 2 (benchmark-only rerun, same 36,853 points): dense 0.3958/0.4306 (MRR pass, Recall -1 query), hybrid 0.6458/0.6042 (MRR pass, Recall -0.0625), hybrid-rerank 0.7083/0.6806 (Recall -0.0208, MRR -0.0347); hybrid p50 0.086s (limit 0.521 pass). **Gate B overall: FAIL (narrow)** on the temporary 4B model. Per-query: hybrid now gets all 6 exact-ID subject queries right; remaining misses are semantic/topical (dense exact-ID misses are inherent to embedding ID strings).
+- Report: eval/f09.2-parity-report.md (+ .json). Default backend remains chroma; cutover not declared.
