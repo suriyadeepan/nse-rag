@@ -95,3 +95,16 @@ def test_backfill_legacy_small(tmp_path):
         assert s2.indexed == 1
         total = sum(m.stats().values())
         assert total == 3
+
+
+def test_no_false_dup_without_isin_or_same_content(tmp_path):
+    with Manifest(tmp_path / "m.sqlite3") as m:
+        a = _meta("nse:1", filing_date="2026-04-01", title="Mock trading circular")
+        b = _meta("nse:2", filing_date="2026-04-01", title="Mock trading circular")
+        stats = m.upsert_discovered([a, b])
+        assert stats.duplicates == 0  # same generic title+date, no ISIN -> distinct
+        c = _meta("nse:3", filing_date="2026-04-01", title="Mock trading circular", sha256="cd" * 32)
+        d = _meta("nse:4", filing_date="2026-05-01", title="Different title", sha256="cd" * 32)
+        stats2 = m.upsert_discovered([c, d])
+        assert stats2.duplicates == 1  # byte-identical content -> dup
+        assert m.get("nse:4")["status"] == "skipped_dup"

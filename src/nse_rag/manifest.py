@@ -129,10 +129,22 @@ class Manifest:
                     already += 1
                     continue
                 dedup = rec.dedup_key
-                dup = self._conn.execute(
-                    "SELECT doc_id FROM documents WHERE dedup_key = ? AND status != 'skipped_dup' LIMIT 1",
-                    (dedup,),
-                ).fetchone()
+                # Dedup requires entity evidence: a shared ISIN (cross-exchange
+                # same filing) or byte-identical content. Title+date alone
+                # produces false duplicates for generic circular titles
+                # (F09.1 backfill evidence: 302/310 title+date collisions had
+                # different SHA-256 contents).
+                dup = None
+                if rec.isin:
+                    dup = self._conn.execute(
+                        "SELECT doc_id FROM documents WHERE dedup_key = ? AND status != 'skipped_dup' LIMIT 1",
+                        (dedup,),
+                    ).fetchone()
+                elif rec.sha256:
+                    dup = self._conn.execute(
+                        "SELECT doc_id FROM documents WHERE sha256 = ? AND doc_id != ? AND status != 'skipped_dup' LIMIT 1",
+                        (rec.sha256, rec.doc_id),
+                    ).fetchone()
                 status = IngestStatus.DISCOVERED.value
                 reason = None
                 if dup is not None:
