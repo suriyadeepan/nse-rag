@@ -134,3 +134,26 @@ def test_api_rejects_invalid_filter_isin():
         good = client.post("/api/query", json={"question": "q?", "filters": {"symbol": "infy"}})
         assert good.status_code == 200
         assert captured["filters"].symbol == "INFY"
+
+
+def test_query_stopwords_removed_but_id_kept():
+    import zlib
+    from nse_rag.qdrant_store import QUERY_STOPWORDS, sparse_vector
+    sv = sparse_vector("What is the subject of NSE circular ABC999?", drop_stopwords=True)
+    def idx(tok):
+        return zlib.crc32(tok.encode()) & 0x7FFFFFFF
+    assert idx("abc999") in sv.indices
+    assert idx("the") not in sv.indices
+    assert idx("circular") not in sv.indices
+    assert "circular" in QUERY_STOPWORDS
+
+
+def test_hybrid_id_query_not_drowned_by_stopwords():
+    idx = _indexes()
+    filler = " ".join(["what is the subject of nse circular trading notice"] * 20)
+    docs = [_node(f"filler{i}", filler, circular_id=f"F{i}") for i in range(6)]
+    docs.append(_node("target", "Circular ID: abc999zz Title Herbicide approval provisional empanelled algorithmic trading firm", circular_id="abc999zz"))
+
+    idx.store.upsert_nodes(docs, idx.embedder)
+    hits = retrieve("What is the subject of NSE circular abc999zz?", idx, mode=RetrievalMode.HYBRID, settings=_settings())
+    assert hits and hits[0].node.metadata["doc_id"] == "target"

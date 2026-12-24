@@ -44,8 +44,26 @@ def tokenize(text: str) -> list[str]:
     return _TOKEN_RE.findall(text.lower())
 
 
-def sparse_vector(text: str) -> models.SparseVector:
-    counts = Counter(tokenize(text))
+# Query-side stopwords: grammatical words plus corpus boilerplate tokens
+# ("circular/subject/nse" appear in nearly every chunk header). Qdrant's IDF
+# modifier keeps all weights positive, so very common tokens drown rare
+# discriminative tokens (e.g. circular IDs) in full-sentence queries —
+# unlike rank_bm25, whose IDF goes <=0 for such terms. Index-time encoding
+# is unchanged; only queries drop these tokens.
+QUERY_STOPWORDS = frozenset({
+    "what", "is", "the", "of", "a", "an", "in", "on", "for", "to", "by",
+    "are", "was", "were", "be", "been", "does", "do", "did", "which", "who",
+    "when", "where", "why", "how", "and", "or", "as", "at", "from", "with",
+    "into", "about", "subject", "nse", "circular", "circulars",
+})
+
+
+def sparse_vector(text: str, *, drop_stopwords: bool = False) -> models.SparseVector:
+    tokens = tokenize(text)
+    if drop_stopwords:
+        filtered = [tok for tok in tokens if tok not in QUERY_STOPWORDS]
+        tokens = filtered or tokens
+    counts = Counter(tokens)
     indices: list[int] = []
     values: list[float] = []
     for token, count in counts.items():
@@ -177,7 +195,7 @@ class QdrantChunkStore:
             collection_name=self.collection,
             prefetch=[
                 models.Prefetch(query=query_vector, using=DENSE_VECTOR, filter=qfilter, limit=limit),
-                models.Prefetch(query=sparse_vector(query_text), using=SPARSE_VECTOR, filter=qfilter, limit=limit),
+                models.Prefetch(query=sparse_vector(query_text, drop_stopwords=True), using=SPARSE_VECTOR, filter=qfilter, limit=limit),
             ],
             query=models.FusionQuery(fusion=models.Fusion.RRF),
             limit=limit, with_payload=True,
