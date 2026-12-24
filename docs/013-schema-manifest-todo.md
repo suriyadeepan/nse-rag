@@ -7,4 +7,4 @@
 - [x] T005 (P005,R003) Incremental build in index_store.py + test_ingest_inc.py
 - [x] T006 (P006,R004) CLI manifest subcommands + ingest --incremental
 - [x] T007 (P007) Full suite green; local backfill smoke + stats reconciliation in journal
-- [ ] T008 (P007) Commit/push per TODO, PR, merge --merge
+- [x] T008 (P007) Commit/push per TODO, PR, merge --merge
