@@ -14,6 +14,7 @@ import math
 import os
 import re
 import shutil
+import time
 import subprocess
 import urllib.error
 import urllib.request
@@ -57,7 +58,18 @@ class RemoteEmbedder:
     def embed(self, texts: list[str]) -> list[list[float]]:
         results: list[list[float]] = []
         for start in range(0, len(texts), self.batch_size):
-            results.extend(self._embed_batch(texts[start:start + self.batch_size]))
+            batch = texts[start:start + self.batch_size]
+            last_error: Exception | None = None
+            for attempt in range(3):
+                try:
+                    results.extend(self._embed_batch(batch))
+                    break
+                except EmbeddingError as error:
+                    last_error = error
+                    if attempt < 2:
+                        time.sleep(5 * (attempt + 1))
+            else:
+                raise last_error  # type: ignore[misc]
         return results
 
 

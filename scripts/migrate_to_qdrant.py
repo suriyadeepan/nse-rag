@@ -68,6 +68,7 @@ def migrate(
         n = store.upsert_nodes(pending, embedder, ordinals=ordinals)
         pending = []
         ordinals = {}
+        logger.info("progress: chunks=%d points_flushed=%d", chunks, n)
         return n
 
     try:
