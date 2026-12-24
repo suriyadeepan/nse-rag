@@ -196,6 +196,14 @@ class Manifest:
             raise KeyError(f"unknown doc_id: {doc_id}")
 
     # -- reads ----------------------------------------------------------
+    def get_by_legacy_circular_id(self, legacy_circular_id: str) -> DocumentMetadata | None:
+        """Look up the canonical record for a legacy circular id (migration)."""
+        row = self._conn.execute(
+            "SELECT * FROM documents WHERE legacy_circular_id = ? ORDER BY doc_id LIMIT 1",
+            (legacy_circular_id,),
+        ).fetchone()
+        return self._row_to_metadata(row) if row else None
+
     def get(self, doc_id: str) -> dict | None:
         row = self._conn.execute("SELECT * FROM documents WHERE doc_id = ?", (doc_id,)).fetchone()
         return dict(row) if row is not None else None

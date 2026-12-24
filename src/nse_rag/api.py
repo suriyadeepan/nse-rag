@@ -21,17 +21,27 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, field_validator
 
 from nse_rag.answer import answer_from_passages
-from nse_rag.index_store import DEFAULT_INDEX_DIR, open_local_indexes
+from nse_rag.filters import QueryFilter
+from nse_rag.index_store import DEFAULT_INDEX_DIR, open_local_indexes, open_qdrant_indexes
 from nse_rag.retrieval import RetrievalSettings, retrieve
 
 QueryMode = Literal["dense", "hybrid", "hybrid-rerank"]
 
 
+class FiltersIn(BaseModel):
+    symbol: str | None = None
+    isin: str | None = None
+    doc_type: str | None = None
+    from_date: str | None = None
+    to_date: str | None = None
+
+
 class QueryRequest(BaseModel):
     question: str
     mode: QueryMode = "hybrid"
-    candidate_top_k: int = 20
+    candidate_top_k: int = 30
     top_k: int = 5
+    filters: FiltersIn | None = None
 
     @field_validator("question")
     @classmethod
@@ -134,11 +144,16 @@ def create_app(
         if not hmac.compare_digest(supplied_digest, expected_digest):
             raise HTTPException(status_code=401, detail="unauthorized")
 
+    def _open_default():
+        if open_indexes is open_local_indexes and os.environ.get("NSE_INDEX_BACKEND", "").lower() == "qdrant":
+            return open_qdrant_indexes(resolved_dir)
+        return open_indexes(resolved_dir)
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         if state["indexes"] is None:
             try:
-                state["indexes"] = open_indexes(resolved_dir)
+                state["indexes"] = _open_default()
             except Exception as exc:  # fail closed: health/query report 503
                 state["error"] = type(exc).__name__
         yield
@@ -150,7 +165,32 @@ def create_app(
     def health() -> dict:
         if state["indexes"] is None:
             raise HTTPException(status_code=503, detail="indexes unavailable: " + str(state["error"]))
-        return {"status": "ok", "node_count": getattr(state["indexes"], "node_count", None)}
+        idx = state["indexes"]
+        if hasattr(idx, "store") and hasattr(idx, "embedder"):
+            try:
+                points = idx.store.count(idx.collection)
+            except Exception:
+                raise HTTPException(status_code=503, detail="qdrant unavailable")
+            if points == 0:
+                raise HTTPException(status_code=503, detail="qdrant collection empty (invalid inventory)")
+            manifest_indexed = None
+            manifest_path = resolved_dir / "manifest.sqlite3"
+            if manifest_path.exists():
+                try:
+                    from nse_rag.manifest import Manifest
+                    from nse_rag.schema import IngestStatus as _St
+                    with Manifest(manifest_path) as manifest:
+                        manifest_indexed = sum(
+                            n for (dt, st), n in manifest.stats().items() if st == _St.INDEXED.value
+                        )
+                except Exception:
+                    manifest_indexed = None
+            return {
+                "status": "ok", "backend": "qdrant", "node_count": points,
+                "point_count": points, "manifest_indexed_documents": manifest_indexed,
+                "collection": idx.collection,
+            }
+        return {"status": "ok", "node_count": getattr(idx, "node_count", None)}
 
     @app.get("/", response_class=HTMLResponse, dependencies=[Depends(require_auth)])
     def index() -> str:
@@ -161,12 +201,32 @@ def create_app(
         if state["indexes"] is None:
             raise HTTPException(status_code=503, detail="indexes unavailable")
         with lock:
-            passages = retrieve_fn(
-                req.question,
-                state["indexes"],
-                mode=req.mode,
-                settings=RetrievalSettings(candidate_top_k=req.candidate_top_k, top_k=req.top_k),
-            )
+            qfilters = None
+            if req.filters is not None:
+                try:
+                    qfilters = QueryFilter(
+                        symbol=req.filters.symbol, isin=req.filters.isin,
+                        doc_type=req.filters.doc_type,
+                        from_date=req.filters.from_date, to_date=req.filters.to_date,
+                    )
+                except ValueError as error:
+                    raise HTTPException(status_code=400, detail=str(error))
+            try:
+                passages = retrieve_fn(
+                    req.question,
+                    state["indexes"],
+                    mode=req.mode,
+                    settings=RetrievalSettings(candidate_top_k=req.candidate_top_k, top_k=req.top_k),
+                    filters=qfilters,
+                )
+            except TypeError:
+                # backward-compat for older retrieve callables without filters kwarg
+                passages = retrieve_fn(
+                    req.question,
+                    state["indexes"],
+                    mode=req.mode,
+                    settings=RetrievalSettings(candidate_top_k=req.candidate_top_k, top_k=req.top_k),
+                )
             answer = answer_fn(req.question, passages)
         return QueryResponse(
             answer=answer.answer,

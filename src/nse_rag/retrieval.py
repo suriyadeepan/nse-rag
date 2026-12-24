@@ -13,6 +13,7 @@ from llama_index.core.retrievers.fusion_retriever import FUSION_MODES
 from llama_index.core.schema import NodeWithScore, QueryBundle
 from llama_index.postprocessor.cohere_rerank import CohereRerank
 
+from nse_rag.filters import QueryFilter
 from nse_rag.index_store import LocalIndexes
 
 COHERE_RERANK_MODEL = "rerank-v5.0-fast"
@@ -28,7 +29,7 @@ class RetrievalMode(StrEnum):
 class RetrievalSettings:
     """Shared candidate and result limits for fair mode comparisons."""
 
-    candidate_top_k: int = 20
+    candidate_top_k: int = 30  # F09.2 A004 (was 20)
     top_k: int = 5
 
     def __post_init__(self) -> None:
@@ -73,6 +74,26 @@ def _create_cohere_reranker(top_n: int) -> CohereRerank:
     return CohereRerank(model=COHERE_RERANK_MODEL, top_n=top_n)
 
 
+
+def _retrieve_qdrant(query, indexes, *, mode, settings, reranker, filters):
+    """Qdrant dense/hybrid/hybrid-rerank with shared pre-fusion filters."""
+    query_vector = indexes.embedder.embed([query])[0]
+    if mode == RetrievalMode.DENSE:
+        return indexes.store.search_dense(
+            query_vector, limit=settings.candidate_top_k, filter_=filters
+        )[: settings.top_k]
+    candidates = indexes.store.search_hybrid(
+        query, query_vector, limit=settings.candidate_top_k, filter_=filters
+    )
+    if mode == RetrievalMode.HYBRID:
+        return candidates[: settings.top_k]
+    reranker = reranker or _create_cohere_reranker(settings.top_k)
+    reranked_nodes = reranker.postprocess_nodes(
+        candidates, query_bundle=QueryBundle(query_str=query)
+    )
+    return reranked_nodes[: settings.top_k]
+
+
 def retrieve(
     query: str,
     indexes: LocalIndexes,
@@ -80,6 +101,7 @@ def retrieve(
     mode: RetrievalMode | str = RetrievalMode.DENSE,
     settings: RetrievalSettings = RetrievalSettings(),
     reranker: Reranker | BaseNodePostprocessor | None = None,
+    filters: QueryFilter | None = None,
 ) -> list[NodeWithScore]:
     """Retrieve passages from the persisted local corpus in a selected mode.
 
@@ -90,6 +112,13 @@ def retrieve(
     if not query.strip():
         raise ValueError("query must not be empty")
     selected_mode = RetrievalMode(mode)
+    if hasattr(indexes, "store") and hasattr(indexes, "embedder"):
+        return _retrieve_qdrant(
+            query, indexes, mode=selected_mode, settings=settings,
+            reranker=reranker, filters=filters,
+        )
+    if filters is not None and not filters.is_empty:
+        raise ValueError("metadata filters require the qdrant backend (NSE_INDEX_BACKEND=qdrant)")
     if selected_mode == RetrievalMode.DENSE:
         dense_retriever = indexes.dense_index.as_retriever(
             similarity_top_k=settings.candidate_top_k

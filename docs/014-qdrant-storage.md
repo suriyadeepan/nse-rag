@@ -1,0 +1,25 @@
+# F09.2 — Storage Engine Migration (Chroma + nodes.jsonl -> Qdrant) — Journal
+
+Durable implementation journal (decisions, facts, evidence — not task status; see `-todo.md`).
+
+## 2026-12-24 — Preflight & A001 verification
+- Branch `feat/qdrant-storage` cut from `main` @ `1f26c78` (F09.1 merged, PR #11). Working tree clean except ignored `docs/user/`.
+- A001 operator decision: embedding via OpenAI-compatible server at `192.168.1.39:8889/v1/embeddings`, model `default` (candidate `qwen3-embedding-8b` per F09.1 journal direction; server-reported model name is `default`).
+- Evidence: first probes failed `RemoteDisconnected` / `No route to host` (host transiently unreachable). Retest: HTTP 200, dim 4096 for single input; batch of 8 realistic texts HTTP 200 in 0.68s, all dims 4096 (on :8888). Dimension was 4096 on :8888 at that time; superseded below.
+- Config: `EMBEDDING_BASE_URL`, `EMBEDDING_MODEL`, `EMBEDDING_API_KEY` added to local gitignored `.env` only; key never printed/committed. `.env.example` gains names only (no values) with T001.
+- Known constraint: EC2 cannot reach this LAN server; F09.2 delivery is local-only, EC2 deployment is a later approved step (t3.small RAM vs 1536-dim also to be measured then).
+
+## 2026-12-24 — A001 revised: 1536-dim on :8889
+- Operator modified the embedding server: now `http://192.168.1.39:8889/v1/embeddings`, model `default`, output dim 1536.
+- Evidence: HTTP 200 in 0.31s, `dims=[1536]`. `.env` updated (`EMBEDDING_BASE_URL` -> :8889; `EMBEDDING_API_KEY` already stored locally, never printed/committed). No stray temp files (previous plaintext copy removed).
+- Effect: collection locked at dense 1536 cosine (same width as former `text-embedding-3-small`, different model/space — full re-embed still required; vectors are not interchangeable).
+
+## 2026-12-24 — A005 revised (1M chunks horizon)
+- Operator: corpus expected to grow to ~1M chunks. A005 revised accordingly in plan: v1 unquantized + INT8 benchmark recorded; quantization must be enable-able later without rewrite. At 1M x 1536, fp32+HNSW in RAM is not viable on small instances — on-disk vectors + scalar quantization expected to become mandatory; that decision is gated on the benchmark, not assumed now.
+
+## 2026-12-24 — Implementation (local code complete; live gates pending)
+- Added `qdrant-client==1.21.0` (uv). New modules: `embeddings.py` (RemoteEmbedder to A001 server, DeterministicEmbedder for tests), `filters.py` (QueryFilter + DatetimeRange translation), `qdrant_store.py` (UUIDv5 points, client-side sparse counts + server IDF modifier, on-disk dense, payload indexes, pre-fusion filtered hybrid). `retrieve()` dispatches qdrant when indexes expose store+embedder; CLI/API gain filters; API `/health` reports qdrant point count + manifest indexed count separately (503 when empty/unavailable); chroma health unchanged. `Migration script scripts/migrate_to_qdrant.py` (resumable, inventory report) + `infra/ec2/docker-compose.yml` (loopback-only 6333 publish, private service network).
+- A004: candidate_top_k default 30 (API/CLI/RetrievalSettings); existing API test expectation updated 20->30.
+- Evidence: `uv run pytest` = 84 passed (72 pre-existing + 12 new in test_filters/test_qdrant_store). Compose config validates.
+- **Throughput blocker (parity gate pending):** realistic ~1.1k-char chunks: batch8 = 1.55s (~5 chunks/s), batch32/128 exceed 9s client timeout on LAN server. Full 36,853-chunk re-embed therefore ~2h. RemoteEmbedder batch default set to 8. Full-corpus migration + F002 parity NOT run in this session; default backend remains chroma and cutover is not declared (per spec gate). Follow-up: run migration detached (resumable), then 24-query parity, record in `eval/f09.2-parity-report.md`.
+- EC2 note: future deploy must map EMBEDDING_API_KEY via Secrets Manager (load_secrets.py) and solve LAN-server reachability; no Terraform change made here.
