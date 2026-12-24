@@ -41,3 +41,7 @@ Durable implementation journal (decisions, facts, evidence — not task status; 
 - Sequential throughput measured: batch8 1.55s (~5/s), batch16 2.65s (~6/s), batch32 4.65s (~6.9/s).
 - Parallel test: 4 concurrent batch8 requests via curl (32 distinct chunks) finished in 4.96s wall = 6.5/s aggregate — identical to sequential. Server serializes requests internally (single model instance); parallel clients do not increase throughput.
 - Conclusion: full 36,853-chunk Gate B migration is ~1.5-2h regardless of batching/concurrency. Migration is resumable/idempotent, so run detached; no code change for parallelism (would add complexity for zero gain).
+
+## 2026-12-24 — 4B temporary model speed test
+- Operator temporarily switched embedding server to qwen3-embedding 4B (8Q0). Sequential realistic-chunk throughput: batch16 1.70s (9.4/s), batch32 2.46s (13.0/s), batch64 5.96s (10.7/s) — vs 8B baseline ~6-7/s. Roughly 1.6-1.9x faster; full corpus would be ~50-65 min instead of ~1.5-2h. Output dimension unchanged at 1536 (server-side).
+- Caveat: 4B vectors are a different embedding space from 8B. A Gate B migration run on the temporary 4B model validates the 4B system, not 8B; switching back to 8B later requires a full re-migration.
