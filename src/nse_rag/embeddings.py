@@ -46,7 +46,7 @@ class RemoteEmbedder:
         model: str | None = None,
         dim: int = EMBEDDING_DIM,
         timeout: float = 30.0,
-        batch_size: int = 8,  # measured: realistic ~1.1k-char chunks, batch32+ times out on the LAN server
+        batch_size: int = 32,  # measured best throughput on LAN server (batch32 ~13/s on 4B; timeout is 30s)
     ) -> None:
         self.base_url = (base_url or os.environ.get("EMBEDDING_BASE_URL") or "http://192.168.1.39:8889/v1").rstrip("/")
         self.api_key = api_key if api_key is not None else os.environ.get("EMBEDDING_API_KEY", "")
