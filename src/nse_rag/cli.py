@@ -12,9 +12,12 @@ from nse_rag.index_store import (
     DEFAULT_INDEX_DIR,
     DEFAULT_METADATA_DIR,
     DEFAULT_PDF_DIR,
+    NODE_CORPUS_FILENAME,
     build_local_indexes,
+    build_local_indexes_incremental,
     open_local_indexes,
 )
+from nse_rag.manifest import Manifest
 from nse_rag.retrieval import RetrievalMode, RetrievalSettings, retrieve
 
 LOGGER = logging.getLogger("nse_rag")
@@ -29,6 +32,10 @@ def _add_ingest_parser(subparsers) -> None:
     parser.add_argument("--metadata-dir", type=Path, default=DEFAULT_METADATA_DIR)
     parser.add_argument("--index-dir", type=Path, default=DEFAULT_INDEX_DIR)
     parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--incremental", action="store_true",
+                        help="embed only manifest-pending docs (resumable)")
+    parser.add_argument("--manifest", type=Path, default=None,
+                        help="manifest sqlite path (default: <index-dir>/manifest.sqlite3)")
     parser.set_defaults(handler=_ingest)
 
 
@@ -55,10 +62,26 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     _add_ingest_parser(subparsers)
     _add_query_parser(subparsers)
+    _add_manifest_parser(subparsers)
     return parser
 
 
+def _manifest_path(args: argparse.Namespace) -> Path:
+    return args.manifest or (args.index_dir / "manifest.sqlite3")
+
+
 def _ingest(args: argparse.Namespace) -> None:
+    if getattr(args, "incremental", False):
+        with Manifest(_manifest_path(args)) as manifest:
+            result = build_local_indexes_incremental(
+                args.pdf_dir, args.metadata_dir, args.index_dir,
+                manifest=manifest, batch_size=args.batch_size,
+            )
+        s = result.summary
+        print(f"Incremental ingest complete: pending={s.pending}, indexed={s.indexed}, "
+              f"failed={s.failed}, chunks indexed={s.nodes_indexed}")
+        print(f"Local index: {args.index_dir}")
+        return
     result = build_local_indexes(
         args.pdf_dir,
         args.metadata_dir,
@@ -115,6 +138,54 @@ def _query(args: argparse.Namespace) -> None:
                 )
     if answer.insufficient_evidence:
         LOGGER.info("No supported answer found in retrieved passages")
+
+
+def _add_manifest_parser(subparsers) -> None:
+    parser = subparsers.add_parser("manifest", help="SQLite ingestion manifest ledger")
+    parser.add_argument("--manifest", type=Path, default=None,
+                        help="manifest sqlite path (default: data/index/manifest.sqlite3)")
+    sub = parser.add_subparsers(dest="manifest_command", required=True)
+    # --manifest accepted both before and after the subcommand (spec examples put it after)
+    def _add_manifest_arg(sp):
+        sp.add_argument("--manifest", type=Path, default=argparse.SUPPRESS,
+                        help="manifest sqlite path (default: data/index/manifest.sqlite3)")
+    _add_manifest_arg(sub.add_parser("init", help="create the manifest ledger if missing"))
+    bf = sub.add_parser("backfill-legacy", help="import the F001 corpus without re-embedding")
+    _add_manifest_arg(bf)
+    bf.add_argument("--pdf-dir", type=Path, default=DEFAULT_PDF_DIR)
+    bf.add_argument("--metadata-dir", type=Path, default=DEFAULT_METADATA_DIR)
+    bf.add_argument("--index-dir", type=Path, default=DEFAULT_INDEX_DIR)
+    _add_manifest_arg(sub.add_parser("stats", help="print counts grouped by doc_type and status"))
+    parser.set_defaults(handler=_manifest)
+
+
+def _manifest(args: argparse.Namespace) -> None:
+    path = args.manifest or (DEFAULT_INDEX_DIR / "manifest.sqlite3")
+    with Manifest(path) as manifest:
+        if args.manifest_command == "init":
+            print(f"Manifest ready: {path}")
+        elif args.manifest_command == "backfill-legacy":
+            summary = manifest.backfill_legacy(
+                args.pdf_dir, args.metadata_dir,
+                corpus_path=args.index_dir / NODE_CORPUS_FILENAME,
+            )
+            print(f"Backfill complete: PDFs found={summary.pdfs_found}, "
+                  f"metadata records loaded={summary.metadata_records_loaded}, "
+                  f"indexed={summary.indexed}, downloaded={summary.downloaded}, "
+                  f"discovered (no PDF)={summary.discovered_extra}, duplicates={summary.duplicates}")
+        elif args.manifest_command == "stats":
+            rows = manifest.stats()
+            if not rows:
+                print("Manifest is empty (no documents).")
+                return
+            totals: dict[str, int] = {}
+            for (doc_type, status), count in sorted(rows.items()):
+                print(f"{doc_type}\t{status}\t{count}")
+                totals[status] = totals.get(status, 0) + count
+            print("--- stage totals ---")
+            for status in sorted(totals):
+                print(f"{status}\t{totals[status]}")
+            print(f"total\t{sum(totals.values())}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
