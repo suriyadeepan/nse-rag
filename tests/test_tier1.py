@@ -187,6 +187,7 @@ def test_nse_rss_parse():
     assert items and items[0]["title"] == "Board outcome"
     meta = nse_mod.parse_rss_item(items[0], CONFIG)
     assert meta.source_system is SourceSystem.NSE and meta.category == "rss_announcement"
+    assert meta.filing_date.isoformat() == "2026-11-05"  # RFC 2822 pubDate
 
 
 # --- downloader -------------------------------------------------------------

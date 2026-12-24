@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from nse_rag.universe import UNIVERSE_COLUMNS, parse_universe_rows  # noqa: E402
 
-EQUITY_L_URL = "https://www.nseindia.in/content/equities/EQUITY_L.csv"
+EQUITY_L_URL = "https://archives.nseindia.com/content/equities/EQUITY_L.csv"  # live-smoke verified 2026-12-24 (nseindia.in path 404s)
 KEEP_SERIES = {"EQ", "BE"}
 
 

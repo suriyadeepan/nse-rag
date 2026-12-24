@@ -45,7 +45,11 @@ def nse_date_to_iso(value: str | None) -> str | None:
             return datetime.strptime(text, fmt).date().isoformat()
         except ValueError:
             continue
-    return text[:10]
+    try:  # RSS pubDate is RFC 2822, e.g. "Wed, 05 Nov 2026 10:00:00 +0530"
+        from email.utils import parsedate_to_datetime
+        return parsedate_to_datetime(text).date().isoformat()
+    except Exception:
+        return None
 
 
 def _isin(row: dict):

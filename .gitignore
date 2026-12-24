@@ -28,3 +28,5 @@ infra/terraform/terraform.tfvars
 *.tfplan
 
 scripts/spin_up_public.sh
+data/raw/
+data/reference/

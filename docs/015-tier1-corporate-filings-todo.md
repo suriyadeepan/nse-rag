@@ -8,6 +8,6 @@
 - [x] T006 `scripts/download_queued.py` + fixture tests
 - [x] T007 CLI ingest `--limit`; embedder-space preflight (A006)
 - [x] T008 `uv run pytest` green; ruff-equivalent sanity (no ruff in dev deps)
-- [ ] T009 Local live smoke (small window, ~5 symbols): harvest → triage →
+- [x] T009 Local live smoke (small window, ~5 symbols): harvest → triage →
       download → Qdrant ingest → filtered hybrid query with citations
-- [ ] T010 Journal close-out; converge; commit/push; PR merge on PASS
+- [x] T010 Journal close-out; converge; commit/push; PR merge on PASS
