@@ -22,7 +22,7 @@ Source spec: `docs/feat/F09.2-qdrant-storage.md` (never committed). F09.1 docs: 
 ## Acceptance criteria
 - Unit/integration offline (in-memory Qdrant): store upsert/replace/delete/count, filter validation+translation, pre-fusion filter enforcement in all modes, deterministic IDs, migration resume.
 - Local Docker smoke: Qdrant service up, representative-subset migration, persistence across restart, health, filtered dense/hybrid queries.
-- Parity gate (separate, provider-backed): 24-query F002 benchmark all modes, no Recall@5/MRR regression vs baselines (Dense 0.4375/0.4063, Hybrid 0.7083/0.5708, Hybrid+Rerank 0.7292/0.7153), hybrid p50 <= 0.521s; report `eval/f09.2-parity-report.md`. Full-corpus migration + parity are gates before any cutover/default switch or EC2 deploy.
+- Parity gates (separate, provider-backed; fairness split 2026-12-24): **Gate A engine parity** — identical Qwen vectors/texts/sparse/k=30 in Chroma-vs-Qdrant, subset covering benchmark docs; rankings must match-quality (no Recall@5/MRR regression between stores). **Gate B system acceptance** — full Qdrant+Qwen 24-query benchmark vs historical F002 Chroma+OpenAI baselines (Dense 0.4375/0.4063, Hybrid 0.7083/0.5708, Hybrid+Rerank 0.7292/0.7153), hybrid p50 <= 0.521s. Gate A gates engine cutover; Gate B gates declaring the embedding-model switch acceptable. Report `eval/f09.2-parity-report.md`. Full-corpus migration is a gate before default switch/EC2 deploy.
 
 ## Scale horizon (operator, 2026-12-24)
 - Corpus expected to reach ~1M chunks in future specs. F09.2 (36,853 chunks) ships unquantized but must benchmark INT8 and keep enable-later path; no design choice may make 1M infeasible (on-disk dense vectors are therefore required from day one).

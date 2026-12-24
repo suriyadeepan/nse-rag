@@ -29,3 +29,10 @@ Durable implementation journal (decisions, facts, evidence — not task status; 
 - Fix: `RemoteEmbedder` falls back to a `curl` subprocess transport when urllib raises URLError/OSError (Linux/EC2 path unchanged). Regression test `tests/test_embeddings.py`. Live check: batch8 realistic chunks OK (1.48s, dim1536).
 - Docker smoke (real server `qdrant/qdrant:v1.21.0`, loopback 6333, named volume): migrated first 24 chunks (11 documents, 0 manifest mismatches, 24 points); dense+hybrid queries returned expected circular `0001fd562caa1c25` top hits; filtered hybrid OK; after `docker restart`, healthz passed and points_count still 24 (persistence verified). Smoke container/volume removed after.
 - Full suite: 85 passed. Still pending: full 36,853-chunk migration (~2h at ~5 chunks/s) + 24-query parity report; default backend remains chroma.
+
+## 2026-12-24 — Parity gate fairness amendment (operator question)
+- Problem: comparing Qdrant+Qwen3 (new) vs recorded Chroma+OpenAI `text-embedding-3-small` baselines conflates variables: embedding model, candidate k (20->30, A004), and BM25 implementation (llama-index rank_bm25 vs Qdrant IDF sparse) all change together with the storage engine. A pass/fail there cannot be attributed to the engine alone.
+- Gate split (replaces single parity gate in plan P008 / requirements acceptance):
+  - **Gate A — engine parity (isolated):** same Qwen vectors, same texts, same sparse encoding, same k=30 in BOTH stores (Chroma test collection loaded with migration vectors vs Qdrant) on a representative subset covering the 24 benchmark questions' expected docs plus neighbours; compare rankings/Recall@5/MRR per mode. Proves Qdrant search+fusion implementation matches Chroma behaviour.
+  - **Gate B — system acceptance (user-facing):** full Qdrant+Qwen (+k=30) 24-query benchmark vs historical F002 Chroma+OpenAI numbers. Proves users are no worse off overall; explicitly NOT an engine-only comparison.
+- Cutover requires A pass; B pass required to declare the model switch acceptable (fail B -> escalate model decision, engine may still be adopted with OpenAI embeddings if operator chooses).
