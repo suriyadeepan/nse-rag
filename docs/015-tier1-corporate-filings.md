@@ -45,3 +45,10 @@
 - RSS pubDate RFC-2822 parsing fixed during smoke (was undated path).
 - Smoke manifest/PDFs are local artifacts (data/raw/, data/reference/
   gitignored 2026-12-24; regenerate via sync_universe.py).
+
+## Close-out (2026-12-24)
+- Merged via PR #13 (merge commit b1fae88); CI Test green on both commits.
+- Follow-ups: BSE API 403 from this network (retry live harvest elsewhere /
+  with browser session); reg30 materiality keywords are broad (548/594 queued
+  in smoke) — review before any bulk run; bulk harvest/download/ingest of the
+  queued backlog is an operator-run step, not done here.
