@@ -50,6 +50,7 @@ class IngestStatus(StrEnum):
     SKIPPED_NOISE = "skipped_noise"
     SKIPPED_DUP = "skipped_dup"
     QUEUED_DOWNLOAD = "queued_download"
+    NEEDS_REVIEW = "needs_review"  # F09.4 A016.1: parked for operator disposition
     DOWNLOADED = "downloaded"
     PARSED = "parsed"
     INDEXED = "indexed"

@@ -1,0 +1,38 @@
+{
+ "caveat": "Labels are agent-authored blind to classifier output (A016.2 operator override), NOT independent human gold. Metrics are agreement with agent labels.",
+ "vram_hint": {
+  "gemma-4-e4b-it-ud-q4_k_xl": {
+   "approx_vram_gb": 3.8,
+   "fits_vram": true
+  }
+ },
+ "models": {
+  "gemma-4-e4b-it-ud-q4_k_xl": {
+   "confusion": {
+    "DROP->DROP": 65,
+    "DROP->KEEP": 64,
+    "KEEP->DROP": 12,
+    "KEEP->KEEP": 79,
+    "REVIEW->DROP": 15,
+    "REVIEW->KEEP": 64,
+    "REVIEW->REVIEW": 1
+   },
+   "keep_precision": 0.3816,
+   "keep_recall": 0.8681,
+   "keep_false_negative_rate": 0.1319,
+   "keep_dropped_rate": 0.1319,
+   "keep_review_rate": 0.0,
+   "drop_accuracy": 0.5039,
+   "review_rate": 0.0033,
+   "model": "gemma-4-e4b-it-ud-q4_k_xl",
+   "n": 300,
+   "latency_s": {
+    "median": 1.366,
+    "p95": 1.73,
+    "total": 413.7
+   },
+   "client_peak_rss_mb": 251.9,
+   "label_caveat": "Labels are agent-authored blind to classifier output (A016.2 operator override), NOT independent human gold. Metrics are agreement with agent labels."
+  }
+ }
+}

@@ -50,6 +50,22 @@ CREATE INDEX IF NOT EXISTS idx_docs_status      ON documents(status);
 CREATE INDEX IF NOT EXISTS idx_docs_sha256      ON documents(sha256);
 CREATE INDEX IF NOT EXISTS idx_docs_dedup_key   ON documents(dedup_key);
 CREATE INDEX IF NOT EXISTS idx_docs_entity_date ON documents(isin, filing_date, doc_type);
+
+-- F09.4 A016.1/R005: append-only Reg 30 classification audit trail.
+CREATE TABLE IF NOT EXISTS classifications (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    doc_id          TEXT NOT NULL REFERENCES documents(doc_id),
+    decision        TEXT NOT NULL,
+    category        TEXT NOT NULL,
+    materiality     TEXT,
+    reason          TEXT,
+    confidence      REAL,
+    model           TEXT NOT NULL,
+    input_sha256    TEXT NOT NULL,
+    evidence_fields TEXT NOT NULL,
+    created_at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_classifications_doc ON classifications(doc_id);
 """
 
 _COLUMNS = (
@@ -240,6 +256,48 @@ class Manifest:
             )
         if cur.rowcount == 0:
             raise KeyError(f"unknown doc_id: {doc_id}")
+
+
+    # -- F09.4 classifications (append-only audit) ------------------------
+    def record_classification(
+        self, doc_id: str, *, decision: str, category: str, materiality: str | None,
+        reason: str | None, confidence: float | None, model: str,
+        input_sha256: str, evidence_fields: str,
+    ) -> int:
+        """Append one classification audit row; never updates history (R005)."""
+        with self._conn:
+            cur = self._conn.execute(
+                """INSERT INTO classifications
+                   (doc_id, decision, category, materiality, reason, confidence,
+                    model, input_sha256, evidence_fields, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (doc_id, decision, category, materiality, reason, confidence,
+                 model, input_sha256, evidence_fields, _now()),
+            )
+        return int(cur.lastrowid)
+
+    def classifications_for(self, doc_id: str) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT * FROM classifications WHERE doc_id = ? ORDER BY id", (doc_id,)
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def latest_classification(self, doc_id: str) -> dict | None:
+        rows = self.classifications_for(doc_id)
+        return rows[-1] if rows else None
+
+    def raw_meta(self, doc_id: str) -> dict:
+        """Parsed raw_meta_json for a doc ({} when absent/unparseable)."""
+        row = self._conn.execute(
+            "SELECT raw_meta_json FROM documents WHERE doc_id = ?", (doc_id,)
+        ).fetchone()
+        if row is None or not row["raw_meta_json"]:
+            return {}
+        try:
+            parsed = json.loads(row["raw_meta_json"])
+        except (json.JSONDecodeError, TypeError):
+            return {}
+        return parsed if isinstance(parsed, dict) else {}
 
     # -- reads ----------------------------------------------------------
     def get_by_legacy_circular_id(self, legacy_circular_id: str) -> DocumentMetadata | None:
