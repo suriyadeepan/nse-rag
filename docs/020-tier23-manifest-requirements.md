@@ -16,4 +16,4 @@ Source of truth: `docs/feat/F09.8-T2-T3-manifest.md` (approved 2026-12-28, A001 
 - R012 Audit `eval/f09.8-manifest-audit.md` + JSON: counts by tier/source/category/year, coverage, dedup, unresolved-by-reason, capped windows, checkpoint accounting, URL kinds.
 - R013 Strict merge gate (spec s10): all sources exhausted + audit + tests + live probes before merge. Blocked source = merge blocker; scope cut needs operator approval.
 
-- R014 Collection window (2026-12-28 decision): 2022-01-01..2026-12-28 for all Tier 2/3 harvests (aligns Tier 1). Pre-2022 rows are not inserted; drops counted (`dropped_pre_window`). Undated rows kept unresolved. F001 preserved as-is (exception).
+- R014 Collection window (2026-12-28 decision, extended same day): 2020-01-01..2026-12-28 for all Tier 2/3 harvests. Pre-2020 rows are not inserted; drops counted (`dropped_pre_window`). Server-side date filters preferred. Undated rows kept unresolved. F001 preserved as-is (exception). Tier 1 remains 2022+ (merged, untouched).

@@ -248,7 +248,10 @@ def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pa
     embedded in the detail page iframe and is resolved at download time,
     never fetched here (metadata only, F09.8 scope).
     """
-    ck_name = "sebi_orders_2022plus.jsonl" if date_from else "sebi_orders.jsonl"
+    if date_from:
+        ck_name = f"sebi_orders_{date_from.isoformat()}_{date_to.isoformat() if date_to else 'open'}.jsonl"
+    else:
+        ck_name = "sebi_orders.jsonl"
     checkpoint = checkpoint_dir / ck_name
     done = load_checkpoint(checkpoint)
     known_totals: dict[int, int] = {}
