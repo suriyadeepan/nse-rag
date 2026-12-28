@@ -23,7 +23,7 @@ Durable history only. Task status lives in `019-tier1-pilot-todo.md`.
 ## Learnings (2026-12-28 pilot)
 
 ### Reset and triage
-- Narrow reset on the real manifest behaved exactly as the F09.6 copy proof predicted: 330,300 queued Reg 30 rows reset, 237,650 dropped as noise, 92,650 re-queued, final Reg 30 queued 92,633 (3 of the re-queued were later Gemma drops/reviews in the pilot sample... counts verified in `eval/f09.7-pilot-audit.json`). Copy-proof-first works: prove on a copy, then real run matches.
+- Narrow reset on the real manifest behaved exactly as the F09.6 copy proof predicted: 330,300 queued Reg 30 rows reset, 237,650 dropped as noise, 92,650 re-queued across types, final Reg 30 queued 92,633 (a few rows remapped to financial_result by title keywords during triage). Copy-proof-first works: prove on a copy, then real run matches.
 - Re-triage of 330,300 rows took 60 s. No manual fix needed.
 - Backups worth keeping: `manifest.sqlite3.bak-f096` (pre-reset old state) and `manifest.sqlite3.bak-f097-pre-reset` (state right before the real reset).
 
