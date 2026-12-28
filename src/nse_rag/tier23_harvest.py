@@ -51,7 +51,7 @@ def parse_date_loose(value) -> date | None:
     if isinstance(value, date) and not isinstance(value, datetime):
         return value
     text = " ".join(str(value).strip().split())
-    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%d-%b-%Y", "%d %b %Y", "%d %B %Y", "%Y-%m-%dT%H:%M:%S"):
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%d-%b-%Y", "%d %b %Y", "%d %B %Y", "%b %d, %Y", "%B %d, %Y", "%Y-%m-%dT%H:%M:%S"):
         try:
             return datetime.strptime(text[:19], fmt).date()
         except ValueError:
@@ -358,3 +358,46 @@ def parse_link(link: dict, *, doc_type: DocType, source_system: SourceSystem, ti
     return _make(f"{sid_prefix}:{url or norm_text(title)[:80]}", doc_type, source_system, tier, title,
                  filing_date=parse_date_loose(f"{title} {url or ''}"), symbol=symbol, isin=isin,
                  company=company, category=url_kind(url), url=url)
+
+
+# SEBI listing (getnewslistinfo.jsp) row parser ---------------------------
+_SEBI_ROW_RE = re.compile(
+    r"<td>\s*([^<]+?)\s*</td>\s*<td>\s*<a href=[\"']([^\"']+)[\"'][^>]*?(?:title=[\"']([^\"']*)[\"'])?[^>]*>([^<]*)</a>",
+    re.IGNORECASE,
+)
+_SEBI_TOTAL_RE = re.compile(r'name=.totalpage. value=(\d+)')
+_SEBI_RECORDS_RE = re.compile(r"(\d+)\s+to\s+\d+\s+of\s+([\d,]+)\s+records")
+
+
+def parse_sebi_listing_fragment(fragment: str) -> tuple[list[dict], int | None, int | None]:
+    """Rows from a getnewslistinfo.jsp fragment (or listing page HTML).
+
+    Returns (rows, total_pages, total_records). Each row:
+    {date_text, url, title_attr, link_text}. Rows survive the portal's
+    malformed HTML (missing </tr> seen live) because we anchor on cells.
+    """
+    rows = []
+    for m in _SEBI_ROW_RE.finditer(fragment or ""):
+        rows.append({"date_text": " ".join(m.group(1).split()),
+                     "url": m.group(2), "title_attr": m.group(3) or "",
+                     "link_text": " ".join(m.group(4).split())})
+    total_pages = None
+    m = _SEBI_TOTAL_RE.search(fragment or "")
+    if m:
+        total_pages = int(m.group(1))
+    total_records = None
+    m = _SEBI_RECORDS_RE.search(fragment or "")
+    if m:
+        total_records = int(m.group(2).replace(",", ""))
+    return rows, total_pages, total_records
+
+
+def parse_sebi_order_row(row: dict, *, category_label: str) -> DocumentMetadata | None:
+    """One listing row -> record. Stable id = numeric suffix of detail URL."""
+    url = row.get("url") or ""
+    m = re.search(r"_(\d+)\.html$", url.split("?")[0])
+    sid = m.group(1) if m else None
+    title = row.get("link_text") or row.get("title_attr") or "SEBI order"
+    doc_id = f"sebi-order:{sid}" if sid else f"sebi-order:{url or norm_text(title)[:80]}"
+    return _make(doc_id, DocType.SEBI_ORDER, SourceSystem.SEBI, "tier3", title,
+                 filing_date=row.get("date_text"), category=category_label, url=url)

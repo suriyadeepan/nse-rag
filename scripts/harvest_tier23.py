@@ -25,12 +25,16 @@ import requests
 from nse_rag.manifest import Manifest
 from nse_rag.schema import DocType, SourceSystem
 from nse_rag.tier23_harvest import (
+    append_checkpoint,
     disposition_for,
     extract_links,
     jittered_delay,
+    load_checkpoint,
     parse_annual_report_row,
     parse_offer_row,
     parse_rating_row,
+    parse_sebi_listing_fragment,
+    parse_sebi_order_row,
     parse_sebi_row,
     run_windows,
 )
@@ -184,6 +188,143 @@ def harvest_bse_paginated(session, url, *, max_pages=5):
     return pages
 
 
+# SEBI enforcement orders (F09.8): server-rendered listing + POST pager.
+# API discovered 2026-12-28 in /js/entry.js searchFormNewsList():
+#   POST https://www.sebi.gov.in/sebiweb/ajax/home/getnewslistinfo.jsp
+#   params: nextValue, next=n, doDirect=<0-based page>, sid=2, ssid=9, smid=<cat>
+# Response: HTML fragments split by #@#, hidden totalpage, 25 rows/page.
+SEBI_API = "https://www.sebi.gov.in/sebiweb/ajax/home/getnewslistinfo.jsp"
+SEBI_CATEGORIES = {
+    1: "Orders of SAT",
+    2: "Orders of Chairperson/Members",
+    3: "Settlement Orders passed by the Board",
+    146: "Settlement Orders passed by the Tribunal or Court",
+    4: "Orders of AA under the RTI Act",
+    5: "Orders of Corporatisation / Demutualisation Scheme",
+    6: "Orders of AO",
+    7: "Orders of Courts",
+    77: "Orders Of Special Courts",
+    133: "Orders of ED / CGM (Quasi-Judicial Authorities)",
+    138: "Orders under Regulation 30A of the SEBI (Intermediaries) Regulations, 2008",
+}
+SEBI_PRE_BACKUP = Path("data/index/manifest.sqlite3.bak-f098-pre-sebi-orders")
+
+
+def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep):
+    data = {
+        "nextValue": str(page_index), "next": "n", "search": "",
+        "fromDate": "", "toDate": "", "fromYear": "", "toYear": "",
+        "deptId": "", "sid": "2", "ssid": "9", "smid": str(smid),
+        "ssidhidden": "9", "intmid": "-1", "sText": "", "ssText": "", "smText": "",
+        "doDirect": str(page_index),
+    }
+    last = None
+    for attempt in range(4):
+        try:
+            resp = session.post(SEBI_API, data=data, timeout=30)
+            if resp.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {resp.status_code}")
+            resp.raise_for_status()
+            sleep(jittered_delay(2.5))
+            return resp.text
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if attempt < 3:
+                sleep(jittered_delay(float(2**attempt), jitter=0.0))
+    raise RuntimeError(f"SEBI page smid={smid} p={page_index} failed: {last}")
+
+
+def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pages=None,
+                        checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep) -> dict:
+    """Exhaust SEBI enforcement-order listings page by page (checkpointed).
+
+    Detail-page URLs are stored as source_url (html); the PDF itself is
+    embedded in the detail page iframe and is resolved at download time,
+    never fetched here (metadata only, F09.8 scope).
+    """
+    checkpoint = checkpoint_dir / "sebi_orders.jsonl"
+    done = load_checkpoint(checkpoint)
+    known_totals: dict[int, int] = {}
+    if checkpoint.exists():
+        for line in checkpoint.read_text(encoding="utf-8").splitlines():
+            try:
+                entry = json.loads(line)
+            except Exception:  # noqa: BLE001, S112 - skip corrupt checkpoint line
+                continue
+            key_parts = str(entry.get("key", "")).split(":")
+            if len(key_parts) >= 2 and entry.get("total_pages"):
+                try:
+                    known_totals[int(key_parts[1])] = int(entry["total_pages"])
+                except ValueError:
+                    pass
+    summary = {"categories": {}, "inserted": 0, "duplicates": 0}
+    if apply and manifest is not None and not SEBI_PRE_BACKUP.exists():
+        shutil.copy2(manifest.path, SEBI_PRE_BACKUP)
+        print(f"backup written: {SEBI_PRE_BACKUP}", flush=True)
+    for smid, label in SEBI_CATEGORIES.items():
+        if smids and smid not in smids:
+            continue
+        cat = {"label": label, "pages_done": 0, "records": 0, "failed_pages": []}
+        total_pages = known_totals.get(smid)
+        page = 0
+        while True:
+            if max_pages is not None and page >= max_pages:
+                break
+            key = f"sebi-orders:{smid}:p{page}"
+            if key in done:
+                page += 1
+                if total_pages is not None and page >= total_pages:
+                    break
+                continue
+            try:
+                fragment = sebi_fetch_page(session, smid, page, sleep=sleep)
+            except Exception as exc:  # noqa: BLE001 - record gap, never mark complete
+                cat["failed_pages"].append({"page": page, "error": str(exc)})
+                break
+            rows, tp, tr = parse_sebi_listing_fragment(fragment)
+            if tp:
+                total_pages = tp
+            cat["total_pages"] = total_pages
+            cat["total_records_reported"] = tr
+            if not rows and page > 0:
+                append_checkpoint(checkpoint, key, fetched=0, inserted=0, duplicates=0, empty_stop=True)
+                break
+            records, raw, disps = [], {}, {}
+            for row in rows:
+                rec = parse_sebi_order_row(row, category_label=label)
+                if rec is None:
+                    continue
+                records.append(rec)
+                raw[rec.doc_id] = row
+                disp = disposition_for(rec, universe_isins=universe_isins)
+                if disp:
+                    disps[rec.doc_id] = disp
+            stats = manifest.upsert_discovered(records, raw_meta=raw) if (apply and manifest is not None) else None
+            if stats:
+                summary["inserted"] += stats.inserted
+                summary["duplicates"] += stats.duplicates
+                for doc_id, (status, reason) in disps.items():
+                    try:
+                        manifest.mark_status(doc_id, status, filter_reason=reason)
+                    except KeyError:
+                        pass
+            append_checkpoint(checkpoint, key, fetched=len(records),
+                              inserted=stats.inserted if stats else 0,
+                              duplicates=stats.duplicates if stats else 0,
+                              total_pages=total_pages, total_records=tr)
+            done.add(key)
+            cat["pages_done"] += 1
+            cat["records"] += len(records)
+            page += 1
+            if total_pages is not None and page >= total_pages:
+                break
+            if not rows:
+                break
+        summary["categories"][str(smid)] = cat
+        print(f"sebi smid={smid} ({label}): pages={cat['pages_done']} records={cat['records']} total={cat.get('total_records_reported')} failed={cat['failed_pages']}", flush=True)
+    return summary
+
+
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
     """NSE annual-reports weekly-window path if API returns dated rows; else snapshot fallback."""
     def fetch_window(wf, wt):
@@ -224,6 +365,7 @@ def main(argv=None) -> int:
     ap.add_argument("--from-date", default="2022-01-01")
     ap.add_argument("--to-date", default="2026-12-28")
     ap.add_argument("--max-pages", type=int, default=5)
+    ap.add_argument("--smids", default="", help="SEBI order categories, comma list; empty = all")
     args = ap.parse_args(argv)
 
     session = requests.Session()
@@ -250,6 +392,15 @@ def main(argv=None) -> int:
     for name in names:
         url = SOURCES[name][0]
         print(f"harvest {name} ...", flush=True)
+        if name == "sebi_orders":
+            smids = None
+            if args.smids:
+                smids = {int(x) for x in args.smids.split(",") if x.strip()}
+            results[name] = harvest_sebi_orders(
+                session, manifest, universe_isins, smids=smids,
+                max_pages=(args.max_pages if args.max_pages and args.max_pages > 0 else None),
+                apply=args.apply)
+            continue
         if name == "nse_annual_api":
             summary = weekly_annual(session, manifest, universe_isins,
                                     date.fromisoformat(args.from_date), date.fromisoformat(args.to_date),

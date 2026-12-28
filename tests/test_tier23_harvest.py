@@ -142,3 +142,58 @@ def test_additive_schema_preserves_old_rows(tmp_path):
     manifest2 = Manifest(path)
     assert manifest2.get(rec.doc_id)["tier"] == "tier2"
     manifest2.close()
+
+
+SEBI_FRAGMENT = """
+<input type='hidden' name='totalpage' value=98 /><input type='hidden' name='nextValue' value='2'/>
+<p>26 to 50 of 2447 records</p>
+<tr role='row' class='odd'><td>Jun 08, 2015</td><td><a href='https://www.sebi.gov.in/enforcement/orders/jun-2015/in-the-matter-of-majestic-overseas-limited_29950.html' target="_blank" title="In the matter of Majestic Overseas Limited" class='points'>In the matter of Majestic Overseas Limited</a></td></tr>
+<tr role='row' class='odd'><td>May 08, 2015</td><td><a href="https://www.sebi.gov.in/enforcement/orders/may-2015/acme_12345.html" title="Acme">Acme</a></td></tr>
+"""
+
+
+def test_sebi_fragment_parsing():
+    from nse_rag.tier23_harvest import parse_sebi_listing_fragment, parse_sebi_order_row
+    rows, total_pages, total_records = parse_sebi_listing_fragment(SEBI_FRAGMENT)
+    assert len(rows) == 2 and total_pages == 98 and total_records == 2447
+    rec = parse_sebi_order_row(rows[0], category_label="Orders of SAT")
+    assert rec.doc_id == "sebi-order:29950"
+    assert rec.doc_type is DocType.SEBI_ORDER and rec.tier == "tier3"
+    assert rec.filing_date.isoformat() == "2015-06-08"
+    assert rec.url_kind == "html" and rec.category == "Orders of SAT"
+    assert rec.title == "In the matter of Majestic Overseas Limited"
+
+
+def test_sebi_fragment_empty():
+    from nse_rag.tier23_harvest import parse_sebi_listing_fragment
+    rows, tp, tr = parse_sebi_listing_fragment("<p>no rows</p>")
+    assert rows == [] and tp is None and tr is None
+
+
+def test_sebi_adapter_checkpoint_and_idempotence(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    calls = {"n": 0}
+
+    def fake_fetch(session, smid, page_index, *, sleep):
+        calls["n"] += 1
+        if page_index == 0:
+            return SEBI_FRAGMENT
+        return "<input type='hidden' name='totalpage' value=1 />"
+    monkeypatch.setattr(ht, "sebi_fetch_page", fake_fetch)
+    monkeypatch.setattr(ht, "SEBI_CATEGORIES", {1: "Orders of SAT"})
+    ck = tmp_path / "ck"
+    summary = ht.harvest_sebi_orders(None, manifest, set(), checkpoint_dir=ck, apply=True, sleep=lambda s: None, max_pages=1)
+    assert summary["inserted"] == 2
+    assert summary["categories"]["1"]["records"] == 2
+    # rerun: checkpointed pages skipped, no refetch, no duplicates
+    calls["n"] = 0
+    summary2 = ht.harvest_sebi_orders(None, manifest, set(), checkpoint_dir=ck, apply=True, sleep=lambda s: None, max_pages=1)
+    assert calls["n"] == 0 and summary2["inserted"] == 0
+    recs = manifest.records_by_status(IngestStatus.DISCOVERED)
+    assert len(recs) == 2 and all(r.doc_id.startswith("sebi-order:") for r in recs)
+    manifest.close()
