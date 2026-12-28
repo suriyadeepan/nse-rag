@@ -59,3 +59,6 @@ Use installed AWS tools only when relevant to the task.
 
 ### Scope
 These tools are optional engineering aids, not runtime dependencies of nseiq. Use them selectively based on the task.
+
+## PAIL bugs
+- Any time a PAIL bug comes up (server, registry, models, MCP tools), add it to `~/repo/pail/docs/pail-bugs.md`: symptom, evidence, root cause, fix, status. Append new entries; never rewrite existing ones.

@@ -23,12 +23,14 @@ def rec(doc_id, doc_type=DocType.REG30_EVENT):
 def build(path: Path) -> None:
     with Manifest(path) as m:
         m.upsert_discovered([rec("nse:q"), rec("nse:n"), rec("nse:d"),
-                             rec("ex:1", DocType.EXCHANGE_CIRCULAR), rec("nse:idx")])
+                             rec("ex:1", DocType.EXCHANGE_CIRCULAR), rec("nse:idx"),
+                             rec("nse:fr", DocType.FINANCIAL_RESULT)])
         m.mark_status("nse:q", IngestStatus.QUEUED_DOWNLOAD)
         m.mark_status("nse:n", IngestStatus.SKIPPED_NOISE, filter_reason="non_material_update")
         m.mark_status("nse:d", IngestStatus.DOWNLOADED)
         m.mark_status("ex:1", IngestStatus.QUEUED_DOWNLOAD)
         m.mark_status("nse:idx", IngestStatus.INDEXED)
+        m.mark_status("nse:fr", IngestStatus.QUEUED_DOWNLOAD)
 
 
 def statuses(path: Path) -> dict:
@@ -45,7 +47,7 @@ def test_dry_run_counts_and_changes_nothing(tmp_path):
     conn = sqlite3.connect(db)
     counts = retriage_manifest.collect_counts(conn)
     conn.close()
-    assert counts == {("queued_download", "reg30_event"): 1, ("skipped_noise", "reg30_event"): 1}
+    assert counts == {("queued_download", "reg30_event"): 1}
     assert statuses(db)["nse:q"] == "queued_download"
 
 
@@ -56,6 +58,8 @@ def test_apply_resets_only_eligible(tmp_path):
     retriage_manifest.apply_reset(conn)
     conn.close()
     after = statuses(db)
-    assert after["nse:q"] == "discovered" and after["nse:n"] == "discovered"
+    assert after["nse:q"] == "discovered"
+    assert after["nse:n"] == "skipped_noise"  # old DROP rows are never re-judged
+    assert after["nse:fr"] == "queued_download"  # non-Reg30 queued rows untouched
     assert after["nse:d"] == "downloaded" and after["nse:idx"] == "indexed"
     assert after["ex:1"] == "queued_download"  # circular untouched even if queued
