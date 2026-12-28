@@ -1,18 +1,18 @@
 {
-  "total": 932871,
+  "total": 1007236,
   "by_status": {
-    "discovered": 21768,
+    "discovered": 33140,
     "downloaded": 105,
     "failed": 1,
     "indexed": 7548,
-    "needs_review": 46354,
+    "needs_review": 108743,
     "queued_download": 211501,
-    "skipped_dup": 61332,
-    "skipped_noise": 584262
+    "skipped_dup": 61396,
+    "skipped_noise": 584802
   },
   "by_tier": {
     "tier1/legacy": 847872,
-    "tier2": 67859,
+    "tier2": 142224,
     "tier3": 17140
   },
   "by_source": {
@@ -20,14 +20,14 @@
     "care": 17032,
     "crisil": 26912,
     "exchangecirculars": 7614,
-    "icra": 13512,
-    "ind_ra": 8527,
-    "nse": 842154,
+    "icra": 48418,
+    "ind_ra": 32485,
+    "nse": 857635,
     "sebi": 15168
   },
   "by_doc_type": {
-    "annual_report": 1896,
-    "credit_rating": 65983,
+    "annual_report": 17377,
+    "credit_rating": 124847,
     "exchange_circular": 7614,
     "financial_result": 66422,
     "investor_presentation": 110354,
@@ -41,9 +41,9 @@
   },
   "by_url_kind": {
     "html": 41987,
-    "pdf": 19830,
-    "unknown": 869914,
-    "zip": 1160
+    "pdf": 25606,
+    "unknown": 928778,
+    "zip": 10865
   },
   "unresolved_by_reason": {
     "reg30_review:ballot_or_meeting": 2,
@@ -53,11 +53,11 @@
     "reg30_review:mna_deal": 1,
     "reg30_review:other": 4,
     "reg30_review:regulatory_enforcement": 1,
-    "unresolved:missing_date": 1434,
-    "unresolved:no_universe_match": 44936
+    "unresolved:missing_date": 11390,
+    "unresolved:no_universe_match": 97342
   },
   "by_year_tier23": {
-    "null": 1443,
+    "null": 11390,
     "2010": 50,
     "2011": 8,
     "2012": 23,
@@ -68,13 +68,13 @@
     "2017": 83,
     "2018": 79,
     "2019": 45,
-    "2020": 15344,
-    "2021": 13902,
-    "2022": 6371,
-    "2023": 4273,
-    "2024": 3694,
-    "2025": 7363,
-    "2026": 32137
+    "2020": 15533,
+    "2021": 14950,
+    "2022": 14697,
+    "2023": 15445,
+    "2024": 17306,
+    "2025": 22439,
+    "2026": 47091
   },
   "valid_url_pct_tier23": 100.0,
   "preservation_vs_backup": {
@@ -91,16 +91,16 @@
       }
     },
     "after": {
-      "total": 932953,
+      "total": 1007236,
       "by_status": {
-        "discovered": 21775,
+        "discovered": 33140,
         "downloaded": 105,
         "failed": 1,
         "indexed": 7548,
-        "needs_review": 46427,
+        "needs_review": 108743,
         "queued_download": 211501,
-        "skipped_dup": 61332,
-        "skipped_noise": 584264
+        "skipped_dup": 61396,
+        "skipped_noise": 584802
       }
     },
     "pre_existing_status_counts_not_decreased": true
