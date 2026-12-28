@@ -18,3 +18,9 @@
 - Projected chunks estimate ~1,600 vs ~1M cap — no risk.
 - F001 indexed before/after: 7,548 / 7,548. Audit: `eval/f10.1-week-audit.md` + `.json`.
 - Tests: 201 passed (`IS_TESTING=1 uv run pytest -q`). Ruff clean on touched files.
+
+## 2026-12-29 — User rule: name-mismatch rows also go to Gemma
+- Tier 2 rows whose company name does not match the universe are no longer parked at identity-REVIEW only.
+- They now also go to Gemma for a relevance judgement. `identity_unresolved` stays in the recorded reason, so audit can separate them.
+- Gemma failure or weak output still = REVIEW (fail closed). Never auto-DROP for unmatched name.
+- Rule added to spec (`docs/feat/F10.1...`) and these docs. Not yet re-run: the 490 identity-REVIEW rows from the first week run still need a Gemma pass. Say go to run it.

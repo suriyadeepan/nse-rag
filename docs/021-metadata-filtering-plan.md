@@ -19,4 +19,4 @@ Branch: `feat/f10.1-metadata-filtering` from `main`.
 7. Merge only after live smoke works (F09.7 gate).
 
 ## Decisions
-- A001 end date = today. A002 identity-REVIEW, no Gemma for names. A003 old DROP untouched. A004 supersession counts once.
+- A001 end date = today. A002 identity-REVIEW, then Gemma for still-unmatched rows (user rule 2026-12-29, overrides earlier 'no Gemma for names'). A003 old DROP untouched. A004 supersession counts once.

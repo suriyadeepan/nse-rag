@@ -9,7 +9,7 @@ No PDF download. Output a clean, auditable KEEP set for F10.2.
 
 ## Rules (approved A001-A004, 2026-12-29)
 - A001: End date = today at run time.
-- A002: Tier 2 unmatched issuer = identity-REVIEW. Fix name match (Limited/Ltd) in code first. No Gemma for identity.
+- A002 (updated 2026-12-29 by user): Tier 2 unmatched issuer = identity-REVIEW first (fix name match Limited/Ltd in code), **then also sent to Gemma**. Never DROP for unmatched name alone. Keep `identity_unresolved` in the reason for audit separation.
 - A003: Old DROP rows stay DROP. Re-judge only eligible rows in range.
 - A004: Tier 3 draft->final paper chain counts once. Final wins, draft linked as superseded.
 
