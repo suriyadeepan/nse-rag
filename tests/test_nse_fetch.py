@@ -219,3 +219,18 @@ def test_auth_error_refreshes_cookies_and_retries(tmp_path):
     assert len(refreshes) >= 1
     assert totals["windows_failed"] == []
     assert totals["windows_completed"] == 3
+
+
+def test_jittered_delay_within_10_percent():
+    import random as _random
+    rng = _random.Random(42)
+    for _ in range(200):
+        delay = nse_mod.jittered_delay(2.5, rng=rng)
+        assert 2.25 <= delay <= 2.75
+    assert nse_mod.jittered_delay(0.0, rng=rng) == 0.0
+
+
+def test_default_pace_is_25_percent_above_2_seconds():
+    import inspect
+    sig = inspect.signature(nse_mod.fetch_announcements)
+    assert sig.parameters["pace_seconds"].default == 2.5

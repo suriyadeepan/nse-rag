@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -133,6 +134,13 @@ def _status_of(error, response=None) -> int | None:
     return status
 
 
+def jittered_delay(seconds: float, *, jitter: float = 0.10, rng=random) -> float:
+    """Pacing delay with +/-10% randomness so requests look less robotic."""
+    if seconds <= 0:
+        return 0.0
+    return seconds * rng.uniform(1.0 - jitter, 1.0 + jitter)
+
+
 def _get_json(client, url, params, *, sleep, pace_seconds, refresh_cookies=None):
     last_error = None
     attempt = 0
@@ -150,7 +158,7 @@ def _get_json(client, url, params, *, sleep, pace_seconds, refresh_cookies=None)
             if response.status_code in (429, 500, 502, 503, 504):
                 raise RuntimeError(f"HTTP {response.status_code}")
             response.raise_for_status()
-            sleep(pace_seconds)
+            sleep(jittered_delay(pace_seconds))
             return response.json()
         except Exception as error:
             last_error = error
@@ -159,12 +167,12 @@ def _get_json(client, url, params, *, sleep, pace_seconds, refresh_cookies=None)
                 refresh_cookies()
                 continue
             if attempt < 3:
-                sleep(2 ** attempt)
+                sleep(jittered_delay(float(2 ** attempt)))
             attempt += 1
     raise RuntimeError(f"GET {url} failed: {last_error}")
 
 
-def fetch_announcements(client, from_date: date, to_date: date, config: TriageConfig, *, sleep=time.sleep, pace_seconds: float = 2.0, refresh_cookies=None):
+def fetch_announcements(client, from_date: date, to_date: date, config: TriageConfig, *, sleep=time.sleep, pace_seconds: float = 2.5, refresh_cookies=None):
     payload = _get_json(client, NSE_ANNOUNCEMENTS, {
         "index": "equities",
         "from_date": from_date.strftime("%d-%m-%Y"),
@@ -182,7 +190,7 @@ def fetch_announcements(client, from_date: date, to_date: date, config: TriageCo
     return records, raw_meta
 
 
-def fetch_rss(client, config: TriageConfig, *, sleep=time.sleep, pace_seconds: float = 2.0):
+def fetch_rss(client, config: TriageConfig, *, sleep=time.sleep, pace_seconds: float = 2.5):
     response = client.get(NSE_RSS)
     response.raise_for_status()
     sleep(pace_seconds)
@@ -195,7 +203,7 @@ def fetch_rss(client, config: TriageConfig, *, sleep=time.sleep, pace_seconds: f
     return records, raw_meta
 
 
-def fetch_results(client, config: TriageConfig, *, sleep=time.sleep, pace_seconds: float = 2.0, refresh_cookies=None):
+def fetch_results(client, config: TriageConfig, *, sleep=time.sleep, pace_seconds: float = 2.5, refresh_cookies=None):
     """Quarterly results metadata; Jan-Feb 2025 gap accepted (A004)."""
     payload = _get_json(client, NSE_RESULTS, {"index": "equities", "period": "Quarterly"}, sleep=sleep, pace_seconds=pace_seconds, refresh_cookies=refresh_cookies)
     rows = payload if isinstance(payload, list) else []
@@ -272,7 +280,7 @@ def _bisect(window_from: date, window_to: date):
     return (window_from, mid), (mid + timedelta(days=1), window_to)
 
 
-def run_harvest(client, manifest, config, from_date: date, to_date: date, *, chunk_days: int | None = None, order: str = "asc", checkpoint: Path | None = None, pace_seconds: float = 2.0, include_rss: bool = True, include_results: bool | None = None, min_chunk_days: int = 1, refresh_cookies=None, refresh_every_windows: int = 50, refresh_every_seconds: float = 600.0, row_cap_warning: int = ROW_CAP_WARNING, sleep=time.sleep, monotonic=time.monotonic) -> dict:
+def run_harvest(client, manifest, config, from_date: date, to_date: date, *, chunk_days: int | None = None, order: str = "asc", checkpoint: Path | None = None, pace_seconds: float = 2.5, include_rss: bool = True, include_results: bool | None = None, min_chunk_days: int = 1, refresh_cookies=None, refresh_every_windows: int = 50, refresh_every_seconds: float = 600.0, row_cap_warning: int = ROW_CAP_WARNING, sleep=time.sleep, monotonic=time.monotonic) -> dict:
     """Harvest announcements window by window; checkpoint completed windows.
 
     Chunked mode (chunk_days set) is historical: the point-in-time RSS feed
@@ -381,7 +389,7 @@ def main(argv=None) -> int:
     parser.add_argument("--to-date", required=True)
     parser.add_argument("--manifest", type=Path, default=Path("data/index/manifest.sqlite3"))
     parser.add_argument("--config", type=Path, default=default_config_path())
-    parser.add_argument("--pace-seconds", type=float, default=2.0)
+    parser.add_argument("--pace-seconds", type=float, default=2.5, help="delay between requests (default 2.5s = 2.0s + 25%%), with 10%% random jitter")
     parser.add_argument("--chunk-days", type=int, default=None, help="split the range into N-day windows (historical mode: RSS skipped, results only with --include-results)")
     parser.add_argument("--order", choices=["asc", "desc"], default="asc")
     parser.add_argument("--checkpoint", type=Path, default=None, help="append-only JSONL of completed windows; completed windows are skipped on re-run")

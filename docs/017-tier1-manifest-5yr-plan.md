@@ -23,4 +23,4 @@ Requirements: `docs/017-tier1-manifest-5yr-requirements.md`. Zero new dependenci
 - Announcements API may truncate a 7-day market-wide window (row cap / pagination) — the 1-week probe measures this; in-run mitigation is adaptive bisection (`rows >= 2000` warning → bisect to `--min-chunk-days 1`), and if truncation persists at 1 day the probe reports it before any full run.
 - NSE anti-bot (403) mid-run: cookies re-seeded on `401`/`403` and periodically (50 windows / 10 min); if still failing, the window bisects, and at 1 day is reported failed — checkpoint preserves all progress for resume.
 - High first-pass Reg 30 share in the audit is expected (diagnostic, not a gate failure); `tier1_filters.json` tuning follows the audit, before F10 downloads.
-- Runtime estimate: ~260 windows × (1–3 requests × ≥2s pacing + latency) ≈ 45–75 min unattended.
+- Runtime estimate: ~260 windows × (1–3 requests × 2.5s pacing +10% jitter + latency) ≈ 50–90 min unattended.
