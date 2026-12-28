@@ -239,7 +239,7 @@ def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep):
 
 
 def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pages=None,
-                        checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep) -> dict:
+                        checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep, date_from=None) -> dict:
     """Exhaust SEBI enforcement-order listings page by page (checkpointed).
 
     Detail-page URLs are stored as source_url (html); the PDF itself is
@@ -294,9 +294,13 @@ def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pa
                 append_checkpoint(checkpoint, key, fetched=0, inserted=0, duplicates=0, empty_stop=True)
                 break
             records, raw, disps = [], {}, {}
+            dropped_old = 0
             for row in rows:
                 rec = parse_sebi_order_row(row, category_label=label)
                 if rec is None:
+                    continue
+                if date_from is not None and rec.filing_date is not None and rec.filing_date < date_from:
+                    dropped_old += 1
                     continue
                 records.append(rec)
                 raw[rec.doc_id] = row
@@ -312,7 +316,8 @@ def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pa
                         manifest.mark_status(doc_id, status, filter_reason=reason)
                     except KeyError:
                         pass
-            append_checkpoint(checkpoint, key, fetched=len(records),
+            cat["dropped_pre_window"] = cat.get("dropped_pre_window", 0) + dropped_old
+            append_checkpoint(checkpoint, key, fetched=len(records), dropped_pre_window=dropped_old,
                               inserted=stats.inserted if stats else 0,
                               duplicates=stats.duplicates if stats else 0,
                               total_pages=total_pages, total_records=tr)
@@ -403,7 +408,7 @@ def main(argv=None) -> int:
             results[name] = harvest_sebi_orders(
                 session, manifest, universe_isins, smids=smids,
                 max_pages=(args.max_pages if args.max_pages and args.max_pages > 0 else None),
-                apply=args.apply)
+                apply=args.apply, date_from=date.fromisoformat(args.from_date))
             continue
         if name == "nse_annual_api":
             summary = weekly_annual(session, manifest, universe_isins,

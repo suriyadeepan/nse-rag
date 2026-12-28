@@ -208,3 +208,22 @@ def test_sebi_adapter_checkpoint_and_idempotence(tmp_path, monkeypatch):
     recs = manifest.records_by_status(IngestStatus.DISCOVERED)
     assert len(recs) == 2 and all(r.doc_id.startswith("sebi-order:") for r in recs)
     manifest.close()
+
+
+def test_sebi_adapter_date_from_filter(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    monkeypatch.setattr(ht, "SEBI_CATEGORIES", {1: "Orders of SAT"})
+    monkeypatch.setattr(ht, "SEBI_PRE_BACKUP", tmp_path / "bak")
+    monkeypatch.setattr(ht, "sebi_fetch_page", lambda s_, smid, pg, *, sleep: SEBI_FRAGMENT)
+    summary = ht.harvest_sebi_orders(None, manifest, set(), checkpoint_dir=tmp_path / "ck",
+                                     apply=True, sleep=lambda s: None, max_pages=1,
+                                     date_from=date(2022, 1, 1))
+    # both fixture rows are from 2015 -> dropped, none inserted
+    assert summary["inserted"] == 0
+    assert summary["categories"]["1"]["dropped_pre_window"] == 2
+    manifest.close()

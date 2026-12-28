@@ -10,3 +10,6 @@ Branch: `feat/f09.8-t2t3` (from main f370096 lineage, current main a68e4d0).
 - P006 Live probe each source, record `eval/f09.8-probe.json`; adapt parsers to real shapes; bulk harvest in tmux per checkpoint; final audit; merge only if gate s10 met, else report blockers + ask scope decision.
 
 Compatibility: pure stdlib + existing httpx/requests; SQLite additive columns backward compatible. VERIFIED: fetch_nse_filings already proves pacing/bisect/checkpoint pattern at 840K rows.
+
+- P008 Date-window enforcement: SEBI adapter filters filing_date < 2022-01-01 at insert (`date_from`), counted per page in checkpoint. Resume: existing `sebi_orders.jsonl` checkpoint honoured — completed pages are never re-fetched (116 pages at cut decision). Pre-2022 rows already inserted (2,447 SAT) trimmed by DELETE on source_system='sebi' AND filing_date<'2022-01-01' (backup bak-f098-pre-sebi-orders taken before bulk).
+- P009 SEBI orders API (discovered live): POST getnewslistinfo.jsp sid=2 ssid=9 smid=1,2,3,146,4,5,6,7,77,133,138; 25/page; Referer/Origin headers required (else HTTP 530). Next: same API sid=3 for RHP (ssid=15 smid=12/78), buyback (ssid=22 smid=18), master circulars (sid=2 category TBD).

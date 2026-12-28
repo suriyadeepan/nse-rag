@@ -13,3 +13,5 @@ Bug found+fitted during BSE harvest: link text alone lacks dates; dates live in 
 - Parser bug fixed live: some anchor texts contain <br/> + nested PDF <a> (23/25 parsed -> 25/25 after fix). Regression test added.
 - Live probe: smid=6 pages 1-2 = 50 rows inserted, 0 missing dates. Fresh backup manifest.sqlite3.bak-f098-pre-sebi-orders (1.65GB) verified.
 - Full bulk launched in tmux f098sebi-full, checkpoint data/index/f098-checkpoints/sebi_orders.jsonl (resumable). Estimated ~85 min at 2.5s pacing. Strict gate: source counts as covered only when checkpoint pages == totalpage per category and DB count reconciles with portal total.
+
+2026-12-28 WINDOW DECISION: user cut collection to 2022+ (Tier 1 parity; research window starts 2022). Unbounded SEBI run stopped at checkpoint page 116 (smid1 SAT complete = 2447 rows all <=2015, smid2 p0-15 = 400 rows >=2023, AO probe 50 rows). Actions: (1) DELETE 2447 pre-2022 SEBI rows (backup bak-f098-pre-sebi-orders predates bulk); (2) adapter gained date_from filter counted as dropped_pre_window; (3) RESUME from same checkpoint — completed pages not re-fetched. Spec s3 + R014 + P008/P009 updated.
