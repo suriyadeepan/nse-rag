@@ -1,0 +1,16 @@
+{
+  "sebi_orders": {
+    "categories": {
+      "6": {
+        "label": "Orders of AO",
+        "pages_done": 2,
+        "records": 50,
+        "failed_pages": [],
+        "total_pages": 482,
+        "total_records_reported": 12031
+      }
+    },
+    "inserted": 50,
+    "duplicates": 0
+  }
+}
