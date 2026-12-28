@@ -44,7 +44,9 @@ CREATE TABLE IF NOT EXISTS documents (
     raw_meta_json      TEXT,
     error_message      TEXT,
     discovered_at      TEXT NOT NULL,
-    updated_at         TEXT NOT NULL
+    updated_at         TEXT NOT NULL,
+    tier               TEXT,
+    url_kind           TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_docs_status      ON documents(status);
 CREATE INDEX IF NOT EXISTS idx_docs_sha256      ON documents(sha256);
@@ -73,7 +75,7 @@ _COLUMNS = (
     "company_name","filing_date","fiscal_period","category","title","source_url",
     "local_path","sha256","file_size_bytes","page_count","chunk_count","dedup_key",
     "supersedes_doc_id","legacy_circular_id","raw_meta_json","error_message",
-    "discovered_at","updated_at",
+    "discovered_at","updated_at","tier","url_kind",
 )
 
 
@@ -116,6 +118,11 @@ class Manifest:
         self._conn.execute("PRAGMA foreign_keys=ON")
         self._conn.execute("PRAGMA busy_timeout=5000")
         self._conn.executescript(SCHEMA_SQL)
+        # F09.8 additive migration for pre-existing manifests.
+        cols = {r[1] for r in self._conn.execute("PRAGMA table_info(documents)")}
+        for col in ("tier", "url_kind"):
+            if col not in cols:
+                self._conn.execute(f"ALTER TABLE documents ADD COLUMN {col} TEXT")
         self._conn.commit()
 
     def close(self) -> None:
@@ -178,7 +185,7 @@ class Manifest:
                         rec.filing_date.isoformat() if rec.filing_date else None,
                         rec.fiscal_period, rec.category, rec.title, rec.source_url,
                         rec.local_path, rec.sha256, rec.file_size_bytes, None, 0, dedup,
-                        rec.supersedes_doc_id, rec.legacy_circular_id, raw_json, None, now, now,
+                        rec.supersedes_doc_id, rec.legacy_circular_id, raw_json, None, now, now, rec.tier, rec.url_kind,
                     ),
                 )
                 inserted += 1
@@ -320,6 +327,7 @@ class Manifest:
             category=row["category"], source_url=row["source_url"], local_path=row["local_path"],
             sha256=row["sha256"], file_size_bytes=row["file_size_bytes"],
             supersedes_doc_id=row["supersedes_doc_id"], legacy_circular_id=row["legacy_circular_id"],
+            tier=row["tier"] if "tier" in row.keys() else None, url_kind=row["url_kind"] if "url_kind" in row.keys() else None,
         )
 
     def pending_for_ingest(self, limit: int | None = None) -> list[DocumentMetadata]:
