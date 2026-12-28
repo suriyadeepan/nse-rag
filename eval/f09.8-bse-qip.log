@@ -1,0 +1,3 @@
+harvest bse_qip ...
+  bse_qip: records=87 apply=True
+wrote eval/f09.8-harvest-summary.json

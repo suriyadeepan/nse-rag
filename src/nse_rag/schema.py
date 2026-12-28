@@ -99,6 +99,8 @@ class DocumentMetadata(BaseModel):
     file_size_bytes: int | None = None
     supersedes_doc_id: str | None = None
     legacy_circular_id: str | None = None
+    tier: str | None = None  # F09.8: tier2/tier3, NULL for Tier 1/F001 rows
+    url_kind: str | None = None  # F09.8: pdf/zip/html/unknown hint from direct URL
 
     @field_validator("title", "doc_id")
     @classmethod
@@ -108,7 +110,7 @@ class DocumentMetadata(BaseModel):
             raise ValueError("must not be blank")
         return value
 
-    @field_validator("symbol", "company_name", "fiscal_period", "category", "source_url", "local_path", "legacy_circular_id", "supersedes_doc_id")
+    @field_validator("symbol", "company_name", "fiscal_period", "category", "source_url", "local_path", "legacy_circular_id", "supersedes_doc_id", "tier", "url_kind")
     @classmethod
     def _strip_optional(cls, value: str | None) -> str | None:
         if value is None:

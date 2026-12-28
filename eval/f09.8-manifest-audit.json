@@ -1,0 +1,108 @@
+{
+  "total": 1022435,
+  "by_status": {
+    "discovered": 47567,
+    "downloaded": 105,
+    "failed": 1,
+    "indexed": 7548,
+    "needs_review": 109378,
+    "queued_download": 211501,
+    "skipped_dup": 61533,
+    "skipped_noise": 584802
+  },
+  "by_tier": {
+    "tier1/legacy": 847872,
+    "tier2": 157423,
+    "tier3": 17140
+  },
+  "by_source": {
+    "bse": 17171,
+    "care": 17032,
+    "crisil": 26912,
+    "exchangecirculars": 7614,
+    "icra": 48418,
+    "ind_ra": 32485,
+    "nse": 857635,
+    "sebi": 15168
+  },
+  "by_doc_type": {
+    "annual_report": 32576,
+    "credit_rating": 124847,
+    "exchange_circular": 7614,
+    "financial_result": 66422,
+    "investor_presentation": 110354,
+    "ipo_offer_doc": 2204,
+    "reg30_event": 451463,
+    "sebi_circular": 1041,
+    "sebi_order": 10994,
+    "special_situation": 2901,
+    "transcript": 19094,
+    "unknown": 192925
+  },
+  "by_url_kind": {
+    "html": 41987,
+    "pdf": 40805,
+    "unknown": 928778,
+    "zip": 10865
+  },
+  "unresolved_by_reason": {
+    "reg30_review:ballot_or_meeting": 2,
+    "reg30_review:credit_rating_action": 1,
+    "reg30_review:generic_press_release": 1,
+    "reg30_review:material_order_win": 1,
+    "reg30_review:mna_deal": 1,
+    "reg30_review:other": 4,
+    "reg30_review:regulatory_enforcement": 1,
+    "unresolved:missing_date": 12025,
+    "unresolved:no_universe_match": 97342
+  },
+  "by_year_tier23": {
+    "null": 12025,
+    "2010": 50,
+    "2011": 8,
+    "2012": 23,
+    "2013": 27,
+    "2014": 71,
+    "2015": 89,
+    "2016": 38,
+    "2017": 83,
+    "2018": 79,
+    "2019": 45,
+    "2020": 17321,
+    "2021": 16840,
+    "2022": 16659,
+    "2023": 17508,
+    "2024": 19469,
+    "2025": 24714,
+    "2026": 49514
+  },
+  "valid_url_pct_tier23": 100.0,
+  "preservation_vs_backup": {
+    "before": {
+      "total": 847872,
+      "by_status": {
+        "downloaded": 105,
+        "failed": 1,
+        "indexed": 7548,
+        "needs_review": 11,
+        "queued_download": 211501,
+        "skipped_dup": 61322,
+        "skipped_noise": 567384
+      }
+    },
+    "after": {
+      "total": 1022435,
+      "by_status": {
+        "discovered": 47567,
+        "downloaded": 105,
+        "failed": 1,
+        "indexed": 7548,
+        "needs_review": 109378,
+        "queued_download": 211501,
+        "skipped_dup": 61533,
+        "skipped_noise": 584802
+      }
+    },
+    "pre_existing_status_counts_not_decreased": true
+  }
+}

@@ -1,0 +1,4 @@
+harvest bse_soa ...
+  bse_soa: records=16 apply=True
+wrote eval/f09.8-harvest-summary.json
+DONE-ALL

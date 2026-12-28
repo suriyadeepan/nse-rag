@@ -1,0 +1,11 @@
+{
+  "sebi_circular": {
+    "label": "Circulars",
+    "pages_done": 38,
+    "records": 947,
+    "dropped_pre_window": 0,
+    "failed_pages": [],
+    "total_pages": 38,
+    "total_records_reported": 947
+  }
+}

@@ -1,0 +1,4 @@
+harvest crisil ...
+crisil: pages=270 records=26814 inserted=26812 dropped_pre_window=186 num_found=39966 failed=[]
+wrote eval/f09.8-harvest-summary.json
+DONE-ALL
