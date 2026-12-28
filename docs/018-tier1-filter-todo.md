@@ -5,5 +5,5 @@
 - [x] **T003:** Audit groups Reg 30 noise by `title`; per-type URL/dup stats; 1M chunk cap; tests.
 - [x] **T004:** Full suite green; ruff on touched files.
 - [x] **T005:** Live-manifest sample check of big noise buckets; manifest backup; dry-run reset report. GATE: operator approval.
-- [ ] **T006:** Approved reset + offline re-triage + `eval/f09.6-manifest-audit.md` with before/after + rule examples.
+- [ ] **T006:** Mechanism proof (no real writes): ambiguous-only Gemma selection + tests; download-eligibility test; reset+triage+audit proven on a manifest copy → `eval/f09.6-manifest-audit.md` + JSON. Real reset deferred to F09.7 (approval-gated).
 - [ ] **T007:** Journal; PR to `main`.

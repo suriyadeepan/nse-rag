@@ -15,7 +15,7 @@ Requirements: `docs/018-tier1-filter-requirements.md`. Branch `feat/f09.6-tier1-
 - T003 Audit upgrade: group Reg 30 noise by normalized `title`; add per-type URL-validity + duplicate stats; chunk cap 1,000,000; report title distinct from category. Tests updated.
 - T004 `IS_TESTING=1 uv run pytest -q`; ruff on touched files.
 - T005 Sample-check big buckets from the live manifest (read-only): counts + example titles per bucket; report which (if any) extra hard-drop is safe. Backup manifest (`cp` to `manifest.sqlite3.bak-f096`). Dry-run reset report: eligible rows by prior status × doc_type. **GATE: operator approval.**
-- T006 (after approval) Controlled reset script (`scripts/retriage_manifest.py`, dry-run default, `--apply`): eligible Tier 1 `queued_download`/`skipped_noise` → `discovered`, `filter_reason` cleared; excludes circulars/downloaded/indexed; classifications untouched. Re-run triage offline; write `eval/f09.6-manifest-audit.md` + JSON counts; before/after tables; matched examples for new rules.
+- T006 (revised scope) Mechanism proof, no real-manifest writes: (a) ambiguous-only Gemma selection — `is_ambiguous_reg30` + `run_classification(ambiguous_only=...)` + CLI `--ambiguous-only`, hard-kept rows never sent to PAIL; offline stub tests incl. fail-closed stats. (b) Download readiness — queued-only eligibility, magic/size/SHA/dup paths already in `scripts/download_queued.py`, `needs_review` exclusion test. (c) Re-triage proven at scale on a manifest COPY (reset `--apply` on copy → offline triage → `eval/f09.6-manifest-audit.md` + JSON). Real-manifest reset deferred to F09.7 pilot prep, approval-gated (A018.3).
 - T007 Journal results; commit per task; PR to main.
 
 ## Risks

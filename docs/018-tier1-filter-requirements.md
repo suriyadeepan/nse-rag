@@ -17,3 +17,6 @@ Cut 449,251 queued docs to a defensible ~90,000 candidate corpus with determinis
 - Audit groups Reg 30 noise by `title` (NSE `desc`), not polluted `category`.
 - Re-triage reproducible + auditable; before/after counts in `eval/f09.6-manifest-audit.md` + JSON.
 - Full suite green. Zero PDFs, zero LLM calls, zero Qdrant writes.
+
+## 2026-12-28 revision (user direction)
+Scope revised with the spec in `docs/feat/F09.6-T1-deterministic-filter.md`: F09.6 builds and proves the deterministic + Gemma filtering mechanism offline. No bulk downloads, no bulk classification, no real-manifest reset in F09.6. The 100-real-PDF pilot is F09.7. F09.6 only.

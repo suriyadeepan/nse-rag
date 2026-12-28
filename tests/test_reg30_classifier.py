@@ -331,3 +331,58 @@ def test_end_to_end_downloader_picks_only_keep(tmp_path):
     assert manifest.get("nse:keep")["status"] == "downloaded"
     assert manifest.get("nse:drop")["status"] == "skipped_noise"  # never downloaded
     manifest.close()
+
+
+# --- F09.6 ambiguous-only selection + stats --------------------------------
+
+from nse_rag.reg30_classifier import is_ambiguous_reg30
+from nse_rag.triage import TriageConfig
+
+CONFIG = TriageConfig.from_file(Path(__file__).resolve().parents[1] / "config" / "tier1_filters.json")
+
+
+def test_ambiguous_selector_hard_keep_vs_gray_area():
+    hard_keep = rec(title="Appointment of CFO", category="Material event intimation")
+    assert is_ambiguous_reg30(hard_keep, CONFIG) is False
+    gray = rec(title="Appointment", category="X Ltd has informed the Exchange regarding appointment")
+    assert is_ambiguous_reg30(gray, CONFIG) is True
+    generic = rec(title="Outcome of Board Meeting", category="Outcome of Board Meeting held on 1 Jan")
+    assert is_ambiguous_reg30(generic, CONFIG) is True  # generic bucket beats mapping
+
+
+def test_run_ambiguous_only_skips_hard_keeps(tmp_path):
+    manifest = queued_manifest(
+        tmp_path,
+        rec(doc_id="nse:hard", title="Appointment of CFO", category="Material event intimation"),
+        rec(doc_id="nse:gray", title="Appointment", category="X Ltd has informed the Exchange"),
+    )
+    counts = run_classification(manifest, StubClassifier(lambda _i: out("DROP")), ambiguous_only=True, triage_config=CONFIG)
+    assert counts.get("skipped_hard_keep") == 1
+    assert manifest.classifications_for("nse:hard") == []
+    assert manifest.get("nse:hard")["status"] == "queued_download"
+    assert len(manifest.classifications_for("nse:gray")) == 1
+    manifest.close()
+
+
+def test_run_stats_collect_latency_and_errors(tmp_path):
+    manifest = queued_manifest(tmp_path, rec())
+
+    def boom(_inp):
+        raise RuntimeError("PAIL down")
+
+    stats: dict = {}
+    run_classification(manifest, StubClassifier(boom), stats=stats)
+    assert stats["errors"] == 1
+    assert stats["latency_ms_total"] >= 0 and "latency_ms_max" in stats
+    assert manifest.get("nse:1")["status"] == "needs_review"  # fail closed
+    manifest.close()
+
+
+def test_needs_review_rows_are_not_download_eligible(tmp_path):
+    # download_queued.main downloads records_by_status(QUEUED_DOWNLOAD) only;
+    # classifier REVIEW rows (needs_review) must stay out of that set.
+    manifest = queued_manifest(tmp_path, rec(doc_id="nse:q"), rec(doc_id="nse:r"))
+    manifest.mark_status("nse:r", IngestStatus.NEEDS_REVIEW, filter_reason="reg30_review:uncertain")
+    eligible = {r.doc_id for r in manifest.records_by_status(IngestStatus.QUEUED_DOWNLOAD)}
+    assert eligible == {"nse:q"}
+    manifest.close()
