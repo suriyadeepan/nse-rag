@@ -23,3 +23,12 @@
 - Doc-type mix of the probe week (pre-triage): reg30_event 2,216, investor_presentation 59, financial_result 20, transcript 3 — consistent with R5a (high Reg 30 share is expected first-pass noise).
 - The undated results endpoint was **not** probed in this run (chunked mode skips it); `financial_result` rows already arrive via announcements.
 - Next: operator decision on the full ~260-window run (T004 rest).
+
+## 2026-12-28 — Full harvest + triage + audit complete (T004)
+
+- **Harvest:** all 261 weekly windows, **0 failed**, exit 0 (`fetched=840281 inserted=837960 skipped_dup=61279` for the full run incl. probe week). Largest weeks auto-bisected at the 2,000-row warning; sub-window sums matched parents.
+- **Universe refreshed:** 2,635 `EQUITY_L` entries.
+- **Triage (offline, ~1 min):** queued_download **449,251**, skipped_noise **329,728** (+61,322 skipped_dup at insert). Top drop reasons: `outside_universe` 212,324 (today's list — survivorship caveat A017.3), newspaper publication 44,295, trading window 30,942.
+- **Audit** (`eval/f09.5-manifest-audit.md`): queued by type×year — transcripts 13,865; presentations 64,959; financial results 40,127; reg30_event **330,300**. Dec-2026 slice: **4,560 queued**. Official-URL validity 98.62%. Chunk projection at 10.1/doc = **4.54M vs 2.0M cap (227%)** — F10 cannot download everything queued.
+- **Key diagnostic (expected per R5a):** queued Reg 30 is dominated by boilerplate — thousands of "Loss of Share Certificates" notices (top categories are per-company variants of the same notice; the current noise needle `lost share certificate` does not match `Loss of Share Certificates`). Filter tuning (`config/tier1_filters.json`: add `loss of share certificate(s)`, reconsider the parser's default-to-reg30 for unmapped rows) is the first F10 task, **before** any downloads. Not done here — audit-first was the plan.
+- F001 preservation verified: 7,548 indexed + 23 downloaded circulars unchanged.
