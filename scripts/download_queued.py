@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import random
 import re
 import sys
 import time
@@ -131,18 +132,32 @@ def main(argv=None) -> int:
     parser.add_argument("--root", type=Path, default=Path("data/raw"))
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--config", type=Path, default=default_config_path())
-    parser.add_argument("--pace-seconds", type=float, default=2.0)
+    parser.add_argument("--pace-seconds", type=float, default=2.5)
+    parser.add_argument("--jitter-pct", type=float, default=10.0)
+    parser.add_argument("--doc-ids", type=Path, default=None, help="F09.7: file with one doc_id per line; download only these queued rows")
     args = parser.parse_args(argv)
     import httpx
 
     config = TriageConfig.from_file(args.config)
+    jitter = args.jitter_pct / 100.0
+
+    def paced_sleep(seconds: float) -> None:
+        time.sleep(seconds * random.uniform(1.0 - jitter, 1.0 + jitter)) if seconds else None
+
     counts: dict[str, int] = {}
     with httpx.Client(headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=120) as client, Manifest(args.manifest) as manifest:
         records = manifest.records_by_status(IngestStatus.QUEUED_DOWNLOAD)
+        if args.doc_ids:
+            wanted = [ln.strip() for ln in args.doc_ids.read_text().splitlines() if ln.strip() and not ln.startswith('#')]
+            by_id = {r.doc_id: r for r in records}
+            records = [by_id[d] for d in wanted if d in by_id]
+            missing = [d for d in wanted if d not in by_id]
+            if missing:
+                print(f"not queued (skipped): {len(missing)} of {len(wanted)}")
         if args.limit is not None:
             records = records[: args.limit]
         for rec in records:
-            status = download_one(client, rec, manifest, args.root, config, pace_seconds=args.pace_seconds)
+            status = download_one(client, rec, manifest, args.root, config, pace_seconds=args.pace_seconds, sleep=paced_sleep)
             counts[status] = counts.get(status, 0) + 1
             print(f"{rec.doc_id}: {status}")
     print("download counts:", counts)
