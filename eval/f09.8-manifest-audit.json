@@ -1,7 +1,7 @@
 {
-  "total": 847975,
+  "total": 862102,
   "by_status": {
-    "discovered": 87,
+    "discovered": 14214,
     "downloaded": 105,
     "failed": 1,
     "indexed": 7548,
@@ -12,24 +12,28 @@
   },
   "by_tier": {
     "tier1/legacy": 847872,
-    "tier3": 103
+    "tier3": 14230
   },
   "by_source": {
     "bse": 103,
     "exchangecirculars": 7614,
-    "nse": 840258
+    "nse": 840258,
+    "sebi": 14127
   },
   "by_doc_type": {
     "exchange_circular": 7614,
     "financial_result": 66422,
     "investor_presentation": 110354,
+    "ipo_offer_doc": 2204,
     "reg30_event": 451463,
-    "special_situation": 103,
+    "sebi_order": 10994,
+    "special_situation": 1032,
     "transcript": 19094,
     "unknown": 192925
   },
   "by_url_kind": {
-    "pdf": 103,
+    "html": 14034,
+    "pdf": 196,
     "unknown": 847872
   },
   "unresolved_by_reason": {
@@ -44,7 +48,13 @@
   },
   "by_year_tier23": {
     "null": 16,
-    "2026": 87
+    "2020": 1559,
+    "2021": 2264,
+    "2022": 2776,
+    "2023": 2555,
+    "2024": 1650,
+    "2025": 1642,
+    "2026": 1768
   },
   "valid_url_pct_tier23": 100.0,
   "preservation_vs_backup": {
@@ -61,9 +71,9 @@
       }
     },
     "after": {
-      "total": 847975,
+      "total": 862102,
       "by_status": {
-        "discovered": 87,
+        "discovered": 14214,
         "downloaded": 105,
         "failed": 1,
         "indexed": 7548,
