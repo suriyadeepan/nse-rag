@@ -174,46 +174,123 @@ def harvest_listing(session, manifest, source_name, url, universe_isins, *, max_
 
 
 def _aspnet_form(html: str) -> dict:
+    """All ASP.NET hidden fields + the Comp search box / submit button when present.
+
+    Live-verified 2026-12-28: postback without Comp/submit fields is silently
+    ignored by beta.bseindia.com (page 1 re-rendered); with them Page$N works,
+    and Page$N can be posted directly from page 1's viewstate (enables resume
+    without walking the chain)."""
     import re as _re
     fields = {}
-    for name in ("__VIEWSTATE", "__VIEWSTATEGENERATOR", "__EVENTVALIDATION"):
-        m = _re.search(rf'name="{name}"[^>]*value="([^"]*)"', html)
-        if m:
-            fields[name] = m.group(1)
+    for m in _re.finditer(r'name="(__[^"]+)"[^>]*value="([^"]*)"', html):
+        fields[m.group(1)] = m.group(2)
+    for extra in ("Comp", "submit"):
+        if f'name="{extra}"' in html:
+            fields[extra] = "" if extra == "Comp" else "Submit"
     return fields
 
 
-def harvest_bse_paginated(session, url, *, max_pages=5):
-    """BSE listing pages are ASP.NET grids: follow Page$N postbacks."""
-    import re as _re
-    pages = []
-    resp = _get(session, url)
-    html = resp.text
-    pages.append(extract_links(html, url))
-    for page in range(2, max_pages + 1):
-        fields = _aspnet_form(html)
-        if "__VIEWSTATE" not in fields:
+def _bse_post_page(session, url, html, page_no, *, sleep=time.sleep):
+    fields = _aspnet_form(html)
+    if "__VIEWSTATE" not in fields:
+        raise RuntimeError("no __VIEWSTATE in listing page")
+    fields.update({
+        "__EVENTTARGET": "ctl00$ContentPlaceHolder1$gvData",
+        "__EVENTARGUMENT": f"Page${page_no}",
+    })
+    resp = session.post(url, data=fields, headers={"Referer": url}, timeout=30)
+    resp.raise_for_status()
+    sleep(jittered_delay(2.5))
+    return resp.text
+
+
+def harvest_bse_listing(session, manifest, source_name, url, universe_isins, *, checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep):
+    """Full ASP.NET GridView listing crawl (BSE QIP / Schemes of Arrangement), checkpointed per page.
+
+    Pages are posted directly by number (Page$N from any page's viewstate);
+    crawl ends when a page yields no new PDF URLs (GridView clamps out-of-range
+    pages to the last page). Checkpoint lines store the page's PDF URLs so a
+    resumed run can skip completed pages without refetching them."""
+    prefix = "bse-qip" if source_name == "bse_qip" else "bse-soa"
+    checkpoint = checkpoint_dir / f"{prefix}.jsonl"
+    done: dict[str, dict] = {}
+    if checkpoint.exists():
+        for line in checkpoint.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                done[row["key"]] = row
+    summary = {"pages_done": 0, "records": 0, "inserted": 0, "duplicates": 0, "failed_pages": []}
+    seen_urls: set[str] = set()
+    html = _get(session, url, sleep=sleep).text
+    current_page = 1  # page `html` belongs to; GridView pager windows limit direct jumps
+    page_no = 1
+    while page_no <= 500:
+        key = f"{prefix}:p{page_no}"
+        if f"{prefix}:end" in done:
+            break  # terminal page already proven on a previous run; pages are contiguous from 1
+        if key in done:
+            seen_urls.update(done[key].get("urls") or [])
+            summary["pages_done"] += 1
+            page_no += 1
+            continue
+        if page_no == 1:
+            page_html = html
+        else:
+            window = sorted({int(m) for m in re.findall(r"Page\$(\d+)", html)})
+            if window and page_no not in window:
+                if page_no == current_page + 1 and max(window) < page_no:
+                    append_checkpoint(checkpoint, f"{prefix}:end", last_page=current_page)
+                    break  # current page is the last page (pager offers nothing beyond it)
+                hop = max(window) if page_no > max(window) else min(window)
+                try:
+                    html = _bse_post_page(session, url, html, hop, sleep=sleep)
+                except Exception as exc:  # noqa: BLE001
+                    summary["failed_pages"].append({"page": hop, "error": str(exc)})
+                    print(f"{prefix} FAILED hop p{hop}: {exc}", flush=True)
+                    return summary
+                current_page = hop
+                continue  # re-evaluate target page against the new pager window (hop page itself is checkpointed or will be targeted next if incomplete and < page_no handled by window check)
+            try:
+                page_html = _bse_post_page(session, url, html, page_no, sleep=sleep)
+            except requests.exceptions.HTTPError as exc:
+                if exc.response is not None and exc.response.status_code == 404 and page_no == current_page + 1:
+                    append_checkpoint(checkpoint, f"{prefix}:end", last_page=current_page)
+                    break  # beyond-last-page postback -> 404 (verified live on bse_qip p25)
+                summary["failed_pages"].append({"page": page_no, "error": str(exc)})
+                print(f"{prefix} FAILED p{page_no}: {exc}", flush=True)
+                return summary
+            except Exception as exc:  # noqa: BLE001
+                summary["failed_pages"].append({"page": page_no, "error": str(exc)})
+                print(f"{prefix} FAILED p{page_no}: {exc}", flush=True)
+                return summary
+        html = page_html
+        current_page = page_no
+        links = extract_links(page_html, url)
+        pdf_urls = sorted({l["url"] for l in links if l["url"].casefold().split("?")[0].endswith(".pdf")})
+        if not pdf_urls:
             break
-        fields.update({
-            "__EVENTTARGET": "ctl00$ContentPlaceHolder1$gvData",
-            "__EVENTARGUMENT": f"Page${page}",
-            "__ASYNCPOST": "false",
-        })
-        try:
-            resp2 = session.post(url, data=fields, timeout=30)
-            resp2.raise_for_status()
-        except Exception:  # noqa: BLE001 - stop pagination, keep pages already fetched
+        if set(pdf_urls) <= seen_urls:
+            append_checkpoint(checkpoint, f"{prefix}:end", last_page=page_no - 1)
             break
-        time.sleep(jittered_delay(2.5))
-        new_html = resp2.text
-        if new_html == html or len(new_html) < 100:
-            break
-        html = new_html
-        links = extract_links(html, url)
-        pages.append(links)
-        if not any(_re.search(r"\.pdf", l["url"], _re.IGNORECASE) for l in links):
-            break
-    return pages
+        records, dispositions = records_from_listing(source_name, links, universe_isins)
+        stats = manifest.upsert_discovered(records) if (apply and manifest is not None) else None
+        if stats:
+            summary["inserted"] += stats.inserted
+            summary["duplicates"] += stats.duplicates
+            for doc_id, (status, reason) in dispositions.items():
+                try:
+                    manifest.mark_status(doc_id, status, filter_reason=reason)
+                except KeyError:
+                    pass
+        summary["records"] += len(records)
+        summary["pages_done"] += 1
+        append_checkpoint(checkpoint, key, fetched=len(links), kept=len(records),
+                          inserted=stats.inserted if stats else 0,
+                          duplicates=stats.duplicates if stats else 0, urls=pdf_urls)
+        seen_urls.update(pdf_urls)
+        page_no += 1
+    print(f"{prefix}: pages={summary['pages_done']} records={summary['records']} inserted={summary['inserted']} duplicates={summary['duplicates']} failed={summary['failed_pages']}", flush=True)
+    return summary
 
 
 # SEBI enforcement orders (F09.8): server-rendered listing + POST pager.
@@ -1273,16 +1350,17 @@ def main(argv=None) -> int:
                                          apply=args.apply)
             results[name] = summary
             continue
+        if name in ("bse_qip", "bse_soa"):
+            results[name] = harvest_bse_listing(
+                session, manifest, name, url, universe_isins, apply=args.apply)
+            continue
         p = probe(session, name, url)
         results[name] = {"probe": p}
         if p.get("status") != 200:
             results[name]["blocked"] = True
             continue
-        if name in ("bse_qip", "bse_soa"):
-            all_links = [l for pg in harvest_bse_paginated(session, url, max_pages=args.max_pages) for l in pg]
-        else:
-            resp = _get(session, url)
-            all_links = extract_links(resp.text, url)
+        resp = _get(session, url)
+        all_links = extract_links(resp.text, url)
         records, dispositions = records_from_listing(name, all_links, universe_isins)
         results[name]["records"] = len(records)
         if args.apply and manifest is not None:

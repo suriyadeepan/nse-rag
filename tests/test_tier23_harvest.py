@@ -563,3 +563,71 @@ def test_bse_annual_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
                           checkpoint_dir=ck, apply=True, sleep=lambda s: None)
     assert calls["n"] == 0  # checkpointed scrip not refetched
     manifest.close()
+
+
+def _bse_listing_html(pdf_names):
+    rows = "".join(
+        f'<tr><td>Acme QIP filing {i}</td><td><a href="https://beta.bseindia.com/corporates/download/1/QIP/{n}">PDF</a></td></tr>'
+        for i, n in enumerate(pdf_names))
+    return ('<html><form method="post"><input type="hidden" name="__VIEWSTATE" value="vs1">'
+            '<input type="hidden" name="__EVENTVALIDATION" value="ev1">'
+            '<input name="Comp"><input type="submit" name="submit" value="Submit"></form>'
+            f'<table>{rows}</table></html>')
+
+
+class _FakeResp:
+    def __init__(self, text, status_code=200):
+        self.text = text
+        self.status_code = status_code
+        self.headers = {}
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        raise ValueError("not json")
+
+
+class _FakeBseSession:
+    """ASP.NET GridView fake: GET -> page 1; POST Page$N -> page N (clamped to last)."""
+
+    def __init__(self, pages):
+        self.pages = pages  # list of html strings, index 0 = page 1
+        self.posts = 0
+        self.headers = {}
+
+    def get(self, url, timeout=30):
+        return _FakeResp(self.pages[0])
+
+    def post(self, url, data=None, headers=None, timeout=30):
+        self.posts += 1
+        assert data["__EVENTTARGET"] == "ctl00$ContentPlaceHolder1$gvData"
+        assert data["__VIEWSTATE"] == "vs1" and data["Comp"] == "" and data["submit"] == "Submit"
+        n = int(str(data["__EVENTARGUMENT"]).split("$")[1])
+        return _FakeResp(self.pages[min(n, len(self.pages)) - 1])
+
+
+def test_bse_listing_pagination_and_resume(tmp_path):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    p1 = _bse_listing_html(["a1.pdf", "a2.pdf"])
+    p2 = _bse_listing_html(["b1.pdf"])
+    session = _FakeBseSession([p1, p2])  # page 3+ clamps to page 2 -> crawl stops
+    ck = tmp_path / "ck"
+    summary = ht.harvest_bse_listing(session, manifest, "bse_qip", "https://beta.bseindia.com/corporates/qip.aspx",
+                                     {"INE000A01019"}, checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert summary["pages_done"] == 2 and summary["records"] == 3 and summary["inserted"] == 3
+    assert summary["failed_pages"] == []
+    recs = manifest.records_by_status(IngestStatus.NEEDS_REVIEW)  # undated listing rows
+    assert len(recs) == 3
+    assert all(r.source_url.startswith("https://beta.bseindia.com/corporates/download/1/QIP/") for r in recs)
+    posts_before = session.posts
+    again = ht.harvest_bse_listing(session, manifest, "bse_qip", "https://beta.bseindia.com/corporates/qip.aspx",
+                                   {"INE000A01019"}, checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert session.posts == posts_before  # checkpointed pages not refetched (only the page-1 GET seed)
+    assert again["pages_done"] == 0 and again["records"] == 0  # terminal marker short-circuits the walk
+    manifest.close()
