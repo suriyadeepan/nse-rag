@@ -27,10 +27,10 @@ from nse_rag.schema import DocType, SourceSystem
 from nse_rag.tier23_harvest import (
     append_checkpoint,
     disposition_for,
-    norm_text,
     extract_links,
     jittered_delay,
     load_checkpoint,
+    norm_text,
     parse_annual_report_row,
     parse_offer_row,
     parse_rating_row,
@@ -465,7 +465,7 @@ def crisil_fetch_page(session, start: int, limit: int, *, sleep=time.sleep):
     last = None
     for attempt in range(4):
         try:
-            resp = session.get(CRISIL_API, params={"cmd": "RR", "start": start, "limit": limit, "filters": "{}"}, timeout=30)
+            resp = session.get(CRISIL_API, params={"cmd": "RR", "start": start, "limit": start + limit, "filters": "{}"}, timeout=30)  # CRISIL: limit = end index, verified live 2026-12-28
             if resp.status_code in (429, 500, 502, 503, 504):
                 raise RuntimeError(f"HTTP {resp.status_code}")
             resp.raise_for_status()
