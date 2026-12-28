@@ -410,3 +410,43 @@ def test_care_latest_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
                            checkpoint_dir=ck, apply=True, sleep=lambda s: None)
     assert calls["n"] <= 2  # one terminal probe per monthly window, no data-page refetch
     manifest.close()
+
+
+IND_RA_ITEMS = [
+    {"pressReleaseID": 501, "issuerName": "Acme Limited", "pressReleaseTitle": "India Ratings Affirms Acme Limited",
+     "effectiveDate": "2020-06-15T00:00:00", "industryName": "Manufacturing", "totalRowsCount": "2", "urlKey": "abc"},
+    {"pressReleaseID": 502, "issuerName": "Tiny Private Limited",
+     "pressReleaseTitle": "India Ratings Downgrades Tiny to IND BBB-; Issuer Not Cooperating",
+     "effectiveDate": "2020-07-01T00:00:00", "industryName": "Trading", "totalRowsCount": "2", "urlKey": "def"},
+]
+
+
+def test_ind_ra_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    calls = {"n": 0}
+
+    def fake_fetch(session, year, page_no, *, sleep):
+        calls["n"] += 1
+        assert year == 2020
+        return IND_RA_ITEMS if page_no == 1 else []
+    monkeypatch.setattr(ht, "indra_fetch_page", fake_fetch)
+    universe = {"isins": {"INE000A01019"}, "by_name": {"acme limited": ("ACME", "INE000A01019")}}
+    ck = tmp_path / "ck"
+    summary = ht.harvest_ind_ra(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2020, 12, 31),
+                                checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert summary["records"] == 2 and summary["inserted"] == 2 and summary["failed_pages"] == []
+    assert summary["years"]["2020"]["total"] == 2
+    recs = {r.doc_id: r for r in manifest.records_by_status(IngestStatus.DISCOVERED)}
+    assert recs["ind_ra:501"].symbol == "ACME"
+    assert recs["ind_ra:501"].source_url.endswith("pressrelease/501")
+    assert [r.doc_id for r in manifest.records_by_status(IngestStatus.SKIPPED_NOISE)] == ["ind_ra:502"]
+    calls["n"] = 0
+    ht.harvest_ind_ra(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2020, 12, 31),
+                      checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert calls["n"] <= 1  # terminal empty page is checkpointed too; no data refetch
+    manifest.close()

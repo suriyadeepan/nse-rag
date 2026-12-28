@@ -806,6 +806,122 @@ def harvest_care_latest(session, manifest, universe, *, date_from, date_to, chec
     return summary
 
 
+# India Ratings RAC press releases (F09.8): Angular SPA; real API found in
+# main bundle (raclisting component) 2026-12-28:
+#   GET /pressReleases/GetListing_RAC?type=rac&year=YYYY&pageNo=N&searchText=
+#   -> JSON list, 20 rows/page; each row carries totalRowsCount for the year.
+# Row: pressReleaseID, issuerName, pressReleaseTitle, effectiveDate,
+#   industryName, urlKey. Years 2020-2026 totals probed live: 3408/3299/3034/
+#   4149/5997/6210/6377 = 32,474 rows (~1,624 pages). Detail page
+#   /pressrelease/<pressReleaseID>; PDF resolved at download stage.
+IND_RA_API = "https://www.indiaratings.co.in/pressReleases/GetListing_RAC"
+IND_RA_PAGE_SIZE = 20
+
+
+def indra_fetch_page(session, year: int, page_no: int, *, sleep=time.sleep):
+    last = None
+    for attempt in range(4):
+        try:
+            resp = session.get(IND_RA_API, params={"type": "rac", "year": year, "pageNo": page_no, "searchText": ""}, timeout=60)
+            if resp.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {resp.status_code}")
+            resp.raise_for_status()
+            sleep(jittered_delay(2.5))
+            return resp.json()
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if attempt < 3:
+                sleep(jittered_delay(float(2**attempt), jitter=0.0))
+    raise RuntimeError(f"India Ratings RAC {year} p{page_no} failed: {last}")
+
+
+def harvest_ind_ra(session, manifest, universe, *, date_from, date_to, checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep):
+    checkpoint = checkpoint_dir / "ind_ra.jsonl"
+    done = load_checkpoint(checkpoint)
+    by_name, isins = universe.get("by_name", {}), universe.get("isins", set())
+    summary = {"pages_done": 0, "records": 0, "inserted": 0, "duplicates": 0,
+               "dropped_pre_window": 0, "dropped_post_window": 0, "failed_pages": [], "years": {}}
+    for year in range(date_from.year, date_to.year + 1):
+        ystats = summary["years"].setdefault(str(year), {"pages": 0, "records": 0, "total": None})
+        page_no = 1
+        while True:
+            key = f"ind-ra-{year}:p{page_no}"
+            total_pages = ystats.get("total_pages")
+            if key in done:
+                page_no += 1
+                if total_pages is not None and page_no > total_pages:
+                    break
+                continue
+            try:
+                items = indra_fetch_page(session, year, page_no, sleep=sleep)
+            except Exception as exc:  # noqa: BLE001
+                summary["failed_pages"].append({"year": year, "page": page_no, "error": str(exc)})
+                print(f"ind_ra FAILED {year} p{page_no}: {exc}", flush=True)
+                return summary
+            items = items if isinstance(items, list) else []
+            total = None
+            if items:
+                try:
+                    total = int(items[0].get("totalRowsCount"))
+                except (TypeError, ValueError):
+                    total = None
+            if total is not None:
+                ystats["total"] = total
+                ystats["total_pages"] = -(-total // IND_RA_PAGE_SIZE)
+            records, raw, disps = [], {}, {}
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                company = item.get("issuerName")
+                symbol, isin = by_name.get(norm_text(company), (None, None))
+                pid = item.get("pressReleaseID")
+                rec = parse_rating_row(
+                    {"title": item.get("pressReleaseTitle"), "url": f"https://www.indiaratings.co.in/pressrelease/{pid}" if pid else None,
+                     "date": item.get("effectiveDate"), "source_id": pid, "company": company},
+                    "ind_ra", symbol=symbol, isin=isin)
+                if rec is None:
+                    continue
+                if rec.filing_date is not None and rec.filing_date < date_from:
+                    summary["dropped_pre_window"] += 1
+                    continue
+                if rec.filing_date is not None and rec.filing_date > date_to:
+                    summary["dropped_post_window"] += 1
+                    continue
+                records.append(rec)
+                raw[rec.doc_id] = {**item, "year": year}
+                disp = disposition_for(rec, universe_isins=isins)
+                if disp:
+                    disps[rec.doc_id] = disp
+            stats = manifest.upsert_discovered(records, raw_meta=raw) if (apply and manifest is not None) else None
+            if stats:
+                summary["inserted"] += stats.inserted
+                summary["duplicates"] += stats.duplicates
+                for doc_id, (status, reason) in disps.items():
+                    try:
+                        manifest.mark_status(doc_id, status, filter_reason=reason)
+                    except KeyError:
+                        pass
+            summary["records"] += len(records)
+            summary["pages_done"] += 1
+            ystats["pages"] += 1
+            ystats["records"] += len(records)
+            append_checkpoint(checkpoint, key, fetched=len(items), kept=len(records),
+                              inserted=stats.inserted if stats else 0,
+                              duplicates=stats.duplicates if stats else 0, total=total)
+            done.add(key)
+            page_no += 1
+            if not items:
+                break
+            if ystats.get("total_pages") is not None and page_no > ystats["total_pages"]:
+                break
+        print(f"ind_ra {year}: pages={ystats['pages']} records={ystats['records']} total={ystats['total']} "
+              f"inserted={summary['inserted']} duplicates={summary['duplicates']}", flush=True)
+    print(f"ind_ra: pages={summary['pages_done']} records={summary['records']} inserted={summary['inserted']} "
+          f"duplicates={summary['duplicates']} dropped_pre={summary['dropped_pre_window']} "
+          f"dropped_post={summary['dropped_post_window']} failed={summary['failed_pages']}", flush=True)
+    return summary
+
+
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
     """NSE annual-reports weekly-window path if API returns dated rows; else snapshot fallback."""
     def fetch_window(wf, wt):
@@ -889,6 +1005,13 @@ def main(argv=None) -> int:
         if name == "care":
             universe_map = load_universe_map(Path(args.universe))
             results[name] = harvest_care_latest(
+                session, manifest, universe_map,
+                date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
+                apply=args.apply)
+            continue
+        if name == "ind_ra":
+            universe_map = load_universe_map(Path(args.universe))
+            results[name] = harvest_ind_ra(
                 session, manifest, universe_map,
                 date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
                 apply=args.apply)
