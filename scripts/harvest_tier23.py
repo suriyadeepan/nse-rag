@@ -600,10 +600,13 @@ def icra_fetch_page(session, page_no: int, list_type: str, frm: date, to: date, 
     raise RuntimeError(f"ICRA page {page_no} type={list_type} {frm}..{to} failed: {last}")
 
 
-def _year_windows(frm: date, to: date):
+def _month_windows(frm: date, to: date):
+    # Monthly (not yearly) windows: server query time scales with window size
+    # (measured live 2026-12-28: 2020 yearly page ~2.2s vs Dec-2026 monthly ~0.2s).
     cur = frm
     while cur <= to:
-        end = min(date(cur.year, 12, 31), to)
+        nxt = date(cur.year + (cur.month // 12), cur.month % 12 + 1, 1)
+        end = min(date.fromordinal(nxt.toordinal() - 1), to)
         yield cur, end
         cur = date.fromordinal(end.toordinal() + 1)
 
@@ -616,7 +619,7 @@ def harvest_icra(session, manifest, universe, *, date_from, date_to, checkpoint_
                "dropped_pre_window": 0, "dropped_post_window": 0, "failed_pages": [], "windows": {}}
     holder: dict = {}
     for list_type in ("IsESR", "IsSF"):
-        for w_from, w_to in _year_windows(date_from, date_to):
+        for w_from, w_to in _month_windows(date_from, date_to):
             wkey = f"icra-{list_type}-{w_from.isoformat()}_{w_to.isoformat()}"
             wstats = summary["windows"].setdefault(wkey, {"pages": 0, "records": 0})
             page_no = 1

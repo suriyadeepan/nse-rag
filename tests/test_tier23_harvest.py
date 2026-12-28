@@ -341,7 +341,7 @@ def test_icra_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
 
     def fake_fetch(session, page_no, list_type, frm, to, *, sleep, holder=None):
         calls["n"] += 1
-        assert frm == date(2020, 1, 1) and to == date(2020, 12, 31)
+        assert frm.year == 2020 and frm.day == 1 and to.year == 2020 and to.day >= 28
         if page_no > 1:
             return ""
         return esr if list_type == "IsESR" else sf
@@ -350,7 +350,8 @@ def test_icra_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
     ck = tmp_path / "ck"
     summary = ht.harvest_icra(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2020, 12, 31),
                               checkpoint_dir=ck, apply=True, sleep=lambda s: None)
-    assert summary["records"] == 4 and summary["inserted"] == 4 and summary["failed_pages"] == []
+    # monthly windows: same 4 rows refetched each month -> 4 inserted, rest duplicates
+    assert summary["records"] == 48 and summary["inserted"] == 4 and summary["failed_pages"] == []
     recs = {r.doc_id: r for r in manifest.records_by_status(IngestStatus.DISCOVERED)}
     assert recs["icra:201"].symbol == "ACME"
     assert recs["icra:201"].source_url.endswith("GetRationalReportFilePdf?Id=201")
@@ -361,5 +362,5 @@ def test_icra_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
     calls["n"] = 0
     ht.harvest_icra(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2020, 12, 31),
                     checkpoint_dir=ck, apply=True, sleep=lambda s: None)
-    assert calls["n"] <= 2  # one terminal probe per list type, no p1 refetch
+    assert calls["n"] <= 24  # one terminal probe per monthly window per type, no p1 refetch
     manifest.close()
