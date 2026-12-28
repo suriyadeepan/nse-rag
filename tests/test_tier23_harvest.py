@@ -364,3 +364,49 @@ def test_icra_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
                     checkpoint_dir=ck, apply=True, sleep=lambda s: None)
     assert calls["n"] <= 24  # one terminal probe per monthly window per type, no p1 refetch
     manifest.close()
+
+
+CARE_ITEMS = [
+    {"companyId": "11", "companyDisplayId": "AAA==", "companyName": "Acme Limited",
+     "latestPr": "Acme Limited", "latestPrDate": "2020-01-15T00:00:00.000Z",
+     "latestPrPdfUrl": "/uploads/CompanyFiles/PR/202001150930_Acme%20Limited.pdf"},
+    {"companyId": "12", "companyDisplayId": "BBB==", "companyName": "Oldco Petroleum Limited",
+     "latestPr": "Oldco Petroleum Limited", "latestPrDate": "2020-01-20T00:00:00.000Z",
+     "latestPrPdfUrl": "/uploads/CompanyFiles/PR/Oldco%20Petroleum%20Limited-01-20-2020.pdf"},
+]
+
+
+def test_care_latest_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    calls = {"n": 0}
+
+    def fake_fetch(session, frm, to, page, *, sleep, limit=50):
+        calls["n"] += 1
+        assert frm.day == 1 and to >= frm
+        if frm.month == 1 and page == 1:
+            return {"items": CARE_ITEMS, "pagination": {"page": 1, "limit": 50, "total": 2, "totalPages": 1}}
+        return {"items": [], "pagination": {"page": page, "limit": 50, "total": 0, "totalPages": 1}}
+    monkeypatch.setattr(ht, "care_fetch_page", fake_fetch)
+    universe = {"isins": {"INE000A01019"}, "by_name": {"acme limited": ("ACME", "INE000A01019")}}
+    ck = tmp_path / "ck"
+    summary = ht.harvest_care_latest(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2020, 2, 29),
+                                     checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert summary["records"] == 2 and summary["inserted"] == 2 and summary["failed_pages"] == []
+    recs = {r.doc_id: r for r in manifest.records_by_status(IngestStatus.DISCOVERED)}
+    assert next(iter(recs)).startswith("care:202001150930")
+    acme = recs[next(iter(recs))]
+    assert acme.symbol == "ACME"
+    assert acme.source_url.endswith("202001150930_Acme%20Limited.pdf")
+    assert {r.doc_id for r in manifest.records_by_status(IngestStatus.NEEDS_REVIEW)} == {
+        "care:Oldco Petroleum Limited-01-20-2020"}
+    # resume: checkpointed Jan p1 not refetched (Feb slice has no items; totalPages=1 stops it)
+    calls["n"] = 0
+    ht.harvest_care_latest(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2020, 2, 29),
+                           checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert calls["n"] <= 2  # one terminal probe per monthly window, no data-page refetch
+    manifest.close()

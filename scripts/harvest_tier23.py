@@ -18,6 +18,7 @@ import sys
 import time
 from datetime import date
 from pathlib import Path
+from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -684,6 +685,127 @@ def harvest_icra(session, manifest, universe, *, date_from, date_to, checkpoint_
     return summary
 
 
+# CARE ratings (F09.8, option C — latest PR only): Next.js JSON API discovered
+# 2026-12-28 in find-ratings chunk JS:
+#   GET /api/content/company/listing?from=&to=&page=&limit=50 (server-capped)
+#   -> {items:[{companyId, companyDisplayId, companyName, latestPr, latestPrDate,
+#        latestPrPdfUrl (/uploads/CompanyFiles/PR/...), latestRatingReportPdfUrl}],
+#       pagination:{total,totalPages}}
+# from/to filter on latestPrDate (verified live). Full per-company PR history
+# exists only on /find-ratings/<companyDisplayId> pages (17,036 companies in
+# window) — deferred as option A; recorded as coverage gap in journal/audit.
+CARE_LISTING_API = "https://www.careratings.com/api/content/company/listing"
+CARE_PAGE_SIZE = 50
+
+
+def care_fetch_page(session, frm: date, to: date, page: int, *, sleep=time.sleep, limit=CARE_PAGE_SIZE):
+    last = None
+    for attempt in range(4):
+        try:
+            resp = session.get(CARE_LISTING_API, params={
+                "from": frm.isoformat(), "to": to.isoformat(), "page": page, "limit": limit}, timeout=60)
+            if resp.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {resp.status_code}")
+            resp.raise_for_status()
+            sleep(jittered_delay(2.5))
+            return resp.json()
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if attempt < 3:
+                sleep(jittered_delay(float(2**attempt), jitter=0.0))
+    raise RuntimeError(f"CARE listing {frm}..{to} p{page} failed: {last}")
+
+
+def harvest_care_latest(session, manifest, universe, *, date_from, date_to, checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep, limit=CARE_PAGE_SIZE):
+    checkpoint = checkpoint_dir / "care_latest.jsonl"
+    done = load_checkpoint(checkpoint)
+    by_name, isins = universe.get("by_name", {}), universe.get("isins", set())
+    summary = {"pages_done": 0, "records": 0, "inserted": 0, "duplicates": 0,
+               "dropped_pre_window": 0, "dropped_post_window": 0, "failed_pages": [], "windows": {}}
+    for w_from, w_to in _month_windows(date_from, date_to):
+        wkey = f"care-{w_from.isoformat()}_{w_to.isoformat()}"
+        wstats = summary["windows"].setdefault(wkey, {"pages": 0, "records": 0, "total": None})
+        page = 1
+        while True:
+            key = f"{wkey}:p{page}"
+            total_pages = wstats.get("total_pages")
+            if key in done:
+                page += 1
+                if total_pages is not None and page > total_pages:
+                    break
+                continue
+            try:
+                payload = care_fetch_page(session, w_from, w_to, page, sleep=sleep, limit=limit)
+            except Exception as exc:  # noqa: BLE001
+                summary["failed_pages"].append({"window": wkey, "page": page, "error": str(exc)})
+                print(f"care FAILED {wkey} p{page}: {exc}", flush=True)
+                return summary
+            items = payload.get("items") or []
+            pagination = payload.get("pagination") or {}
+            total_pages = pagination.get("totalPages")
+            if total_pages is not None:
+                wstats["total_pages"] = total_pages
+                wstats["total"] = pagination.get("total")
+            records, raw, disps = [], {}, {}
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                pdf = item.get("latestPrPdfUrl") or item.get("latestRatingReportPdfUrl")
+                url = ("https://www.careratings.com" + pdf) if pdf and pdf.startswith("/") else pdf
+                sid = None
+                if url:
+                    sid = unquote(url.rsplit("/", 1)[-1].removesuffix(".pdf"))
+                company = item.get("companyName") or item.get("latestPr")
+                symbol, isin = by_name.get(norm_text(company), (None, None))
+                rec = parse_rating_row(
+                    {"title": item.get("latestPr") or company, "url": url,
+                     "date": item.get("latestPrDate") or item.get("publishedAt"), "source_id": sid,
+                     "company": company},
+                    "care", symbol=symbol, isin=isin)
+                if rec is None:
+                    continue
+                if rec.filing_date is not None and rec.filing_date < date_from:
+                    summary["dropped_pre_window"] += 1
+                    continue
+                if rec.filing_date is not None and rec.filing_date > date_to:
+                    summary["dropped_post_window"] += 1
+                    continue
+                records.append(rec)
+                raw[rec.doc_id] = {**item, "window": wkey, "latest_only": True}
+                disp = disposition_for(rec, universe_isins=isins)
+                if disp:
+                    disps[rec.doc_id] = disp
+            stats = manifest.upsert_discovered(records, raw_meta=raw) if (apply and manifest is not None) else None
+            if stats:
+                summary["inserted"] += stats.inserted
+                summary["duplicates"] += stats.duplicates
+                for doc_id, (status, reason) in disps.items():
+                    try:
+                        manifest.mark_status(doc_id, status, filter_reason=reason)
+                    except KeyError:
+                        pass
+            summary["records"] += len(records)
+            summary["pages_done"] += 1
+            wstats["pages"] += 1
+            wstats["records"] += len(records)
+            append_checkpoint(checkpoint, key, fetched=len(items), kept=len(records),
+                              inserted=stats.inserted if stats else 0,
+                              duplicates=stats.duplicates if stats else 0,
+                              total_pages=total_pages, total=pagination.get("total"))
+            done.add(key)
+            page += 1
+            if total_pages is not None and page > total_pages:
+                break
+            if not items:
+                break
+        print(f"care {wkey}: pages={wstats['pages']} records={wstats['records']} total={wstats['total']} "
+              f"inserted={summary['inserted']} duplicates={summary['duplicates']}", flush=True)
+    print(f"care: pages={summary['pages_done']} records={summary['records']} inserted={summary['inserted']} "
+          f"duplicates={summary['duplicates']} dropped_pre={summary['dropped_pre_window']} "
+          f"dropped_post={summary['dropped_post_window']} failed={summary['failed_pages']}", flush=True)
+    return summary
+
+
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
     """NSE annual-reports weekly-window path if API returns dated rows; else snapshot fallback."""
     def fetch_window(wf, wt):
@@ -760,6 +882,13 @@ def main(argv=None) -> int:
         if name == "icra":
             universe_map = load_universe_map(Path(args.universe))
             results[name] = harvest_icra(
+                session, manifest, universe_map,
+                date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
+                apply=args.apply)
+            continue
+        if name == "care":
+            universe_map = load_universe_map(Path(args.universe))
+            results[name] = harvest_care_latest(
                 session, manifest, universe_map,
                 date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
                 apply=args.apply)
