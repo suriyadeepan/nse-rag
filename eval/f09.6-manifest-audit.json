@@ -3,32 +3,33 @@
   "stage_totals": {
     "downloaded": 23,
     "indexed": 7548,
-    "queued_download": 210621,
+    "needs_review": 1,
+    "queued_download": 211598,
     "skipped_dup": 61322,
-    "skipped_noise": 568358
+    "skipped_noise": 567380
   },
-  "drop_pct": 74.27,
+  "drop_pct": 74.15,
   "queued_by_doc_type_year": {
     "financial_result": {
-      "2022": 4592,
-      "2023": 7658,
-      "2024": 8332,
-      "2025": 8702,
-      "2026": 9893
+      "2022": 5517,
+      "2023": 7661,
+      "2024": 8336,
+      "2025": 8712,
+      "2026": 9917
     },
     "investor_presentation": {
-      "2022": 4518,
-      "2023": 12861,
-      "2024": 14751,
-      "2025": 15738,
-      "2026": 17078
+      "2022": 4519,
+      "2023": 12867,
+      "2024": 14753,
+      "2025": 15741,
+      "2026": 17080
     },
     "reg30_event": {
       "2022": 11778,
       "2023": 15423,
       "2024": 20490,
       "2025": 20382,
-      "2026": 24560
+      "2026": 24557
     },
     "transcript": {
       "2022": 1817,
@@ -38,7 +39,7 @@
       "2026": 3703
     }
   },
-  "dec_2026_slice_queued": 2232,
+  "dec_2026_slice_queued": 2230,
   "top_reg30_titles": [
     {
       "title": "Updates",
@@ -62,7 +63,7 @@
     },
     {
       "title": "Resignation",
-      "n": 5099
+      "n": 5097
     },
     {
       "title": "Record Date",
@@ -98,7 +99,7 @@
     },
     {
       "title": "Resignation of Director/KMP/SMP",
-      "n": 1203
+      "n": 1202
     },
     {
       "title": "Book Closure",
@@ -143,19 +144,19 @@
   ],
   "url_validity_by_doc_type": {
     "reg30_event": {
-      "total": 92633,
-      "valid_official": 89354,
+      "total": 92630,
+      "valid_official": 89351,
       "valid_pct": 96.46
     },
     "investor_presentation": {
-      "total": 64946,
-      "valid_official": 64946,
+      "total": 64960,
+      "valid_official": 64960,
       "valid_pct": 100.0
     },
     "financial_result": {
-      "total": 39177,
-      "valid_official": 37853,
-      "valid_pct": 96.62
+      "total": 40143,
+      "valid_official": 38819,
+      "valid_pct": 96.7
     },
     "transcript": {
       "total": 13865,
@@ -174,11 +175,11 @@
     },
     {
       "filter_reason": "noise:newspaper publication",
-      "n": 42688
+      "n": 44296
     },
     {
       "filter_reason": "noise:loss of share certificate",
-      "n": 40487
+      "n": 40468
     },
     {
       "filter_reason": "noise:trading window",
@@ -186,27 +187,27 @@
     },
     {
       "filter_reason": "noise:postal ballot",
-      "n": 11775
+      "n": 12254
     },
     {
       "filter_reason": "noise:schedule of analyst",
-      "n": 8580
+      "n": 8568
     },
     {
       "filter_reason": "noise:esop",
       "n": 8542
     },
     {
-      "filter_reason": "noise:newspaper advertisement",
-      "n": 7628
-    },
-    {
       "filter_reason": "noise:regulation 74",
       "n": 7192
     },
     {
+      "filter_reason": "noise:newspaper advertisement",
+      "n": 4231
+    },
+    {
       "filter_reason": "noise:audio",
-      "n": 2916
+      "n": 3255
     },
     {
       "filter_reason": "noise:employee stock option",
@@ -214,7 +215,7 @@
     },
     {
       "filter_reason": "noise:video",
-      "n": 289
+      "n": 306
     },
     {
       "filter_reason": "noise:board meeting intimation",
@@ -222,7 +223,7 @@
     },
     {
       "filter_reason": "noise:intimation of board meeting",
-      "n": 174
+      "n": 179
     },
     {
       "filter_reason": "noise:reconstitution of committee",
@@ -265,11 +266,11 @@
       "n": 29
     }
   ],
-  "queued_total": 210621,
-  "queued_valid_official_url": 206018,
-  "queued_valid_url_pct": 97.81,
-  "projected_chunks": 2127272.1,
+  "queued_total": 211598,
+  "queued_valid_official_url": 206995,
+  "queued_valid_url_pct": 97.82,
+  "projected_chunks": 2137139.8,
   "chunk_cap": 1000000,
-  "projected_chunks_pct_of_cap": 212.73,
+  "projected_chunks_pct_of_cap": 213.71,
   "chunks_per_doc_assumption": 10.1
 }

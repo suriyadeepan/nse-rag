@@ -5,10 +5,13 @@ changes nothing. With --apply, eligible Tier 1 rows move back to
 `discovered` (filter_reason cleared) so offline triage can re-decide them
 under the new filters.
 
-Eligible: status IN (queued_download, skipped_noise) AND
-doc_type != exchange_circular. Downloaded/indexed rows can never match
-(status), F001 circulars are excluded twice over. The classifications
-table (F09.4 history) is never touched.
+Eligible: status = queued_download AND doc_type = reg30_event ONLY
+(2026-12-28 user decision). Rationale: the fixed bugs (missing needles,
+free Reg 30 pass) only inflate the queued Reg 30 pool. Old DROP rows stay
+DROP -- new rules only drop more, never rescue. Non-Reg30 queued rows and
+all skipped_noise rows keep their prior deterministic judgment and are
+never re-judged. Downloaded/indexed/F001 rows can never match. The
+classifications table (F09.4 history) is never touched.
 """
 
 from __future__ import annotations
@@ -18,8 +21,7 @@ import sqlite3
 from pathlib import Path
 
 ELIGIBLE = (
-    "status IN ('queued_download', 'skipped_noise') "
-    "AND doc_type <> 'exchange_circular'"
+    "status = 'queued_download' AND doc_type = 'reg30_event'"
 )
 
 
