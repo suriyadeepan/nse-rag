@@ -7,4 +7,4 @@
 - [x] T005: LIVE: Gemma ambiguous-only on sample Reg 30 (1-row smoke first, transport-error gate).
 - [x] T006: LIVE: download sample keeps (tmux, paced); text check.
 - [x] T007: Audit report `eval/f09.7-pilot-audit.md`; failure patterns; PAIL bug log if any.
-- [ ] T008: Full tests + ruff; journal; PR; merge only after live report.
+- [x] T008: Full tests + ruff; journal; PR; merge only after live report.

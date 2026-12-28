@@ -14,3 +14,5 @@ Durable history only. Task status lives in `019-tier1-pilot-todo.md`.
 - Text check: 81/82 readable. 1 scanned-image PDF needs OCR later.
 - Findings: "presentations" mostly meet notices (mapping pollution); 11 REVIEW need human check. Full report: `eval/f09.7-pilot-audit.md` (+JSON).
 - Tests: 155 passed. Ruff clean on new files except intentional broad-except in text check (records per-file error). Pre-existing lint in `download_queued.py` untouched.
+
+- Merged via PR #18 after live pilot + green CI.
