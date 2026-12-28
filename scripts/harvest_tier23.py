@@ -59,6 +59,8 @@ SOURCES = {
     "sebi_rhp": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
     "sebi_final_offer": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=12&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
     "sebi_other_docs": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=78&src=HomeAction", SourceSystem.SEBI, DocType.SPECIAL_SITUATION),
+    "sebi_master_circular": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=6&smid=0&src=HomeAction", SourceSystem.SEBI, DocType.SEBI_CIRCULAR),
+    "sebi_circular": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0&src=HomeAction", SourceSystem.SEBI, DocType.SEBI_CIRCULAR),
     "bse_qip": ("https://beta.bseindia.com/corporates/qip.aspx", SourceSystem.BSE, DocType.SPECIAL_SITUATION),
     "bse_soa": ("https://beta.bseindia.com/corporates/soa.aspx", SourceSystem.BSE, DocType.SPECIAL_SITUATION),
 }
@@ -353,6 +355,8 @@ SEBI_GENERIC_LISTINGS = {
     "sebi_final_offer": {"sid": 3, "ssid": 15, "smid": 12, "label": "Final Offer Documents filed with ROC", "kind": "final_offer", "doc_type": DocType.IPO_OFFER_DOC},
     "sebi_other_docs": {"sid": 3, "ssid": 15, "smid": 78, "label": "Other Documents", "kind": "other_doc", "doc_type": DocType.SPECIAL_SITUATION},
     "sebi_buyback": {"sid": 3, "ssid": 22, "smid": 18, "label": "Buyback Letters of Offer", "kind": "buyback", "doc_type": DocType.SPECIAL_SITUATION},
+    "sebi_master_circular": {"sid": 1, "ssid": 6, "smid": 0, "label": "Master Circulars", "kind": "master_circular", "doc_type": DocType.SEBI_CIRCULAR},
+    "sebi_circular": {"sid": 1, "ssid": 7, "smid": 0, "label": "Circulars", "kind": "circular", "doc_type": DocType.SEBI_CIRCULAR},
 }
 
 

@@ -1,11 +1,11 @@
 {
-  "sebi_buyback": {
-    "label": "Buyback Letters of Offer",
-    "pages_done": 5,
-    "records": 107,
+  "sebi_circular": {
+    "label": "Circulars",
+    "pages_done": 38,
+    "records": 947,
     "dropped_pre_window": 0,
     "failed_pages": [],
-    "total_pages": 5,
-    "total_records_reported": 107
+    "total_pages": 38,
+    "total_records_reported": 947
   }
 }
