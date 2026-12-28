@@ -331,3 +331,20 @@ def test_cli_ingest_limit_parses():
     assert args.limit == 200 and args.backend == "qdrant"
     args_default = _build_parser().parse_args(["ingest"])
     assert args_default.limit is None and args_default.backend is None  # chroma default unchanged
+
+
+def test_nse_live_payload_fields_parse():
+    # F09.5 probe (2026-12-28): real NSE rows use an_dt with time,
+    # sm_isin for ISIN and sm_name for company name.
+    row = {
+        "seq_id": "106899098", "symbol": "PIGL", "desc": "Trading Window",
+        "attchmntText": "Trading Window closure notice",
+        "attchmntFile": "https://nsearchives.nseindia.in/corporate/x.pdf",
+        "an_dt": "28-Dec-2026 00:56:46", "sm_isin": "INE557Z01018",
+        "sm_name": "Power & Instrumentation (Gujarat) Limited",
+    }
+    meta = nse_mod.parse_nse_announcement(row, CONFIG)
+    assert meta is not None
+    assert str(meta.filing_date) == "2026-12-28"
+    assert meta.isin == "INE557Z01018"
+    assert meta.company_name == "Power & Instrumentation (Gujarat) Limited"

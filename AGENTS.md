@@ -14,6 +14,7 @@
 - **Infrastructure/security:** Terraform/Pulumi plan allowed. Human approval REQUIRED for apply, destroy, IAM/security changes and destructive operations. Document affected resources and exact IAM actions. Never expose, modify or transmit secrets, credentials, tokens or personal data without permission.
 - **Debugging:** State failure, hypothesis, evidence, smallest experiment and expected result before troubleshooting. One hypothesis per experiment. Preserve useful logs/reproductions; avoid speculative fixes.
 - **Efficiency:** Minimize tokens/tool calls. Read only relevant files. Keep responses concise.
+- **Communication:** Always answer in simple, plain English and keep it concise — short sentences, everyday words, no jargon without a quick explanation.
 
 ## Workflow
 - Use `$orchestrate` for feature development.
