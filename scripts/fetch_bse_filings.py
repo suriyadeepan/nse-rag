@@ -44,7 +44,7 @@ def parse_bse_announcement(row: dict, config: TriageConfig) -> DocumentMetadata 
     try:
         meta = DocumentMetadata(
             doc_id=f"bse:{news_id}" if news_id else f"bse:{attach or title}",
-            doc_type=map_doc_type(category, str(title), config) or DocType.REG30_EVENT,
+            doc_type=map_doc_type(category, str(title), config) or DocType.UNKNOWN,
             source_system=SourceSystem.BSE,
             title=str(title),
             filing_date=str(filing)[:10] if filing else None,

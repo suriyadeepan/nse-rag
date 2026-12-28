@@ -55,10 +55,14 @@ def default_config_path() -> Path:
     return Path(__file__).resolve().parents[2] / "config" / "tier1_filters.json"
 
 
+def _normalize(text: str) -> str:
+    return " ".join(text.casefold().split())
+
+
 def _matches(text: str, needles) -> str | None:
-    haystack = text.casefold()
+    haystack = _normalize(text)
     for needle in needles:
-        if needle.casefold() in haystack:
+        if _normalize(needle) in haystack:
             return needle
     return None
 
@@ -106,9 +110,10 @@ def classify_record(rec: DocumentMetadata, universe: EquityUniverse, config: Tri
     # 5. Gray area: generic updates need a materiality keyword -> reg30_event
     if _matches(category + " " + (rec.title or ""), config.materiality_keywords):
         return TriageDecision(IngestStatus.QUEUED_DOWNLOAD, None, DocType.REG30_EVENT, resolved_isin)
-    if rec.doc_type in TIER1_DOC_TYPES:
-        return TriageDecision(IngestStatus.QUEUED_DOWNLOAD, None, rec.doc_type, resolved_isin)
-    return TriageDecision(IngestStatus.SKIPPED_NOISE, "non_material_update", resolved_isin=resolved_isin)
+    # F09.6: no bypass for a stored Tier 1 doc_type. Unmapped rows (incl.
+    # legacy rows defaulted to reg30_event at harvest) must earn their place
+    # via a materiality keyword above, else they are noise.
+    return TriageDecision(IngestStatus.SKIPPED_NOISE, "non_material_update", DocType.UNKNOWN, resolved_isin)
 
 
 def run_triage(manifest: Manifest, universe: EquityUniverse, config: TriageConfig) -> dict[str, int]:

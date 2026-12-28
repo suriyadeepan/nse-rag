@@ -1,0 +1,275 @@
+{
+  "total_documents": 847872,
+  "stage_totals": {
+    "downloaded": 23,
+    "indexed": 7548,
+    "queued_download": 210621,
+    "skipped_dup": 61322,
+    "skipped_noise": 568358
+  },
+  "drop_pct": 74.27,
+  "queued_by_doc_type_year": {
+    "financial_result": {
+      "2022": 4592,
+      "2023": 7658,
+      "2024": 8332,
+      "2025": 8702,
+      "2026": 9893
+    },
+    "investor_presentation": {
+      "2022": 4518,
+      "2023": 12861,
+      "2024": 14751,
+      "2025": 15738,
+      "2026": 17078
+    },
+    "reg30_event": {
+      "2022": 11778,
+      "2023": 15423,
+      "2024": 20490,
+      "2025": 20382,
+      "2026": 24560
+    },
+    "transcript": {
+      "2022": 1817,
+      "2023": 2348,
+      "2024": 2812,
+      "2025": 3185,
+      "2026": 3703
+    }
+  },
+  "dec_2026_slice_queued": 2232,
+  "top_reg30_titles": [
+    {
+      "title": "Updates",
+      "n": 14400
+    },
+    {
+      "title": "Disclosure under SEBI Takeover Regulations",
+      "n": 9466
+    },
+    {
+      "title": "Outcome of Board Meeting",
+      "n": 8792
+    },
+    {
+      "title": "General Updates",
+      "n": 7038
+    },
+    {
+      "title": "Credit Rating",
+      "n": 5284
+    },
+    {
+      "title": "Resignation",
+      "n": 5099
+    },
+    {
+      "title": "Record Date",
+      "n": 4671
+    },
+    {
+      "title": "Dividend",
+      "n": 4531
+    },
+    {
+      "title": "Acquisition",
+      "n": 3824
+    },
+    {
+      "title": "Spurt in Volume",
+      "n": 3329
+    },
+    {
+      "title": "Press Release",
+      "n": 3030
+    },
+    {
+      "title": "Price movement",
+      "n": 2625
+    },
+    {
+      "title": "Bagging/Receiving of orders/contracts",
+      "n": 2090
+    },
+    {
+      "title": "Action(s) taken or orders passed",
+      "n": 2012
+    },
+    {
+      "title": "Resignation of Director/KMP/SMP",
+      "n": 1203
+    },
+    {
+      "title": "Book Closure",
+      "n": 1202
+    },
+    {
+      "title": "Action(s) initiated or orders passed",
+      "n": 1048
+    },
+    {
+      "title": "Resignation of Independent director",
+      "n": 826
+    },
+    {
+      "title": "Dividend Updates",
+      "n": 812
+    },
+    {
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "n": 751
+    },
+    {
+      "title": "Amalgamation/Merger",
+      "n": 703
+    },
+    {
+      "title": "Credit Rating- Revision",
+      "n": 702
+    },
+    {
+      "title": "Communication to shareholders as per Reg 30",
+      "n": 642
+    },
+    {
+      "title": "Allotment of Securities",
+      "n": 627
+    },
+    {
+      "title": "Change in Management",
+      "n": 512
+    }
+  ],
+  "url_validity_by_doc_type": {
+    "reg30_event": {
+      "total": 92633,
+      "valid_official": 89354,
+      "valid_pct": 96.46
+    },
+    "investor_presentation": {
+      "total": 64946,
+      "valid_official": 64946,
+      "valid_pct": 100.0
+    },
+    "financial_result": {
+      "total": 39177,
+      "valid_official": 37853,
+      "valid_pct": 96.62
+    },
+    "transcript": {
+      "total": 13865,
+      "valid_official": 13865,
+      "valid_pct": 100.0
+    }
+  },
+  "top_filter_reasons": [
+    {
+      "filter_reason": "outside_universe",
+      "n": 212324
+    },
+    {
+      "filter_reason": "non_material_update",
+      "n": 192925
+    },
+    {
+      "filter_reason": "noise:newspaper publication",
+      "n": 42688
+    },
+    {
+      "filter_reason": "noise:loss of share certificate",
+      "n": 40487
+    },
+    {
+      "filter_reason": "noise:trading window",
+      "n": 30942
+    },
+    {
+      "filter_reason": "noise:postal ballot",
+      "n": 11775
+    },
+    {
+      "filter_reason": "noise:schedule of analyst",
+      "n": 8580
+    },
+    {
+      "filter_reason": "noise:esop",
+      "n": 8542
+    },
+    {
+      "filter_reason": "noise:newspaper advertisement",
+      "n": 7628
+    },
+    {
+      "filter_reason": "noise:regulation 74",
+      "n": 7192
+    },
+    {
+      "filter_reason": "noise:audio",
+      "n": 2916
+    },
+    {
+      "filter_reason": "noise:employee stock option",
+      "n": 1267
+    },
+    {
+      "filter_reason": "noise:video",
+      "n": 289
+    },
+    {
+      "filter_reason": "noise:board meeting intimation",
+      "n": 220
+    },
+    {
+      "filter_reason": "noise:intimation of board meeting",
+      "n": 174
+    },
+    {
+      "filter_reason": "noise:reconstitution of committee",
+      "n": 142
+    },
+    {
+      "filter_reason": "noise:reg. 74(5)",
+      "n": 131
+    },
+    {
+      "filter_reason": "noise:recordings",
+      "n": 94
+    },
+    {
+      "filter_reason": "dup_of:nse:200002026",
+      "n": 48
+    },
+    {
+      "filter_reason": "dup_of:nse:200001816",
+      "n": 42
+    },
+    {
+      "filter_reason": "dup_of:nse:200005941",
+      "n": 41
+    },
+    {
+      "filter_reason": "noise:lost share certificate",
+      "n": 34
+    },
+    {
+      "filter_reason": "dup_of:nse:106213610",
+      "n": 33
+    },
+    {
+      "filter_reason": "dup_of:nse:200002067",
+      "n": 30
+    },
+    {
+      "filter_reason": "dup_of:nse:105841510",
+      "n": 29
+    }
+  ],
+  "queued_total": 210621,
+  "queued_valid_official_url": 206018,
+  "queued_valid_url_pct": 97.81,
+  "projected_chunks": 2127272.1,
+  "chunk_cap": 1000000,
+  "projected_chunks_pct_of_cap": 212.73,
+  "chunks_per_doc_assumption": 10.1
+}

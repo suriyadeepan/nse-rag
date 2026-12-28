@@ -30,6 +30,7 @@ class DocType(StrEnum):
     CREDIT_RATING = "credit_rating"
     IPO_OFFER_DOC = "ipo_offer_doc"
     SPECIAL_SITUATION = "special_situation"
+    UNKNOWN = "unknown"  # F09.6 A018.1: unmapped filing, triage decides
     SEBI_CIRCULAR = "sebi_circular"
     SEBI_ORDER = "sebi_order"
 

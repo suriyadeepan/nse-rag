@@ -14,7 +14,8 @@
   },
   "noise_categories": [
     "trading window", "newspaper publication", "esop", "employee stock option",
-    "lost share certificate", "reg. 74(5)", "regulation 74", "postal ballot",
+    "lost share certificate", "loss of share certificate", "loss of share certificates",
+    "newspaper advertisement", "newspaper advertisements", "reg. 74(5)", "regulation 74", "postal ballot",
     "board meeting intimation", "intimation of board meeting",
     "committee reconstitution", "reconstitution of committee",
     "shareholder letter", "schedule of analyst", "audio", "video",

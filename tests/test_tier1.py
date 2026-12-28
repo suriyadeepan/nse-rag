@@ -348,3 +348,32 @@ def test_nse_live_payload_fields_parse():
     assert str(meta.filing_date) == "2026-12-28"
     assert meta.isin == "INE557Z01018"
     assert meta.company_name == "Power & Instrumentation (Gujarat) Limited"
+
+
+def test_unmapped_announcement_is_unknown_not_reg30():
+    # F09.6 A018.1: no fake Reg 30 default at harvest time.
+    row = {"seq_id": "1", "symbol": "ABC", "desc": "Routine intimation",
+           "attchmntText": "Some unstructured subject", "an_dt": "28-Dec-2026 10:00:00",
+           "sm_isin": "INE000000001"}
+    meta = nse_mod.parse_nse_announcement(row, CONFIG)
+    assert meta is not None and meta.doc_type is DocType.UNKNOWN
+
+
+def test_stored_reg30_default_gets_no_triage_bypass():
+    # F09.6: legacy rows harvested with the old Reg 30 default must not
+    # queue on stored type alone; no materiality keyword -> noise.
+    bland = classify_record(rec(category="Updates", title="Routine intimation",
+                                doc_type=DocType.REG30_EVENT), universe(), CONFIG)
+    assert bland.status is IngestStatus.SKIPPED_NOISE
+    assert bland.reason == "non_material_update"
+    assert bland.doc_type is DocType.UNKNOWN
+
+
+def test_new_noise_needles_match_real_titles():
+    # F09.6 A018.2: real NSE title wording, incl. extra whitespace.
+    loss = classify_record(rec(category="Loss of Share Certificates", title="Loss of Share Certificates",
+                               doc_type=DocType.UNKNOWN), universe(), CONFIG)
+    assert loss.status is IngestStatus.SKIPPED_NOISE and loss.reason == "noise:loss of share certificate"
+    ads = classify_record(rec(category="Newspaper Advertisements", title="Newspaper  Advertisements",
+                              doc_type=DocType.UNKNOWN), universe(), CONFIG)
+    assert ads.status is IngestStatus.SKIPPED_NOISE and ads.reason == "noise:newspaper advertisement"

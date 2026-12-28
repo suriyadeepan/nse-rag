@@ -27,6 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from nse_rag.manifest import Manifest
 from nse_rag.schema import DocType, DocumentMetadata, IngestStatus
+from nse_rag.triage import TriageConfig, map_doc_type
 
 DEFAULT_PAIL_URL = "https://pail.tailed2f78.ts.net/mcp"
 DEFAULT_PAIL_MODEL = "gemma-4-e4b-it-ud-q4_k_xl"
@@ -410,6 +411,28 @@ def classify_record(
     )
 
 
+GENERIC_REG30_TITLES = frozenset({
+    "updates", "general updates", "outcome of board meeting", "press release",
+    "shareholders meeting", "disclosure under sebi takeover regulations",
+})
+
+
+def is_ambiguous_reg30(rec: DocumentMetadata, config: TriageConfig | None = None) -> bool:
+    """True if deterministic rules did not hard-keep this row (F09.6).
+
+    Ambiguous = the row queued via the materiality gray area (no explicit
+    doc_type mapping) or its title is a known generic bucket. Explicitly
+    mapped rows (e.g. a certificates-of-analysis category hit) are hard
+    KEEPs and are never sent to PAIL under ambiguous-only selection.
+    """
+    title = " ".join((rec.title or "").casefold().split())
+    if title in GENERIC_REG30_TITLES:
+        return True
+    if config is None:
+        return True
+    return map_doc_type(rec.category, rec.title, config) is None
+
+
 def run_classification(
     manifest: Manifest,
     classifier: Reg30Classifier,
@@ -417,12 +440,23 @@ def run_classification(
     limit: int | None = None,
     force: bool = False,
     confidence_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD,
+    ambiguous_only: bool = False,
+    triage_config: TriageConfig | None = None,
+    stats: dict | None = None,
 ) -> dict[str, int]:
-    """Classify queued reg30_event rows only (R001); idempotent/resumable."""
+    """Classify queued reg30_event rows only (R001); idempotent/resumable.
+
+    ambiguous_only (F09.6): skip deterministically hard-kept rows so only
+    ambiguous Reg 30 metadata reaches PAIL. stats, if given, collects
+    latency_ms_total/max and error counts without changing count keys.
+    """
     counts: dict[str, int] = {}
     processed = 0
     for rec in manifest.records_by_status(IngestStatus.QUEUED_DOWNLOAD):
         if rec.doc_type is not DocType.REG30_EVENT:
+            continue
+        if ambiguous_only and not is_ambiguous_reg30(rec, triage_config):
+            counts["skipped_hard_keep"] = counts.get("skipped_hard_keep", 0) + 1
             continue
         raw_meta = manifest.raw_meta(rec.doc_id)
         inp = build_classifier_input(rec, raw_meta)
@@ -437,9 +471,16 @@ def run_classification(
                 counts.get("skipped_already_classified", 0) + 1
             )
             continue
+        started = time.perf_counter()
         outcome = classify_record(
             rec, raw_meta, classifier, confidence_threshold=confidence_threshold
         )
+        if stats is not None:
+            elapsed_ms = (time.perf_counter() - started) * 1000.0
+            stats["latency_ms_total"] = stats.get("latency_ms_total", 0.0) + elapsed_ms
+            stats["latency_ms_max"] = max(stats.get("latency_ms_max", 0.0), elapsed_ms)
+            if outcome.reason.startswith("classifier_unavailable"):
+                stats["errors"] = stats.get("errors", 0) + 1
         manifest.record_classification(
             rec.doc_id,
             decision=outcome.decision.value,
@@ -493,6 +534,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--ambiguous-only", action="store_true", help="F09.6: send only ambiguous Reg 30 rows to PAIL")
     parser.add_argument(
         "--confidence-threshold", type=float, default=DEFAULT_CONFIDENCE_THRESHOLD
     )
@@ -511,13 +553,19 @@ def main(argv: list[str] | None = None) -> int:
             status = apply_disposition(manifest, args.doc_id, args.disposition)
             print("disposition:", args.doc_id, "->", status.value)
             return 0
+        stats: dict = {}
         counts = run_classification(
             manifest,
             classifier,
             limit=args.limit,
             force=args.force,
             confidence_threshold=args.confidence_threshold,
+            ambiguous_only=args.ambiguous_only,
+            triage_config=TriageConfig.from_file("config/tier1_filters.json") if args.ambiguous_only else None,
+            stats=stats,
         )
+        if stats:
+            print("classification stats:", stats)
     print("reg30 classification counts:", counts)
     return 0
 

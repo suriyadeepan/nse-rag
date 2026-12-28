@@ -19,7 +19,7 @@ OFFICIAL_URL_SUFFIXES = ("nsearchives.nseindia.com", "archives.nseindia.com", "n
 DEC_2026_FROM = "2026-12-01"
 DEC_2026_TO = "2026-12-28"
 CHUNKS_PER_DOC = 10.1
-CHUNK_CAP = 2_000_000
+CHUNK_CAP = 1_000_000  # F09.6 hard budget (was 2M in F09.5)
 
 
 def _is_official_url(url: str | None) -> bool:
@@ -49,15 +49,28 @@ def collect_stats(manifest_path: Path) -> dict:
         dec_slice = conn.execute(
             "SELECT COUNT(*) FROM documents WHERE status = 'queued_download' "
             "AND filing_date BETWEEN ? AND ?", (DEC_2026_FROM, DEC_2026_TO)).fetchone()[0]
-        top_reg30_categories = [{"category": r["category"], "n": r["n"]} for r in conn.execute(
-            "SELECT COALESCE(category, '(none)') AS category, COUNT(*) AS n FROM documents "
+        # F09.6: group by normalized title (NSE desc), NOT category --
+        # category carries attchmntText, the full company-specific notice,
+        # which fragments one boilerplate class into per-company rows.
+        top_reg30_titles = [{"title": r["title"], "n": r["n"]} for r in conn.execute(
+            "SELECT COALESCE(NULLIF(TRIM(title), ''), '(none)') AS title, COUNT(*) AS n FROM documents "
             "WHERE status = 'queued_download' AND doc_type = 'reg30_event' "
-            "GROUP BY category ORDER BY n DESC LIMIT 25")]
+            "GROUP BY LOWER(TRIM(COALESCE(title, ''))) ORDER BY n DESC LIMIT 25")]
         top_filter_reasons = [{"filter_reason": r["filter_reason"], "n": r["n"]} for r in conn.execute(
             "SELECT COALESCE(filter_reason, '(none)') AS filter_reason, COUNT(*) AS n FROM documents "
             "WHERE status IN ('skipped_noise', 'skipped_dup') GROUP BY filter_reason ORDER BY n DESC LIMIT 25")]
         queued_urls = [r["source_url"] for r in conn.execute(
             "SELECT source_url FROM documents WHERE status = 'queued_download'")]
+        url_validity_by_type = {}
+        for row in conn.execute(
+            "SELECT doc_type, source_url FROM documents WHERE status = 'queued_download' "
+            "AND doc_type IN ({})".format(",".join("?" * len(TIER1_DOC_TYPES))), TIER1_DOC_TYPES):
+            bucket = url_validity_by_type.setdefault(row["doc_type"], {"total": 0, "valid_official": 0})
+            bucket["total"] += 1
+            if _is_official_url(row["source_url"]):
+                bucket["valid_official"] += 1
+        for bucket in url_validity_by_type.values():
+            bucket["valid_pct"] = round(100.0 * bucket["valid_official"] / bucket["total"], 2) if bucket["total"] else 0.0
         valid_urls = sum(1 for url in queued_urls if _is_official_url(url))
         projected_chunks = queued_total * CHUNKS_PER_DOC
         return {
@@ -66,7 +79,8 @@ def collect_stats(manifest_path: Path) -> dict:
             "drop_pct": round(100.0 * dropped / total, 2) if total else 0.0,
             "queued_by_doc_type_year": by_doc_type_year,
             "dec_2026_slice_queued": dec_slice,
-            "top_reg30_categories": top_reg30_categories,
+            "top_reg30_titles": top_reg30_titles,
+            "url_validity_by_doc_type": url_validity_by_type,
             "top_filter_reasons": top_filter_reasons,
             "queued_total": queued_total,
             "queued_valid_official_url": valid_urls,
@@ -81,7 +95,7 @@ def collect_stats(manifest_path: Path) -> dict:
 
 
 def render_markdown(stats: dict) -> str:
-    lines = ["# F09.5 Manifest Audit", ""]
+    lines = ["# Manifest Audit", ""]
     lines.append("## Stage totals")
     lines.append("")
     lines.append("| Status | Count |")
@@ -103,12 +117,20 @@ def render_markdown(stats: dict) -> str:
     lines.append("")
     lines.append(f"December 2026 slice ({DEC_2026_FROM}..{DEC_2026_TO}, queued): **{stats['dec_2026_slice_queued']}**")
     lines.append("")
-    lines.append("## Reg 30 noise diagnostics (top queued categories)")
+    lines.append("## Reg 30 noise diagnostics (grouped by title, not category)")
     lines.append("")
-    lines.append("| Category | Count |")
+    lines.append("| Title | Count |")
     lines.append("|---|---|")
-    for entry in stats["top_reg30_categories"]:
-        lines.append(f"| {entry['category']} | {entry['n']} |")
+    for entry in stats["top_reg30_titles"]:
+        lines.append(f"| {entry['title']} | {entry['n']} |")
+    lines.append("")
+    lines.append("## URL validity by doc_type")
+    lines.append("")
+    lines.append("| doc_type | Queued | Valid official URL | % |")
+    lines.append("|---|---|---|---|")
+    for doc_type in TIER1_DOC_TYPES:
+        bucket = stats["url_validity_by_doc_type"].get(doc_type, {"total": 0, "valid_official": 0, "valid_pct": 0.0})
+        lines.append(f"| {doc_type} | {bucket['total']} | {bucket['valid_official']} | {bucket['valid_pct']}% |")
     lines.append("")
     lines.append("## Top filter reasons (dropped)")
     lines.append("")

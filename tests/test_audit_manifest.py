@@ -57,19 +57,20 @@ def test_collect_stats(tmp_path):
         "transcript": {"2025": 1},
     }
     assert stats["dec_2026_slice_queued"] == 2
-    assert stats["top_reg30_categories"][0] == {"category": "Outcome of Board Meeting", "n": 3}
+    assert {e["title"] for e in stats["top_reg30_titles"]} == {"Outcome of board meeting", "Outcome of board meeting two", "Outcome of board meeting four"}
+    assert stats["url_validity_by_doc_type"]["reg30_event"] == {"total": 3, "valid_official": 2, "valid_pct": 66.67}
     assert stats["top_filter_reasons"] == [{"filter_reason": "noise:trading window", "n": 1}]
     assert stats["queued_valid_official_url"] == 3
     assert stats["queued_valid_url_pct"] == 75.0
     assert stats["projected_chunks"] == 4 * 10.1
-    assert stats["projected_chunks_pct_of_cap"] == round(100.0 * 40.4 / 2_000_000, 2)
+    assert stats["projected_chunks_pct_of_cap"] == round(100.0 * 40.4 / 1_000_000, 2)
 
 
 def test_render_markdown_contains_sections(tmp_path):
     db = tmp_path / "manifest.sqlite3"
     build_manifest(db)
     md = audit_manifest.render_markdown(audit_manifest.collect_stats(db))
-    for needle in ["# F09.5 Manifest Audit", "## Stage totals", "## Queued by doc_type x year",
+    for needle in ["# Manifest Audit", "## Stage totals", "## Queued by doc_type x year",
                    "December 2026 slice", "## Reg 30 noise diagnostics", "Projected chunks"]:
         assert needle in md
 
