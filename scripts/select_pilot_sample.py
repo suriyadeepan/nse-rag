@@ -17,10 +17,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from nse_rag.manifest import Manifest  # noqa: E402
-from nse_rag.reg30_classifier import is_ambiguous_reg30  # noqa: E402
-from nse_rag.schema import DocType, IngestStatus  # noqa: E402
-from nse_rag.triage import TriageConfig, default_config_path  # noqa: E402
+from nse_rag.manifest import Manifest
+from nse_rag.reg30_classifier import is_ambiguous_reg30
+from nse_rag.schema import DocType, IngestStatus
+from nse_rag.triage import TriageConfig, default_config_path
 
 QUOTAS = {
     DocType.TRANSCRIPT: 20,

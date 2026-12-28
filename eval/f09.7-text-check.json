@@ -1,0 +1,1002 @@
+[
+  {
+    "doc_id": "nse:106124224",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2025-01/nse-106124224.pdf",
+    "pages": 18,
+    "text_chars": 45135,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5026035",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2022-05/nse-5026035.pdf",
+    "pages": 1,
+    "text_chars": 1320,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106157299",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2025-02/nse-106157299.pdf",
+    "pages": 16,
+    "text_chars": 42352,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5091328",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2022-09/nse-5091328.pdf",
+    "pages": 9,
+    "text_chars": 19000,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106867856",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2026-11/nse-106867856.pdf",
+    "pages": 18,
+    "text_chars": 53730,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105749655",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2024-02/nse-105749655.pdf",
+    "pages": 19,
+    "text_chars": 57403,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106312090",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2025-07/nse-106312090.pdf",
+    "pages": 23,
+    "text_chars": 57902,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106049766",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2024-11/nse-106049766.pdf",
+    "pages": 21,
+    "text_chars": 58089,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106316094",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2025-07/nse-106316094.pdf",
+    "pages": 18,
+    "text_chars": 48692,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106847217",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2026-11/nse-106847217.pdf",
+    "pages": 17,
+    "text_chars": 49224,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106153218",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2025-02/nse-106153218.pdf",
+    "pages": 21,
+    "text_chars": 42264,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106448854",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2025-11/nse-106448854.pdf",
+    "pages": 19,
+    "text_chars": 52420,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5107164",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2022-10/nse-5107164.pdf",
+    "pages": 14,
+    "text_chars": 36551,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5078278",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2022-08/nse-5078278.pdf",
+    "pages": 25,
+    "text_chars": 64158,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105882429",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2024-06/nse-105882429.pdf",
+    "pages": 15,
+    "text_chars": 35392,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105597584",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2023-08/nse-105597584.pdf",
+    "pages": 24,
+    "text_chars": 62146,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106856910",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2026-11/nse-106856910.pdf",
+    "pages": 14,
+    "text_chars": 38623,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5022176",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2022-04/nse-5022176.pdf",
+    "pages": 17,
+    "text_chars": 51667,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106155227",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2025-02/nse-106155227.pdf",
+    "pages": 18,
+    "text_chars": 50372,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106036257",
+    "doc_type": "transcript",
+    "status": "downloaded",
+    "path": "data/raw/transcript/2024-10/nse-106036257.pdf",
+    "pages": 19,
+    "text_chars": 53382,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106036509",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2024-10/nse-106036509.pdf",
+    "pages": 2,
+    "text_chars": 2864,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106657578",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2026-06/nse-106657578.pdf",
+    "pages": 1,
+    "text_chars": 1620,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5041168",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2022-05/nse-5041168.pdf",
+    "pages": 40,
+    "text_chars": 31416,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106608590",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2026-05/nse-106608590.pdf",
+    "pages": 1,
+    "text_chars": 1766,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105950490",
+    "doc_type": "investor_presentation",
+    "status": "failed",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106233244",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2025-05/nse-106233244.pdf",
+    "pages": 52,
+    "text_chars": 28652,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106746677",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2026-08/nse-106746677.pdf",
+    "pages": 21,
+    "text_chars": 12988,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105825826",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2024-04/nse-105825826.pdf",
+    "pages": 2,
+    "text_chars": 2933,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105989883",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2024-09/nse-105989883.pdf",
+    "pages": 1,
+    "text_chars": 1312,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106671240",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2026-06/nse-106671240.pdf",
+    "pages": 1,
+    "text_chars": 1684,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105718883",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2024-01/nse-105718883.pdf",
+    "pages": 1,
+    "text_chars": 1623,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105564111",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2023-07/nse-105564111.pdf",
+    "pages": 26,
+    "text_chars": 23636,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105754621",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2024-02/nse-105754621.pdf",
+    "pages": 2,
+    "text_chars": 2213,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105771749",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2024-02/nse-105771749.pdf",
+    "pages": 18,
+    "text_chars": 16249,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106629621",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2026-05/nse-106629621.pdf",
+    "pages": 1,
+    "text_chars": 1352,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106814030",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2026-10/nse-106814030.pdf",
+    "pages": 1,
+    "text_chars": 1233,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106063167",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2024-11/nse-106063167.pdf",
+    "pages": 1,
+    "text_chars": 1587,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106292797",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2025-07/nse-106292797.pdf",
+    "pages": 33,
+    "text_chars": 22297,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106854155",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2026-11/nse-106854155.pdf",
+    "pages": 1,
+    "text_chars": 1433,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106778234",
+    "doc_type": "investor_presentation",
+    "status": "downloaded",
+    "path": "data/raw/investor_presentation/2026-09/nse-106778234.pdf",
+    "pages": 1,
+    "text_chars": 1094,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5119522",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2022-11/nse-5119522.pdf",
+    "pages": 16,
+    "text_chars": 47912,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106733102",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2026-08/nse-106733102.pdf",
+    "pages": 7,
+    "text_chars": 12685,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105617573",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2023-09/nse-105617573.pdf",
+    "pages": 10,
+    "text_chars": 33075,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105884410",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2024-06/nse-105884410.pdf",
+    "pages": 1,
+    "text_chars": 0,
+    "ok": false,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105238627",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2022-02/nse-105238627.pdf",
+    "pages": 14,
+    "text_chars": 30415,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106427763",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2025-11/nse-106427763.pdf",
+    "pages": 12,
+    "text_chars": 36084,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5038765",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2022-05/nse-5038765.pdf",
+    "pages": 4,
+    "text_chars": 6590,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106536019",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2026-02/nse-106536019.pdf",
+    "pages": 3,
+    "text_chars": 4894,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:156060",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2023-08/nse-156060.pdf",
+    "pages": 6,
+    "text_chars": 10916,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:150811",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2023-01/nse-150811.pdf",
+    "pages": 10,
+    "text_chars": 29524,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105753662",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2024-02/nse-105753662.pdf",
+    "pages": 11,
+    "text_chars": 24912,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:160566",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2024-02/nse-160566.pdf",
+    "pages": 9,
+    "text_chars": 14960,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:155361",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2023-08/nse-155361.pdf",
+    "pages": 11,
+    "text_chars": 24150,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106340236",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2025-08/nse-106340236.pdf",
+    "pages": 10,
+    "text_chars": 32662,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5035445",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2022-05/nse-5035445.pdf",
+    "pages": 19,
+    "text_chars": 49211,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106739819",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2026-08/nse-106739819.pdf",
+    "pages": 7,
+    "text_chars": 14750,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:152700",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2023-05/nse-152700.pdf",
+    "pages": 21,
+    "text_chars": 48971,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106716736",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2026-07/nse-106716736.pdf",
+    "pages": 17,
+    "text_chars": 47285,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:168490",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2025-01/nse-168490.pdf",
+    "pages": 19,
+    "text_chars": 4224,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:152918",
+    "doc_type": "financial_result",
+    "status": "downloaded",
+    "path": "data/raw/financial_result/2023-05/nse-152918.pdf",
+    "pages": 23,
+    "text_chars": 65321,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105734265",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106572909",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:105655328",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2023-10/nse-105655328.pdf",
+    "pages": 17,
+    "text_chars": 45326,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106268217",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:105991820",
+    "doc_type": "reg30_event",
+    "status": "skipped_noise",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106699706",
+    "doc_type": "reg30_event",
+    "status": "skipped_noise",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106287482",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106775146",
+    "doc_type": "reg30_event",
+    "status": "skipped_noise",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106808523",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106033183",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2024-10/nse-106033183.pdf",
+    "pages": 3,
+    "text_chars": 4930,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106057089",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106523394",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106238501",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:105959930",
+    "doc_type": "reg30_event",
+    "status": "skipped_noise",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106580622",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:105459404",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2023-03/nse-105459404.pdf",
+    "pages": 1,
+    "text_chars": 1769,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105946029",
+    "doc_type": "reg30_event",
+    "status": "skipped_noise",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:5109935",
+    "doc_type": "reg30_event",
+    "status": "skipped_noise",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106347021",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:106462445",
+    "doc_type": "reg30_event",
+    "status": "needs_review",
+    "pages": null,
+    "text_chars": 0,
+    "ok": false,
+    "error": "not downloaded",
+    "path": null
+  },
+  {
+    "doc_id": "nse:105605201",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2023-08/nse-105605201.pdf",
+    "pages": 1,
+    "text_chars": 1726,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106897799",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2026-12/nse-106897799.pdf",
+    "pages": 2,
+    "text_chars": 3036,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105873811",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2024-06/nse-105873811.pdf",
+    "pages": 2,
+    "text_chars": 2473,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5073475",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2022-08/nse-5073475.pdf",
+    "pages": 2,
+    "text_chars": 4528,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106384397",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2025-09/nse-106384397.pdf",
+    "pages": 3,
+    "text_chars": 3794,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5124834",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2022-11/nse-5124834.pdf",
+    "pages": 4,
+    "text_chars": 2687,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5083861",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2022-08/nse-5083861.pdf",
+    "pages": 2,
+    "text_chars": 2636,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105724257",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2024-01/nse-105724257.pdf",
+    "pages": 3,
+    "text_chars": 3878,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106745189",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2026-08/nse-106745189.pdf",
+    "pages": 3,
+    "text_chars": 8099,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105749934",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2024-02/nse-105749934.pdf",
+    "pages": 3,
+    "text_chars": 6060,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106008146",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2024-09/nse-106008146.pdf",
+    "pages": 1,
+    "text_chars": 2301,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5123672",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2022-11/nse-5123672.pdf",
+    "pages": 1,
+    "text_chars": 1429,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:105445018",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2023-03/nse-105445018.pdf",
+    "pages": 1,
+    "text_chars": 2266,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5128566",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2022-12/nse-5128566.pdf",
+    "pages": 1,
+    "text_chars": 2284,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106300128",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2025-07/nse-106300128.pdf",
+    "pages": 3,
+    "text_chars": 4519,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106190408",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2025-03/nse-106190408.pdf",
+    "pages": 5,
+    "text_chars": 7625,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:106196466",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2025-04/nse-106196466.pdf",
+    "pages": 1,
+    "text_chars": 944,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5045007",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2022-06/nse-5045007.pdf",
+    "pages": 2,
+    "text_chars": 2466,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5005155",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2022-03/nse-5005155.pdf",
+    "pages": 5,
+    "text_chars": 8039,
+    "ok": true,
+    "error": null
+  },
+  {
+    "doc_id": "nse:5081863",
+    "doc_type": "reg30_event",
+    "status": "downloaded",
+    "path": "data/raw/reg30_event/2022-08/nse-5081863.pdf",
+    "pages": 1,
+    "text_chars": 1814,
+    "ok": true,
+    "error": null
+  }
+]

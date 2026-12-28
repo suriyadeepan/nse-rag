@@ -8,13 +8,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import check_pilot_text as text_mod
+import select_pilot_sample as sample_mod
+
 from nse_rag.manifest import Manifest
 from nse_rag.reg30_classifier import Reg30Output, StubClassifier, run_classification
 from nse_rag.schema import DocType, DocumentMetadata, IngestStatus, SourceSystem
 from nse_rag.triage import TriageConfig
-
-import check_pilot_text as text_mod
-import select_pilot_sample as sample_mod
 
 CONFIG = TriageConfig.from_file(Path(__file__).resolve().parents[1] / "config" / "tier1_filters.json")
 ISIN = "INE002A01018"

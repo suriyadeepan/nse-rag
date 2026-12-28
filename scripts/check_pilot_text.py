@@ -10,10 +10,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import fitz  # noqa: E402
+import fitz
 
-from nse_rag.manifest import Manifest  # noqa: E402
-from nse_rag.schema import IngestStatus  # noqa: E402
+from nse_rag.manifest import Manifest
+from nse_rag.schema import IngestStatus
 
 
 def check_file(path: Path) -> dict:
