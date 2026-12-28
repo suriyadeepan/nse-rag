@@ -506,3 +506,60 @@ def test_nse_annual_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
                           checkpoint_dir=ck, apply=True, sleep=lambda s: None)
     assert calls["n"] == 0  # checkpointed symbol not refetched
     manifest.close()
+
+
+BSE_ANNUAL_ITEMS = [
+    {"Year": "2024-25", "PDFDownload": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/AR_111.pdf"},
+    {"Year": "2018-19", "PDFDownload": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/AR_099.pdf"},
+    {"Year": "2023-24", "PDFDownload": "---"},
+]
+
+
+def test_scrip_map_from_universe_csv(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    csv_path = tmp_path / "u.csv"
+    csv_path.write_text("# comment\nisin,symbol,bse_scrip,company_name\nINE002A01018,SBIN,500325,State Bank of India\nINE144J01027,20MICRONS,,20 Microns Limited\n")
+    assert ht.load_scrip_map(csv_path) == {"SBIN": ("500325", "INE002A01018", "State Bank of India")}
+    master = tmp_path / "master.csv"
+    master.write_text("symbol,bse_scrip\n20MICRONS,538133\n")
+    both = ht.load_scrip_map(csv_path, master)
+    assert both["20MICRONS"][0] == "538133" and both["SBIN"][0] == "500325"
+
+
+def test_bse_annual_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    calls = {"n": 0}
+
+    def fake_fetch(session, scrip, *, sleep):
+        calls["n"] += 1
+        assert scrip == "500325"
+        return BSE_ANNUAL_ITEMS
+    monkeypatch.setattr(ht, "bse_annual_fetch_page", fake_fetch)
+    monkeypatch.setattr(ht, "bse_seed", lambda session: None)
+    scrip_map = {"SBIN": ("500325", "INE002A01018", "State Bank of India")}
+    ck = tmp_path / "ck"
+    summary = ht.harvest_bse_annual(None, manifest, scrip_map, date_from=date(2020, 1, 1), date_to=date(2026, 12, 28),
+                                    checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert summary["records"] == 2 and summary["inserted"] == 2 and summary["failed_pages"] == []
+    assert summary["dropped_pre_window"] == 1
+    recs = manifest.records_by_status(IngestStatus.NEEDS_REVIEW)  # Year-only rows: no filing date -> review
+    assert len(recs) == 2
+    by_title = {r.title: r for r in recs}
+    assert by_title["Annual Report 2024-25"].source_url.endswith("AR_111.pdf")
+    assert by_title["Annual Report 2024-25"].symbol == "SBIN"
+    assert by_title["Annual Report 2024-25"].isin == "INE002A01018"
+    assert by_title["Annual Report 2023-24"].source_url is None  # "---" placeholder -> no URL
+    calls["n"] = 0
+    ht.harvest_bse_annual(None, manifest, scrip_map, date_from=date(2020, 1, 1), date_to=date(2026, 12, 28),
+                          checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert calls["n"] == 0  # checkpointed scrip not refetched
+    manifest.close()

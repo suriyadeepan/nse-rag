@@ -1017,6 +1017,129 @@ def harvest_nse_annual(session, manifest, universe, *, date_from, date_to, check
     return summary
 
 
+def load_scrip_map(csv_path: Path, master_csv: Path | None = None) -> dict:
+    """symbol -> (bse_scrip, isin, company_name) from universe CSV, merged with optional scrip master."""
+    import csv as _csv
+    master: dict[str, str] = {}
+    if master_csv is not None and Path(master_csv).exists():
+        for row in _csv.DictReader([l for l in Path(master_csv).read_text(encoding="utf-8", errors="ignore").splitlines() if not l.startswith("#")]):
+            sym = str(row.get("symbol") or row.get("scrip_name") or "").strip().upper()
+            scrip = str(row.get("bse_scrip") or row.get("scrip") or row.get("scrip_code") or row.get("SC_CODE") or "").strip()
+            if sym and scrip:
+                master[sym] = scrip
+    out: dict[str, tuple[str, str, str]] = {}
+    if csv_path.exists():
+        for row in _csv.DictReader([l for l in csv_path.open(encoding="utf-8", errors="ignore") if not l.startswith("#")]):
+            symbol = str(row.get("symbol") or "").strip().upper()
+            scrip = str(row.get("bse_scrip") or "").strip() or master.get(symbol, "")
+            if symbol and scrip:
+                out[symbol] = (scrip, str(row.get("isin") or "").strip().upper(), str(row.get("company_name") or ""))
+    return out
+
+
+def bse_seed(session):
+    """Seed BSE (Akamai) cookies via the www host; failure tolerated, next call retries."""
+    try:
+        session.get("https://www.bseindia.com/corporates/historicalannualreport", timeout=30)
+    except Exception:  # noqa: BLE001, S110
+        pass
+
+
+def bse_annual_fetch_page(session, scrip, *, sleep=time.sleep):
+    """One scrip's annual-report rows: GET api.../histannreport/w?scripcode=<code> -> {Table:[{Year, PDFDownload}]}."""
+    session.headers.update({"Referer": "https://www.bseindia.com/corporates/historicalannualreport"})
+    url = f"https://api.bseindia.com/BseIndiaAPI/api/histannreport/w?scripcode={quote(str(scrip), safe='')}"
+    resp = _get(session, url, sleep=sleep, refresh=lambda: bse_seed(session))
+    try:
+        data = resp.json()
+    except Exception:  # noqa: BLE001
+        raise RuntimeError(f"histannreport non-JSON for {scrip}: {str(resp.text)[:120]}")
+    if isinstance(data, dict) and isinstance(data.get("Table"), list):
+        return data["Table"]
+    if isinstance(data, list):
+        return data
+    return []
+
+
+def _resolve_bse_pdf(pdf):
+    if not pdf or str(pdf).strip() in ("", "---"):
+        return None
+    pdf = str(pdf).strip()
+    if pdf.startswith(("http://", "https://")):
+        return pdf
+    if pdf.startswith("/"):
+        return f"https://www.bseindia.com{pdf}"
+    return pdf
+
+
+def harvest_bse_annual(session, manifest, scrip_map, *, date_from, date_to, checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep):
+    """Per-scrip BSE annual reports (API requires scripcode; rows carry Year + PDFDownload only)."""
+    checkpoint = checkpoint_dir / "bse_annual.jsonl"
+    done = load_checkpoint(checkpoint)
+    isins = {isin for _scrip, isin, _name in scrip_map.values() if isin}
+    summary = {"scrips_done": 0, "records": 0, "inserted": 0, "duplicates": 0,
+               "dropped_pre_window": 0, "dropped_post_window": 0, "failed_pages": []}
+    if session is not None and apply:
+        bse_seed(session)
+        sleep(jittered_delay(2.5))
+    symbols = sorted(scrip_map)
+    for idx, symbol in enumerate(symbols, start=1):
+        scrip, isin, company = scrip_map[symbol]
+        key = f"bse-annual-{scrip}"
+        if key in done:
+            summary["scrips_done"] += 1
+            continue
+        try:
+            items = bse_annual_fetch_page(session, scrip, sleep=sleep)
+        except Exception as exc:  # noqa: BLE001
+            summary["failed_pages"].append({"symbol": symbol, "scrip": scrip, "error": str(exc)})
+            print(f"bse_annual FAILED {symbol} ({scrip}): {exc}", flush=True)
+            return summary
+        items = items if isinstance(items, list) else []
+        records, raw, disps = [], {}, {}
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            year_text = str(item.get("Year") or "")
+            years = [int(y) for y in re.findall(r"\d{4}", year_text)]
+            if years and max(years) < date_from.year:
+                summary["dropped_pre_window"] += 1
+                continue
+            if years and min(years) > date_to.year:
+                summary["dropped_post_window"] += 1
+                continue
+            row = {k: v for k, v in item.items() if k != "PDFDownload"}
+            row.update({"symbol": symbol, "isin": isin or None, "company": company or None,
+                   "title": f"Annual Report {year_text}".strip(), "url": _resolve_bse_pdf(item.get("PDFDownload"))})
+            rec = parse_annual_report_row(row, source_system=SourceSystem.BSE)
+            if rec is None:
+                continue
+            records.append(rec)
+            raw[rec.doc_id] = {**item, "symbol": symbol, "scrip": scrip}
+            disp = disposition_for(rec, universe_isins=isins)
+            if disp:
+                disps[rec.doc_id] = disp
+        stats = manifest.upsert_discovered(records, raw_meta=raw) if (apply and manifest is not None) else None
+        if stats:
+            summary["inserted"] += stats.inserted
+            summary["duplicates"] += stats.duplicates
+            for doc_id, (status, reason) in disps.items():
+                try:
+                    manifest.mark_status(doc_id, status, filter_reason=reason)
+                except KeyError:
+                    pass
+        summary["records"] += len(records)
+        summary["scrips_done"] += 1
+        append_checkpoint(checkpoint, key, fetched=len(items), kept=len(records),
+                          inserted=stats.inserted if stats else 0,
+                          duplicates=stats.duplicates if stats else 0, total=None)
+        done.add(key)
+        if idx % 50 == 0 or idx == len(symbols):
+            print(f"bse_annual: {idx}/{len(symbols)} scrips records={summary['records']} inserted={summary['inserted']} duplicates={summary['duplicates']}", flush=True)
+    print(f"bse_annual: scrips={summary['scrips_done']} records={summary['records']} inserted={summary['inserted']} duplicates={summary['duplicates']} dropped_pre={summary['dropped_pre_window']} dropped_post={summary['dropped_post_window']} failed={summary['failed_pages']}", flush=True)
+    return summary
+
+
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
     """NSE annual-reports weekly-window path if API returns dated rows; else snapshot fallback."""
     def fetch_window(wf, wt):
@@ -1054,6 +1177,7 @@ def main(argv=None) -> int:
     ap.add_argument("--source", choices=sorted(SOURCES) + ["all"], default="all")
     ap.add_argument("--manifest", default="data/index/manifest.sqlite3")
     ap.add_argument("--universe", default="data/reference/equity_universe.csv")
+    ap.add_argument("--bse-scrip-csv", default=None, help="optional BSE scrip master CSV (symbol,bse_scrip) for bse_annual")
     ap.add_argument("--from-date", default="2020-01-01")
     ap.add_argument("--to-date", default="2026-12-28")
     ap.add_argument("--max-pages", type=int, default=5)
@@ -1133,6 +1257,18 @@ def main(argv=None) -> int:
         if name == "nse_annual_api":
             universe_map = load_universe_map(Path(args.universe))
             summary = harvest_nse_annual(session, manifest, universe_map,
+                                         date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
+                                         apply=args.apply)
+            results[name] = summary
+            continue
+        if name == "bse_annual":
+            scrip_map = load_scrip_map(Path(args.universe), Path(args.bse_scrip_csv) if args.bse_scrip_csv else None)
+            if not scrip_map:
+                msg = "no BSE scrip map (universe bse_scrip blank and no --bse-scrip-csv supplied)"
+                print(f"bse_annual BLOCKED: {msg}", flush=True)
+                results[name] = {"blocked": msg, "examples": {"RELIANCE": "500325"}}
+                continue
+            summary = harvest_bse_annual(session, manifest, scrip_map,
                                          date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
                                          apply=args.apply)
             results[name] = summary
