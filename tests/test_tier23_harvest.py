@@ -164,6 +164,16 @@ def test_sebi_fragment_parsing():
     assert rec.title == "In the matter of Majestic Overseas Limited"
 
 
+def test_sebi_fragment_nested_pdf_link_row():
+    # Live pattern (smid=6): anchor text contains <br/> + nested PDF <a>.
+    from nse_rag.tier23_harvest import parse_sebi_listing_fragment
+    frag = ("<tr><td>Nov 25, 2026</td><td><a href='https://www.sebi.gov.in/enforcement/orders/nov-2026/acme_105858.html' "
+            "target=\"_blank\" title=\"Acme order\" class='points'>Acme order<br/>"
+            "<a href='https://www.sebi.gov.in/sebi_data/attachdocs/1.pdf'>PDF</a></a></td></tr>")
+    rows, _, _ = parse_sebi_listing_fragment(frag)
+    assert len(rows) == 1 and rows[0]["link_text"].startswith("Acme order")
+
+
 def test_sebi_fragment_empty():
     from nse_rag.tier23_harvest import parse_sebi_listing_fragment
     rows, tp, tr = parse_sebi_listing_fragment("<p>no rows</p>")
@@ -186,6 +196,7 @@ def test_sebi_adapter_checkpoint_and_idempotence(tmp_path, monkeypatch):
         return "<input type='hidden' name='totalpage' value=1 />"
     monkeypatch.setattr(ht, "sebi_fetch_page", fake_fetch)
     monkeypatch.setattr(ht, "SEBI_CATEGORIES", {1: "Orders of SAT"})
+    monkeypatch.setattr(ht, "SEBI_PRE_BACKUP", tmp_path / "bak-pre-sebi")
     ck = tmp_path / "ck"
     summary = ht.harvest_sebi_orders(None, manifest, set(), checkpoint_dir=ck, apply=True, sleep=lambda s: None, max_pages=1)
     assert summary["inserted"] == 2

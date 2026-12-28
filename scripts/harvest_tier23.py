@@ -221,7 +221,11 @@ def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep):
     last = None
     for attempt in range(4):
         try:
-            resp = session.post(SEBI_API, data=data, timeout=30)
+            resp = session.post(SEBI_API, data=data, timeout=30, headers={
+                "Referer": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=1&src=HomeAction",
+                "Origin": "https://www.sebi.gov.in",
+                "Content-Type": "application/x-www-form-urlencoded",
+            })
             if resp.status_code in (429, 500, 502, 503, 504):
                 raise RuntimeError(f"HTTP {resp.status_code}")
             resp.raise_for_status()

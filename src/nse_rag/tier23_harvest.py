@@ -362,7 +362,7 @@ def parse_link(link: dict, *, doc_type: DocType, source_system: SourceSystem, ti
 
 # SEBI listing (getnewslistinfo.jsp) row parser ---------------------------
 _SEBI_ROW_RE = re.compile(
-    r"<td>\s*([^<]+?)\s*</td>\s*<td>\s*<a href=[\"']([^\"']+)[\"'][^>]*?(?:title=[\"']([^\"']*)[\"'])?[^>]*>([^<]*)</a>",
+    r"<td>\s*([^<]+?)\s*</td>\s*<td>\s*<a href=[\"']([^\"']+)[\"'][^>]*?(?:title=[\"']([^\"']*)[\"'])?[^>]*>((?:[^<]|<[^>]*>)*?)</a>",
     re.IGNORECASE,
 )
 _SEBI_TOTAL_RE = re.compile(r'name=.totalpage. value=(\d+)')
@@ -380,7 +380,7 @@ def parse_sebi_listing_fragment(fragment: str) -> tuple[list[dict], int | None, 
     for m in _SEBI_ROW_RE.finditer(fragment or ""):
         rows.append({"date_text": " ".join(m.group(1).split()),
                      "url": m.group(2), "title_attr": m.group(3) or "",
-                     "link_text": " ".join(m.group(4).split())})
+                     "link_text": " ".join(re.sub(r"<[^>]*>", " ", m.group(4)).split())})
     total_pages = None
     m = _SEBI_TOTAL_RE.search(fragment or "")
     if m:
