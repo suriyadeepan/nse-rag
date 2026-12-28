@@ -24,3 +24,12 @@
 - They now also go to Gemma for a relevance judgement. `identity_unresolved` stays in the recorded reason, so audit can separate them.
 - Gemma failure or weak output still = REVIEW (fail closed). Never auto-DROP for unmatched name.
 - Rule added to spec (`docs/feat/F10.1...`) and these docs. Not yet re-run: the 490 identity-REVIEW rows from the first week run still need a Gemma pass. Say go to run it.
+
+## 2026-12-29 — Run 2: Gemma pass on 490 name-mismatch Tier 2 rows
+- Code change: unmatched Tier 2 issuer now returns GEMMA bucket with reason `ambiguous:identity_unresolved` (was identity-REVIEW parked). Gemma filter_reason keeps `:identity_unresolved` suffix.
+- Backup before run 2: `manifest.sqlite3.bak-f101-pre-gemma-identity`.
+- Run 2 (tmux + caffeinate): eligible 777, Gemma calls 490 new (+128 skipped already-classified), errors 0, avg ~1.2s, max 3.6s.
+- Of 490: KEEP 194, DROP 18, REVIEW 278 (212 generic_press_release + 66 credit_rating_action low-evidence).
+- New candidate total: Tier 1 = 287, Tier 2 = 232 (38 matched + 194), Tier 3 = 20. **Total KEEP = 539.**
+- REVIEW now: Tier 1 = 11, Tier 2 = 278, Tier 3 = 4 (total 293). F001 still 7,548 (see audit).
+- Tests after change: 201 passed. Branch only — user said do not merge.

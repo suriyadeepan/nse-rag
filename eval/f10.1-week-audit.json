@@ -4,22 +4,16 @@
     "2026-12-29"
   ],
   "apply": true,
-  "eligible": 1054,
+  "eligible": 777,
   "deterministic": {
-    "GEMMA": 321,
-    "IDENTITY_REVIEW": 490,
-    "KEEP": 217,
-    "DROP": 26
+    "GEMMA": 618,
+    "KEEP": 159
   },
   "reasons": {
-    "ambiguous": 321,
-    "identity_unresolved": 490,
-    "tier2_identity_matched": 37,
-    "hard_keep": 169,
-    "non_pdf_url": 26,
-    "tier3_offer": 11
+    "ambiguous": 618,
+    "hard_keep": 159
   },
-  "gemma_queue": 321,
+  "gemma_queue": 618,
   "supersession_pairs": {},
   "undated_by_tier": {
     "tier1": 3,
@@ -27,31 +21,6 @@
     "tier3": 261
   },
   "before": {
-    "tier1|downloaded": 1,
-    "tier1|queued_download": 502,
-    "tier1|skipped_dup": 16,
-    "tier1|skipped_noise": 2187,
-    "tier2|discovered": 35,
-    "tier2|needs_review": 493,
-    "tier2|skipped_noise": 241,
-    "tier3|discovered": 24
-  },
-  "pail_preflight": {
-    "model_list_ok": true,
-    "model": "gemma-4-e4b-it-ud-q4_k_xl"
-  },
-  "gemma": {
-    "review": 15,
-    "keep": 128,
-    "drop": 178
-  },
-  "gemma_stats": {
-    "latency_ms_total": 462943.11558897607,
-    "latency_ms_max": 2566.08383404091,
-    "calls": 321,
-    "errors": 6
-  },
-  "after": {
     "tier1|downloaded": 1,
     "tier1|needs_review": 11,
     "tier1|queued_download": 287,
@@ -63,9 +32,36 @@
     "tier3|needs_review": 4,
     "tier3|queued_download": 20
   },
+  "pail_preflight": {
+    "model_list_ok": true,
+    "model": "gemma-4-e4b-it-ud-q4_k_xl"
+  },
+  "gemma": {
+    "review": 278,
+    "drop": 18,
+    "keep": 194,
+    "skipped_already_classified": 128
+  },
+  "gemma_stats": {
+    "latency_ms_total": 578869.0149553586,
+    "latency_ms_max": 3647.5358339957893,
+    "calls": 490
+  },
+  "after": {
+    "tier1|downloaded": 1,
+    "tier1|needs_review": 11,
+    "tier1|queued_download": 287,
+    "tier1|skipped_dup": 16,
+    "tier1|skipped_noise": 2391,
+    "tier2|needs_review": 278,
+    "tier2|queued_download": 232,
+    "tier2|skipped_noise": 259,
+    "tier3|needs_review": 4,
+    "tier3|queued_download": 20
+  },
   "f001_indexed_before": 7548,
   "f001_indexed_after": 7548,
-  "deterministic_keep_candidates": 217,
+  "deterministic_keep_candidates": 159,
   "avg_chunks_per_indexed_doc": 4.7310545839957605,
-  "projected_chunks_estimate": 1027
+  "projected_chunks_estimate": 752
 }
