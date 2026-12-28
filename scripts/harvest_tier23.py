@@ -54,7 +54,6 @@ SOURCES = {
     "bse_annual": ("https://www.bseindia.com/corporates/historicalannualreport", SourceSystem.BSE, DocType.ANNUAL_REPORT),
     "sebi_orders": ("https://www.sebi.gov.in/enforcement/orders.html", SourceSystem.SEBI, DocType.SEBI_ORDER),
     "sebi_circulars": ("https://www.sebi.gov.in/legal/master-circulars.html", SourceSystem.SEBI, DocType.SEBI_CIRCULAR),
-    "sebi_rhp": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=12&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
     "sebi_buyback": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=22&smid=18&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
     "sebi_drhp": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=10&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
     "sebi_rhp": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),

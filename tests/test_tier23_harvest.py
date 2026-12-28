@@ -234,6 +234,7 @@ def test_sebi_generic_listing_row_and_harvest(tmp_path, monkeypatch):
     from pathlib import Path as _P
     sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
     import harvest_tier23 as ht
+
     from nse_rag.tier23_harvest import parse_sebi_listing_row
 
     frag = ("<tr><td>Dec 24, 2026</td><td><a href='https://www.sebi.gov.in/filings/public-issues/dec-2026/acme-prospectus_106491.html' "
