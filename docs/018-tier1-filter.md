@@ -4,3 +4,13 @@
 - F09.5 merged via PR #15 (merge commit 7020506). T005 of F09.5 closed by the merge.
 - User approved all three recommendations: merge F09.5 first; add `DocType.UNKNOWN` (A018.1); hard-drop only loss-of-share-certificates + newspaper ads now, sample-check other buckets first (A018.2).
 - Reset of real manifest statuses stays approval-gated after dry-run (A018.3). ~90K target is a guide; 1M chunks hard (A018.4).
+
+## 2026-12-28 — T001–T004 done; T005 evidence (backup + simulation + dry-run)
+- T001: `DocType.UNKNOWN` added; NSE/BSE/RSS parsers no longer default unmapped filings to Reg 30; triage rule 5 bypass (stored Tier 1 type queued free) removed — unmapped + no materiality keyword → `skipped_noise/non_material_update`, doc_type `unknown`. Tests: unmapped parse, stored-reg30 bypass regression.
+- T002: needles `loss of share certificate(s)`, `newspaper advertisement(s)` added; `_matches` whitespace-normalizes both sides. Tests use real title shapes incl. double-space.
+- T003: audit groups Reg 30 noise by normalized `title` (not `category`); per-type URL validity; chunk cap 2M → 1M (F09.6 hard budget).
+- T004: `IS_TESTING=1 uv run pytest -q` → 144 passed. Ruff clean on new files; pre-existing findings in legacy files untouched.
+- Bucket sample-check (live manifest, read-only): `Updates` 44,253 (11% materiality-hit in category+title), `General Updates` 31,470 (10%), `Press Release` 21,080 (12%), `Shareholders meeting` 19,376 (0.4%), SEBI Depositories Certificate 20,244 (0% — drops via rule 5, no new needle needed), `Outcome of Board Meeting` 23,849 (4% hit but stays queued: mapped Tier 1 by category needle; content is in the PDF — unresolved for F09.7), Takeover disclosures 11,012 (86% hit on "acquisition" — unresolved for F09.7). Non-Reg30: investor_presentation top title "Analysts/Institutional Investor Meet/Con. Call Updates" 49,276 (mostly schedule-of-meet notices by category sample) and transcript same title 11,930 — mapping pollution flagged for F09.7, not changed here (A018.2 sample-first rule).
+- Exact simulation of new triage over all 778,979 queued+noise Tier 1 rows (read-only, no writes): queued 449,251 → **210,621** (reg30 92,633; financial_result 39,177; investor_presentation 64,946; transcript 13,865). Top new drop reasons: outside_universe 212,324 (unchanged), non_material_update 192,925, newspaper publication 42,688, loss of share certificate 40,487. Projected chunks ≈2.13M > 1M cap → selection plan needed in F09.7 (A018.4: no forced drops).
+- Backup: `data/index/manifest.sqlite3.bak-f096` (1.5GB copy). Dry-run tool `scripts/retriage_manifest.py` (default dry-run, tests green): eligible = queued+noise Tier 1 only.
+- GATE: real reset + re-triage waits for operator approval of the dry-run counts.
