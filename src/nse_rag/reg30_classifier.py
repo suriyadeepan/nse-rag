@@ -89,6 +89,8 @@ class ClassifierInput:
     evidence_fields: tuple[str, ...]
     input_sha256: str
     sufficient: bool
+    tier: str | None = None
+    doc_type: str | None = None
 
 
 def _clean(value: Any) -> str | None:
@@ -119,6 +121,8 @@ def build_classifier_input(rec: DocumentMetadata, raw_meta: dict) -> ClassifierI
         fields["category"] or fields["voice_summary"] or len(rec.title.strip()) >= 10
     )
     return ClassifierInput(
+        tier=rec.tier or "tier1",
+        doc_type=rec.doc_type.value,
         doc_id=rec.doc_id,
         title=fields["title"],
         category=fields["category"],
@@ -173,9 +177,47 @@ SYSTEM_PROMPT = (
 )
 
 
+TIER2_SYSTEM_PROMPT = (
+    "You classify credit-rating rationale metadata by investor materiality. "
+    "KEEP only real rating actions on a named issuer (upgrade, downgrade, "
+    "revision, assignment with a stated rating). DROP issuer-not-cooperating "
+    "boilerplate and pure admin notices. Choose REVIEW when the title is "
+    "generic, truncated, or names no issuer/event. Never invent facts. "
+    'Reply with JSON only: {"decision": "KEEP|DROP|REVIEW", '
+    '"category": "<snake_case category>", "materiality": "HIGH|MEDIUM|LOW", '
+    '"reason": "<short evidence-based reason>", "confidence": 0.0-1.0}. '
+    "Categories: material_order_win, mna_deal, leadership_exit, "
+    "capex_commissioning, credit_rating_action, regulatory_enforcement, "
+    "routine_admin, trading_window, newspaper_advertisement, esop_routine, "
+    "compliance_certificate, ballot_or_meeting, routine_appointment, "
+    "generic_press_release, other, uncertain."
+)
+TIER3_SYSTEM_PROMPT = (
+    "You classify SEBI/exchange Tier 3 document metadata by investor "
+    "materiality. KEEP enforcement orders, circulars, buybacks and offer "
+    "documents that name a party/issuer and a concrete action. DROP pure "
+    "admin/listing notices with no action. Choose REVIEW when the title is "
+    "generic or the action cannot be established from metadata alone. "
+    "Never invent facts. "
+    'Reply with JSON only: {"decision": "KEEP|DROP|REVIEW", '
+    '"category": "<snake_case category>", "materiality": "HIGH|MEDIUM|LOW", '
+    '"reason": "<short evidence-based reason>", "confidence": 0.0-1.0}. '
+    "Categories: material_order_win, mna_deal, leadership_exit, "
+    "capex_commissioning, credit_rating_action, regulatory_enforcement, "
+    "routine_admin, trading_window, newspaper_advertisement, esop_routine, "
+    "compliance_certificate, ballot_or_meeting, routine_appointment, "
+    "generic_press_release, other, uncertain."
+)
+
+
 def build_prompt(inp: ClassifierInput) -> str:
+    heading = "Classify this Regulation 30 announcement."
+    if inp.tier == "tier2":
+        heading = "Classify this Tier 2 credit-rating document."
+    elif inp.tier == "tier3":
+        heading = "Classify this Tier 3 SEBI/exchange document."
     lines = [
-        "Classify this Regulation 30 announcement.",
+        heading,
         "",
         "<<<ANNOUNCEMENT>>>",
         "company: " + (inp.company_name or "unknown"),
@@ -183,6 +225,10 @@ def build_prompt(inp: ClassifierInput) -> str:
         "filing_date: " + (inp.filing_date or "unknown"),
         "title: " + inp.title,
     ]
+    if inp.tier:
+        lines.append("tier: " + inp.tier)
+    if inp.doc_type:
+        lines.append("doc_type: " + inp.doc_type)
     if inp.category:
         lines.append("category: " + inp.category)
     if inp.description:
@@ -311,7 +357,7 @@ class PailReg30Classifier:
             "llm_infer",
             {
                 "model": self.model_name,
-                "system": SYSTEM_PROMPT,
+                "system": TIER2_SYSTEM_PROMPT if inp.tier == "tier2" else (TIER3_SYSTEM_PROMPT if inp.tier == "tier3" else SYSTEM_PROMPT),
                 "prompt": build_prompt(inp),
                 "temperature": 0.0,
                 "max_tokens": self.max_tokens,
