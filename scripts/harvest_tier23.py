@@ -34,6 +34,7 @@ from nse_rag.tier23_harvest import (
     parse_offer_row,
     parse_rating_row,
     parse_sebi_listing_fragment,
+    parse_sebi_listing_row,
     parse_sebi_order_row,
     parse_sebi_row,
     run_windows,
@@ -55,6 +56,10 @@ SOURCES = {
     "sebi_circulars": ("https://www.sebi.gov.in/legal/master-circulars.html", SourceSystem.SEBI, DocType.SEBI_CIRCULAR),
     "sebi_rhp": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=12&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
     "sebi_buyback": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=22&smid=18&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
+    "sebi_drhp": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=10&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
+    "sebi_rhp": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
+    "sebi_final_offer": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=12&src=HomeAction", SourceSystem.SEBI, DocType.IPO_OFFER_DOC),
+    "sebi_other_docs": ("https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=78&src=HomeAction", SourceSystem.SEBI, DocType.SPECIAL_SITUATION),
     "bse_qip": ("https://beta.bseindia.com/corporates/qip.aspx", SourceSystem.BSE, DocType.SPECIAL_SITUATION),
     "bse_soa": ("https://beta.bseindia.com/corporates/soa.aspx", SourceSystem.BSE, DocType.SPECIAL_SITUATION),
 }
@@ -210,21 +215,21 @@ SEBI_CATEGORIES = {
 SEBI_PRE_BACKUP = Path("data/index/manifest.sqlite3.bak-f098-pre-sebi-orders")
 
 
-def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep, date_from=None, date_to=None):
+def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep, date_from=None, date_to=None, sid=2, ssid=9):
     data = {
         "nextValue": str(page_index), "next": "n", "search": "",
         "fromDate": date_from.strftime("%d-%m-%Y") if date_from else "",
         "toDate": date_to.strftime("%d-%m-%Y") if date_to else "",
         "fromYear": "", "toYear": "",
-        "deptId": "", "sid": "2", "ssid": "9", "smid": str(smid),
-        "ssidhidden": "9", "intmid": "-1", "sText": "", "ssText": "", "smText": "",
+        "deptId": "", "sid": str(sid), "ssid": str(ssid), "smid": str(smid),
+        "ssidhidden": str(ssid), "intmid": "-1", "sText": "", "ssText": "", "smText": "",
         "doDirect": str(page_index),
     }
     last = None
     for attempt in range(4):
         try:
             resp = session.post(SEBI_API, data=data, timeout=30, headers={
-                "Referer": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=1&src=HomeAction",
+                "Referer": f"https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid={sid}&ssid={ssid}&smid={smid}&src=HomeAction",
                 "Origin": "https://www.sebi.gov.in",
                 "Content-Type": "application/x-www-form-urlencoded",
             })
@@ -237,7 +242,7 @@ def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep, da
             last = exc
             if attempt < 3:
                 sleep(jittered_delay(float(2**attempt), jitter=0.0))
-    raise RuntimeError(f"SEBI page smid={smid} p={page_index} failed: {last}")
+    raise RuntimeError(f"SEBI page sid={sid} ssid={ssid} smid={smid} p={page_index} failed: {last}")
 
 
 def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pages=None,
@@ -340,6 +345,91 @@ def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pa
     return summary
 
 
+# SEBI public issues + buybacks (same getnewslistinfo API, sid=3).
+# Portal labels (live-verified 2026-12-28): smid=10 DRHP, 11 RHP w/ ROC,
+# 12 Final Offer Docs w/ ROC, 78 Other Documents; buyback sid=3/ssid=22/smid=18.
+SEBI_GENERIC_LISTINGS = {
+    "sebi_drhp": {"sid": 3, "ssid": 15, "smid": 10, "label": "Draft Offer Documents filed with SEBI", "kind": "drhp", "doc_type": DocType.IPO_OFFER_DOC},
+    "sebi_rhp": {"sid": 3, "ssid": 15, "smid": 11, "label": "Red Herring Documents filed with ROC", "kind": "rhp", "doc_type": DocType.IPO_OFFER_DOC},
+    "sebi_final_offer": {"sid": 3, "ssid": 15, "smid": 12, "label": "Final Offer Documents filed with ROC", "kind": "final_offer", "doc_type": DocType.IPO_OFFER_DOC},
+    "sebi_other_docs": {"sid": 3, "ssid": 15, "smid": 78, "label": "Other Documents", "kind": "other_doc", "doc_type": DocType.SPECIAL_SITUATION},
+    "sebi_buyback": {"sid": 3, "ssid": 22, "smid": 18, "label": "Buyback Letters of Offer", "kind": "buyback", "doc_type": DocType.SPECIAL_SITUATION},
+}
+
+
+def harvest_sebi_generic(session, manifest, universe_isins, listing_key, cfg, *, date_from=None,
+                         date_to=None, checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep) -> dict:
+    tag = f"{date_from.isoformat()}_{date_to.isoformat()}" if date_from else "open"
+    checkpoint = checkpoint_dir / f"sebi_{listing_key}_{tag}.jsonl"
+    done = load_checkpoint(checkpoint)
+    known_total = None
+    if checkpoint.exists():
+        for line in checkpoint.read_text(encoding="utf-8").splitlines():
+            try:
+                e = json.loads(line)
+                if e.get("total_pages"):
+                    known_total = int(e["total_pages"])
+            except Exception:  # noqa: BLE001, S112
+                continue
+    cat = {"label": cfg["label"], "pages_done": 0, "records": 0, "dropped_pre_window": 0, "failed_pages": []}
+    total_pages = known_total
+    page = 0
+    while True:
+        key = f"{listing_key}:p{page}"
+        if key in done:
+            page += 1
+            if total_pages is not None and page >= total_pages:
+                break
+            continue
+        try:
+            fragment = sebi_fetch_page(session, cfg["smid"], page, sleep=sleep,
+                                       date_from=date_from, date_to=date_to,
+                                       sid=cfg["sid"], ssid=cfg["ssid"])
+        except Exception as exc:  # noqa: BLE001
+            cat["failed_pages"].append({"page": page, "error": str(exc)})
+            break
+        rows, tp, tr = parse_sebi_listing_fragment(fragment)
+        if tp:
+            total_pages = tp
+        cat["total_pages"] = total_pages
+        cat["total_records_reported"] = tr
+        records, raw, disps = [], {}, {}
+        for row in rows:
+            rec = parse_sebi_listing_row(row, kind=cfg["kind"], category_label=cfg["label"],
+                                         doc_type=cfg["doc_type"], source_system=SourceSystem.SEBI)
+            if rec is None:
+                continue
+            if date_from is not None and rec.filing_date is not None and rec.filing_date < date_from:
+                cat["dropped_pre_window"] += 1
+                continue
+            records.append(rec)
+            raw[rec.doc_id] = row
+            disp = disposition_for(rec, universe_isins=universe_isins)
+            if disp:
+                disps[rec.doc_id] = disp
+        stats = manifest.upsert_discovered(records, raw_meta=raw) if (apply and manifest is not None) else None
+        if stats:
+            for doc_id, (status, reason) in disps.items():
+                try:
+                    manifest.mark_status(doc_id, status, filter_reason=reason)
+                except KeyError:
+                    pass
+        append_checkpoint(checkpoint, key, fetched=len(records),
+                          inserted=stats.inserted if stats else 0,
+                          duplicates=stats.duplicates if stats else 0,
+                          total_pages=total_pages, total_records=tr)
+        done.add(key)
+        cat["pages_done"] += 1
+        cat["records"] += len(records)
+        page += 1
+        if total_pages is not None and page >= total_pages:
+            break
+        if not rows:
+            break
+    print(f"{listing_key}: pages={cat['pages_done']} records={cat['records']} total={cat.get('total_records_reported')} failed={cat['failed_pages']}", flush=True)
+    return cat
+
+
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
     """NSE annual-reports weekly-window path if API returns dated rows; else snapshot fallback."""
     def fetch_window(wf, wt):
@@ -377,7 +467,7 @@ def main(argv=None) -> int:
     ap.add_argument("--source", choices=sorted(SOURCES) + ["all"], default="all")
     ap.add_argument("--manifest", default="data/index/manifest.sqlite3")
     ap.add_argument("--universe", default="data/reference/equity_universe.csv")
-    ap.add_argument("--from-date", default="2022-01-01")
+    ap.add_argument("--from-date", default="2020-01-01")
     ap.add_argument("--to-date", default="2026-12-28")
     ap.add_argument("--max-pages", type=int, default=5)
     ap.add_argument("--smids", default="", help="SEBI order categories, comma list; empty = all")
@@ -407,6 +497,16 @@ def main(argv=None) -> int:
     for name in names:
         url = SOURCES[name][0]
         print(f"harvest {name} ...", flush=True)
+        if name in SEBI_GENERIC_LISTINGS:
+            cfg = SEBI_GENERIC_LISTINGS[name]
+            if args.apply and manifest is not None and not SEBI_PRE_BACKUP.exists():
+                shutil.copy2(manifest.path, SEBI_PRE_BACKUP)
+                print(f"backup written: {SEBI_PRE_BACKUP}", flush=True)
+            results[name] = harvest_sebi_generic(
+                session, manifest, universe_isins, name, cfg,
+                date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
+                apply=args.apply)
+            continue
         if name == "sebi_orders":
             smids = None
             if args.smids:

@@ -401,3 +401,15 @@ def parse_sebi_order_row(row: dict, *, category_label: str) -> DocumentMetadata 
     doc_id = f"sebi-order:{sid}" if sid else f"sebi-order:{url or norm_text(title)[:80]}"
     return _make(doc_id, DocType.SEBI_ORDER, SourceSystem.SEBI, "tier3", title,
                  filing_date=row.get("date_text"), category=category_label, url=url)
+
+
+def parse_sebi_listing_row(row: dict, *, kind: str, category_label: str,
+                           doc_type: DocType, source_system: SourceSystem) -> DocumentMetadata | None:
+    """One generic SEBI listing row -> record (stable id from detail URL suffix)."""
+    url = row.get("url") or ""
+    m = re.search(r"_(\d+)\.html$", url.split("?")[0])
+    sid = m.group(1) if m else None
+    title = row.get("link_text") or row.get("title_attr") or "SEBI document"
+    doc_id = f"sebi-{kind}:{sid}" if sid else f"sebi-{kind}:{url or norm_text(title)[:80]}"
+    return _make(doc_id, doc_type, source_system, "tier3", title,
+                 filing_date=row.get("date_text"), category=category_label, url=url)

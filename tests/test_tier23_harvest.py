@@ -227,3 +227,32 @@ def test_sebi_adapter_date_from_filter(tmp_path, monkeypatch):
     assert summary["inserted"] == 0
     assert summary["categories"]["1"]["dropped_pre_window"] == 2
     manifest.close()
+
+
+def test_sebi_generic_listing_row_and_harvest(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+    from nse_rag.tier23_harvest import parse_sebi_listing_row
+
+    frag = ("<tr><td>Dec 24, 2026</td><td><a href='https://www.sebi.gov.in/filings/public-issues/dec-2026/acme-prospectus_106491.html' "
+            "title='Acme Prospectus'>Acme Prospectus</a></td></tr>")
+    from nse_rag.tier23_harvest import parse_sebi_listing_fragment
+    rows, _, _ = parse_sebi_listing_fragment(frag)
+    rec = parse_sebi_listing_row(rows[0], kind="rhp", category_label="Red Herring Documents filed with ROC",
+                                 doc_type=DocType.IPO_OFFER_DOC, source_system=SourceSystem.SEBI)
+    assert rec.doc_id == "sebi-rhp:106491" and rec.filing_date.isoformat() == "2026-12-24"
+    assert rec.doc_type is DocType.IPO_OFFER_DOC and rec.tier == "tier3"
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    def _fake(s_, smid, pg, *, sleep, date_from=None, date_to=None, sid=2, ssid=9):
+        return frag if pg == 0 else "<input type='hidden' name='totalpage' value=1 />"
+    monkeypatch.setattr(ht, "sebi_fetch_page", _fake)
+    cfg = {"sid": 3, "ssid": 15, "smid": 11, "label": "RHP", "kind": "rhp", "doc_type": DocType.IPO_OFFER_DOC}
+    summary = ht.harvest_sebi_generic(None, manifest, set(), "sebi_rhp", cfg,
+                                      date_from=date(2020, 1, 1), date_to=date(2026, 12, 28),
+                                      checkpoint_dir=tmp_path / "ck", apply=True, sleep=lambda s: None)
+    assert summary["records"] == 1 and summary["failed_pages"] == []
+    assert manifest.get("sebi-rhp:106491")["doc_type"] == "ipo_offer_doc"
+    manifest.close()
