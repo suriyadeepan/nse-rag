@@ -1,0 +1,4 @@
+Mon Dec 28 08:46:26 IST 2026
+classification stats: {'latency_ms_total': 20735.021500382572, 'latency_ms_max': 1432.2775839827955}
+reg30 classification counts: {'skipped_hard_keep': 20, 'drop': 6, 'review': 10, 'keep': 3}
+Mon Dec 28 08:46:52 IST 2026

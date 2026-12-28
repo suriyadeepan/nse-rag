@@ -443,6 +443,7 @@ def run_classification(
     ambiguous_only: bool = False,
     triage_config: TriageConfig | None = None,
     stats: dict | None = None,
+    doc_ids: set[str] | None = None,
 ) -> dict[str, int]:
     """Classify queued reg30_event rows only (R001); idempotent/resumable.
 
@@ -453,6 +454,8 @@ def run_classification(
     counts: dict[str, int] = {}
     processed = 0
     for rec in manifest.records_by_status(IngestStatus.QUEUED_DOWNLOAD):
+        if doc_ids is not None and rec.doc_id not in doc_ids:
+            continue
         if rec.doc_type is not DocType.REG30_EVENT:
             continue
         if ambiguous_only and not is_ambiguous_reg30(rec, triage_config):
@@ -541,6 +544,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list-models", action="store_true")
     parser.add_argument("--disposition", choices=("promote", "drop"), default=None)
     parser.add_argument("--doc-id", default=None)
+    parser.add_argument("--doc-ids", type=Path, default=None, help="F09.7: file with one doc_id per line; classify only these")
     args = parser.parse_args(argv)
     classifier = PailReg30Classifier()
     if args.list_models:
@@ -553,6 +557,9 @@ def main(argv: list[str] | None = None) -> int:
             status = apply_disposition(manifest, args.doc_id, args.disposition)
             print("disposition:", args.doc_id, "->", status.value)
             return 0
+        doc_ids = None
+        if args.doc_ids:
+            doc_ids = {ln.strip() for ln in args.doc_ids.read_text().splitlines() if ln.strip() and not ln.startswith('#')}
         stats: dict = {}
         counts = run_classification(
             manifest,
@@ -563,6 +570,7 @@ def main(argv: list[str] | None = None) -> int:
             ambiguous_only=args.ambiguous_only,
             triage_config=TriageConfig.from_file(Path("config/tier1_filters.json")) if args.ambiguous_only else None,
             stats=stats,
+            doc_ids=doc_ids,
         )
         if stats:
             print("classification stats:", stats)

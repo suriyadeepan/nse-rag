@@ -1,0 +1,906 @@
+{
+  "seed": 20261228,
+  "count": 100,
+  "rows": [
+    {
+      "doc_id": "nse:106124224",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Indiamart Intermesh Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/INDIAMART_24012025184338_Transcript_Earning_Call.pdf",
+      "filing_date": "2025-01-24",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5026035",
+      "doc_type": "transcript",
+      "title": "Transcript of Analysts/Institutional Investor Meet/Con. Call",
+      "category": "CG Power and Industrial Solutions Limited has informed the Exchange about Transcript of Analysts/Institutional Investor Meet/Con. Call held on 02nd May, 2022",
+      "source_url": "https://nsearchives.nseindia.in/corporate/CGPOWER_06052022174133_IntimationoftranscriptoftheInvestorcallQ42122.pdf",
+      "filing_date": "2022-05-06",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106157299",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Kriti Industries (India) Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/KRITI_20022025181719_KIIL_Q3FY25.pdf",
+      "filing_date": "2025-02-20",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5091328",
+      "doc_type": "transcript",
+      "title": "Transcript of Analysts/Institutional Investor Meet/Con. Call",
+      "category": "Precision Camshafts Limited has informed the Exchange about Transcript of Analysts/Institutional Investor Meet/Con. Call held on Monday, 12th September 2022.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/PRECAM_15092022153751_BSESIGNED.pdf",
+      "filing_date": "2022-09-15",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106867856",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "SS Retail Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/SSRETAIL_20112026213852_InvestorCallTranscript16112026.pdf",
+      "filing_date": "2026-11-20",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105749655",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "PB Fintech Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/POLICYBZR_06022024235500_TranscriptsofEarningsCallPBFintech.pdf",
+      "filing_date": "2024-02-06",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106312090",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Polycab India Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/POLYCAB_25072025164059_Intimation_of_Earnings_Call_Transcript.pdf",
+      "filing_date": "2025-07-25",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106049766",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "MPS Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/MPSLTD_07112024222501_Transcript_of_Earning_Call.pdf",
+      "filing_date": "2024-11-07",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106316094",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Huhtamaki India Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/HUHTAMAKI_29072025175129_HIL_InvestorCallTranscript_29July25.pdf",
+      "filing_date": "2025-07-29",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106847217",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "We enclose herewith the transcript of the Earnings Conference Call held on October 30, 2026 with Investors in connection with the Unaudited Financial Results (Standalone and Consolidated) for the second quarter and half year ended September 30, 2026.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/GULFOILLUB_05112026153944_Transcript05102026.pdf",
+      "filing_date": "2026-11-05",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106153218",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "India Pesticides Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/IPL_15022025145820_Transcript_of_the_Earnings_Call.pdf",
+      "filing_date": "2025-02-15",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106448854",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Belrise Industries Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/BELRISE_18112025171132_BELRISE_Transcript_of_earnings_call_12112025.pdf",
+      "filing_date": "2025-11-18",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5107164",
+      "doc_type": "transcript",
+      "title": "Transcript of Analysts/Institutional Investor Meet/Con. Call",
+      "category": "Ganesh Housing Corporation Limited has informed the Exchange about the Transcript of Q2 FY23 Earnings Call pertaining to the Unaudited Financial Results of the Company for the quarter and half year ended September 30, 2022",
+      "source_url": "https://nsearchives.nseindia.in/corporate/GANESHHOUC_20102022185430_SEREG30TRANSCRIPT20102022.pdf",
+      "filing_date": "2022-10-20",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5078278",
+      "doc_type": "transcript",
+      "title": "General updates",
+      "category": "Oracle Financial Services Software Limited has informed the Exchange about the transcript of the 33rd Annual General Meeting (AGM) of the Company held on Wednesday, August 3, 2022 at 5.00 P.M.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/OFSS_16082022151315_OFSSLettertoSETranscriptAGM2022.pdf",
+      "filing_date": "2022-08-16",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105882429",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Kilitch Drugs (India) Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/KILITCH_14062024120439_SubmissionOfTranscriptToSE.pdf",
+      "filing_date": "2024-06-14",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105597584",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "REC Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/RECLTD_23082023164514_DSCBSENSEtranscript23082023.pdf",
+      "filing_date": "2023-08-23",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106856910",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Isgec Heavy Engineering Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ISGEC_12112026165712_Signed_Intimation_Transcript_12112026.pdf",
+      "filing_date": "2026-11-12",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5022176",
+      "doc_type": "transcript",
+      "title": "General updates",
+      "category": "L&T Technology Services Limited has informed the Exchange about Transcript of Earnings Conference Call for quarter and year ended March 31, 2022",
+      "source_url": "https://nsearchives.nseindia.in/corporate/LTTS_26042022180830_Intimation_Q4FY22_Transcript.pdf",
+      "filing_date": "2022-04-26",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106155227",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Kirloskar Oil Engines Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/KIRLOSENG_18022025145457_SE_Transcript_18Feb25.pdf",
+      "filing_date": "2025-02-18",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106036257",
+      "doc_type": "transcript",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Netweb Technologies India Limited has informed the Exchange about Transcript",
+      "source_url": "https://nsearchives.nseindia.in/corporate/NETWEB_26102024210315_Transcript_Earning_Call.pdf",
+      "filing_date": "2024-10-26",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106036509",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Sandhar Technologies Limited has informed the Exchange about Schedule of meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/SANDHAR_28102024104437_STL_Conference_Call_Intimation_11November2024.pdf",
+      "filing_date": "2024-10-28",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106657578",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Ganesh Benzoplast Limited has informed the Exchange about Link of Recording",
+      "source_url": "https://nsearchives.nseindia.in/corporate/GANESHBE_08062026171110_CONCALLAUDIO.pdf",
+      "filing_date": "2026-06-08",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5041168",
+      "doc_type": "investor_presentation",
+      "title": "Investor Presentation",
+      "category": "Krsnaa Diagnostics Limited has informed the Exchange about Investor Presentation",
+      "source_url": "https://nsearchives.nseindia.in/corporate/KRSNAA_31052022190357_543328.pdf",
+      "filing_date": "2022-05-31",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106608590",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "5Paisa Capital Limited has informed the Exchange about Link of Recording",
+      "source_url": "https://nsearchives.nseindia.in/corporate/5PAISA_04052026185630_EXINTIMATION_Earnings_Call.pdf",
+      "filing_date": "2026-05-04",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105950490",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Ikio Lighting Limited has informed the Exchange about Link of Recording",
+      "source_url": "https://nsearchives.nseindia.in/corporate/IKIO_12082024180946_Q1FY25IKIORecording_12082024180946.zip",
+      "filing_date": "2024-08-12",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106233244",
+      "doc_type": "investor_presentation",
+      "title": "Updates",
+      "category": "ITC Hotels Limited has informed the Exchange regarding 'Media Statement and Investor Presentation - FY 2024-25'.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ITCHOTELS12_15052025160235_ITCHOTELSMEDIASTATEMENT.pdf",
+      "filing_date": "2025-05-15",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106746677",
+      "doc_type": "investor_presentation",
+      "title": "General Updates",
+      "category": "PTC Industries Limited has informed the Exchange about copy of the Investor Presentation",
+      "source_url": "https://nsearchives.nseindia.in/corporate/PTCINDUSTRIES_17082026121707_20260817_Investor_Presentation_Exchange.pdf",
+      "filing_date": "2026-08-17",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105825826",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Vedant Fashions Limited has informed the Exchange about Schedule of Conference Call of Analysts/Institutional Investors to be held on Wednesday, May 1, 2024 at 4.00 PM IST.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/MANYAVAR_25042024233057_VFLConCall_Invite.pdf",
+      "filing_date": "2024-04-25",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105989883",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Sona Blw Precision Forgings Limited has informed the Exchange about Schedule of meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/SONACOMS_16092024210454_Intimation.pdf",
+      "filing_date": "2024-09-16",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106671240",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Dhruv Consultancy Services Limited has informed the Exchange about Outcome of Meeting - General Meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/DHRUV_23062026180728_dHRUVInvestorMeetOutcome23062026.pdf",
+      "filing_date": "2026-06-23",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105718883",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "One 97 Communications Limited has informed the Exchange about Schedule of meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/PAYTM_08012024162340_Reg30ScheduleofEarningConfreneceCall.pdf",
+      "filing_date": "2024-01-08",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105564111",
+      "doc_type": "investor_presentation",
+      "title": "Investor Presentation",
+      "category": "DCM Shriram Limited has informed the Exchange about Investor Presentation",
+      "source_url": "https://nsearchives.nseindia.in/corporate/DCMSHRIRAM_24072023182536_ResultPresentationBM24072023.pdf",
+      "filing_date": "2023-07-24",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105754621",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "PTC India Limited has informed the Exchange about Schedule of meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/PTC_09022024195713_AnalystConcallInvitePTC160224.pdf",
+      "filing_date": "2024-02-09",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105771749",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Varroc Engineering Limited has informed the Exchange about Schedule of meet and Presentation",
+      "source_url": "https://nsearchives.nseindia.in/corporate/VARROC_28022024171757_Intimation_Investor_Conference.pdf",
+      "filing_date": "2024-02-28",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106629621",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Digitide Solutions Limited has informed the Exchange about Link of Recording",
+      "source_url": "https://nsearchives.nseindia.in/corporate/DIGITIDE_19052026165618_Digitide_AudiorecordingofEarningsCall.pdf",
+      "filing_date": "2026-05-19",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106814030",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Mankind Pharma Limited has informed the Exchange about Schedule of meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/MANKIND1_12102026114545_Intimation_of_Earning_Call.pdf",
+      "filing_date": "2026-10-12",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106063167",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Sai Silks (Kalamandir) Limited has informed the Exchange about Schedule of meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/KALAMANDIR_18112024144759_InvMeet.pdf",
+      "filing_date": "2024-11-18",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106292797",
+      "doc_type": "investor_presentation",
+      "title": "Investor Presentation",
+      "category": "Ventive Hospitality Limited has informed the Exchange about Investor Presentation",
+      "source_url": "https://nsearchives.nseindia.in/corporate/VENTIVE_08072025120855_VHLInvestorPresentation.pdf",
+      "filing_date": "2025-07-08",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106854155",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Zee Entertainment Enterprises Limited has informed the Exchange about Intimation of investors' conference",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ZEEL_10112026150253_SEIntimationInvestorconferenceNov26signed.pdf",
+      "filing_date": "2026-11-10",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106778234",
+      "doc_type": "investor_presentation",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Gabriel India Limited has informed the Exchange about Cancellation of Analyst / Investor Meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/GABRIEL_10092026223351_SE_Intimation_signed.pdf",
+      "filing_date": "2026-09-10",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5119522",
+      "doc_type": "financial_result",
+      "title": "Outcome of Board Meeting",
+      "category": "GE Power India Limited  has informed the Exchange about Board Meeting held on 14-Nov-2022 to consider financial statements for the period ended September 2022The Board of Directors in its meeting held on 14 November 2022 have inter-alia approved Un-audited Financial Results (Standalone & Consolidated) of the Company for the quarter ended 30 September 2022 pursuant to Regulation 33 read with Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015. Copy of the aforesaid results along with Limited Review Report issued by Deloitte Haskins & Sells, Chartered Accountants, Statutory Auditors of the Company, on the aforesaid results are enclosed. Please find herewith a copy of Media Release issued by the Company in this regard. The Unaudited Financial Results (Standalone & Consolidated) for the quarter ended 30 September 2022 along with Limited Review Report approved by the Board of Directors and the Media Release in this connection will also be available on the Company\ufffd\ufffd\ufffds website https://www.ge.com/in/ge-power-india-limited Please note that the aforesaid meeting of the Board of Directors of the Company commenced at 1:40 p.m. and concluded at 04:15 p.m.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/GEPIL_14112022164054_OutcomeofBM_14November2022_F1.pdf",
+      "filing_date": "2022-11-14",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106733102",
+      "doc_type": "financial_result",
+      "title": "Outcome of Board Meeting",
+      "category": "TVS Electronics Limited has submitted to the Exchange, the un-audited financial results for the period ended Jun 30, 2026.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/TVSELECT_08082026153958_TVSE_Financials_Q1_2026_27_Sd.pdf",
+      "filing_date": "2026-08-08",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105617573",
+      "doc_type": "financial_result",
+      "title": "Updates",
+      "category": "Noida Toll Bridge Company Limited has informed the Exchange regarding 'Financial Results for the quarter ended June 30, 2023 in machine readable form.'.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/NOIDATOLL_13092023115500_final_readable_.pdf",
+      "filing_date": "2023-09-13",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105884410",
+      "doc_type": "financial_result",
+      "title": "Reply to Clarification- Financial results",
+      "category": "The Exchange had sought clarification from Aarti Pharmalabs Limited for the quarter ended 31-Mar-2024 with respect to Regulation 33 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015. On basis of above the Company was required to clarify the following:   -1. Financial results submitted is not as per format prescribed by SEBI The response of the Company is enclosed.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/AARTIPHARM_18062024133026_AARTIPHARM.pdf",
+      "filing_date": "2024-06-18",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105238627",
+      "doc_type": "financial_result",
+      "title": "Dividend",
+      "category": "Pursuant to Regulation 30 and Regulation 33 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we would like to inform you that the Board of Directors of MSTC Limited at its meeting held today i.e. 11th February, 2022 at Kolkata inter alia considered and approved the following business.1. The Unaudited Financial Results (Standalone & Consolidated) for the quarter and nine months ended 31st December, 2021.The Unaudited Financial Results (Standalone and Consolidated) along with Limited Review Report issued by the Statutory Auditors of the Company for the Quarter and nine months ended 31st December, 2021, as approved by the Board of Directors, is enclosed herewith.2. Declared 2nd Interim Dividend of 65% i.e. Rs. 6.50 per equity share of face value of Rs.10/- each for the financial year 2021-22. The 2nd interim dividend shall be paid within 30 days from the date of its declaration.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/MSTCLTD_11022022181722_SE309.pdf",
+      "filing_date": "2022-02-11",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106427763",
+      "doc_type": "financial_result",
+      "title": "Outcome of Board Meeting",
+      "category": "Asahi India Glass Limited has submitted to the Exchange, the financial results for the period ended September 30, 2025.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ASAHIINDIA_05112025133417_Outcome_MR.pdf",
+      "filing_date": "2025-11-05",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5038765",
+      "doc_type": "financial_result",
+      "title": "Press Release",
+      "category": "Chemcon Speciality Chemicals Limited has informed the Exchange about press release dated 28-May-2022 titled The Audited Financial Results of the Company for the quarter and financial year ended March 31, 2022",
+      "source_url": "https://nsearchives.nseindia.in/corporate/CHEMCON_28052022182742_PressReleaseAR22uploaded280522.pdf",
+      "filing_date": "2022-05-28",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106536019",
+      "doc_type": "financial_result",
+      "title": "Press Release",
+      "category": "AVG Logistics Limited has informed the Exchange regarding a press release dated February 14, 2026, titled \"Press Release for Unaudited Financial Results for the Quarter ended  December 31, 2025\".",
+      "source_url": "https://nsearchives.nseindia.in/corporate/AVG_14022026210653_PR_DEC25.pdf",
+      "filing_date": "2026-02-14",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:156060",
+      "doc_type": "financial_result",
+      "title": "Financial Result Updates",
+      "category": "Uttam Sugar Mills Limited has submitted to the Exchange, the financial results for the period ended June 30, 2023.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/OutcomeofBoardMeetingSigned_11082023162252.pdf",
+      "filing_date": "2023-08-11",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:150811",
+      "doc_type": "financial_result",
+      "title": "Financial Result Updates",
+      "category": "Aarti Drugs Limited has submitted to the Exchange, the financial results for the period ended December 31, 2022.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ADL_Results_27012023164547.pdf",
+      "filing_date": "2023-01-27",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105753662",
+      "doc_type": "financial_result",
+      "title": "Outcome of Board Meeting",
+      "category": "Outcome of Board Meeting dated 09th February, 2024 for declaration of Financial Results for the Quarter ended 31st December, 2023.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/HERANBA_09022024140452_Outcome_BM_Q3FY24.pdf",
+      "filing_date": "2024-02-09",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:160566",
+      "doc_type": "financial_result",
+      "title": "Financial Result Updates",
+      "category": "LCC Infotech Limited has submitted to the Exchange, the financial results for the period ended December 31, 2023.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/FRDEC2023_13022024143727.pdf",
+      "filing_date": "2024-02-13",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:155361",
+      "doc_type": "financial_result",
+      "title": "Financial Result Updates",
+      "category": "MRO-TEK Realty Limited has submitted to the Exchange, the financial results for the period ended June 30, 2023.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/OUTCOMEOFBMmerged_05082023145449.pdf",
+      "filing_date": "2023-08-05",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106340236",
+      "doc_type": "financial_result",
+      "title": "Outcome of Board Meeting",
+      "category": "Tolins Tyres Limited has submitted to the Exchange, the financial results for the period ended Jun 30, 2025.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/tolins_13082025204358_Outcome_BM_Signed.pdf",
+      "filing_date": "2025-08-13",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5035445",
+      "doc_type": "financial_result",
+      "title": "Outcome of Board Meeting",
+      "category": "Mic Electronics Limited  has informed the Exchange about Board Meeting held on 25-May-2022 approved the financial results and statements for the period ended March 2022",
+      "source_url": "https://nsearchives.nseindia.in/corporate/MICEL_25052022124222_BMoutcometoSEs.pdf",
+      "filing_date": "2022-05-25",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106739819",
+      "doc_type": "financial_result",
+      "title": "Integrated Filing- Financial",
+      "category": "We wish to inform you that the Board of Directors of the Company in their meeting held on 12th August, 2026, have inter alia approved the Un-audited Financial Results of the Company for the quarter ended 30th June, 2026. Pursuant to the Regulation 33 of SEBI (LODR) Regulations, 2015, we are enclosing herewith the following:a. Un-audited Financial Results for the quarter ended 30th June, 2026, alongwith Independent Auditors Review Report issued by Statutory Auditors, M/s D S M R & Co, Chartered Accountants (Firm Registration No.128085W). Signed copy is enclosed and marked as Annexure A. b. Statement on Impact of Audit Qualifications with modified opinion is enclosed and marked as Annexure B.An extract of the aforesaid mentioned results would be published in the newspaper in accordance with the Listing Regulations.The Financial Results will be available on the website of the Company at www.bpml.in and on website of BSE Ltd at www.bseindia.com and National Stock Exchange of India Limited at www.nseindia.com.The Meeting of the Board of Directors commenced at 3.00 P.M. and concluded at 6.00 P.M.Kindly take the above on record and acknowledge.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/BALKRISHNA_12082026183756_OutcomeofBMdt12082026.pdf",
+      "filing_date": "2026-08-12",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:152700",
+      "doc_type": "financial_result",
+      "title": "Financial Result Updates",
+      "category": "Anupam Rasayan India Limited has submitted to the Exchange, the financial results for the period ended March 31, 2023.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ARILSLDSTX20230503012OutcomeBoardMeeting03052022withFS_03052023091249.pdf",
+      "filing_date": "2023-05-03",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106716736",
+      "doc_type": "financial_result",
+      "title": "Reply to Clarification- Financial results",
+      "category": "The Exchange had sought clarification from Shivalik Rasayan Limited for the quarter ended 31-Mar-2026 with respect to Regulation 33 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015. On basis of above the Company was required to clarify the following: -1. Financial results submitted is not as per format prescribed by SEBI. The response of the Company is enclosed.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/SHIVALIK_29072026151610_Revised_Outcome.pdf",
+      "filing_date": "2026-07-30",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:168490",
+      "doc_type": "financial_result",
+      "title": "Financial Result Updates",
+      "category": "Adani Energy Solutions Limited has submitted to the Exchange, the financial results for the period ended December 31, 2024.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/outcome_signed_23012025150215.pdf",
+      "filing_date": "2025-01-23",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:152918",
+      "doc_type": "financial_result",
+      "title": "Financial Result Updates",
+      "category": "Ratnamani Metals & Tubes Limited has submitted to the Exchange, the financial results for the period ended March 31, 2023.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/RMTLBMOUTCOME10052023SIGNED_10052023165345.pdf",
+      "filing_date": "2023-05-10",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105734265",
+      "doc_type": "reg30_event",
+      "title": "Outcome of Board Meeting",
+      "category": "Dalmia Bharat Limited has informed the Exchange regarding Outcome of Board Meeting held on January 24, 2024.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/DALBHARAT_24012024162632_OutcomeJAN2024.pdf",
+      "filing_date": "2024-01-24",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106572909",
+      "doc_type": "reg30_event",
+      "title": "Outcome of Board Meeting",
+      "category": "Ishan Dyes and Chemicals Limited has informed the Exchange regarding Outcome of Board Meeting held on March 28, 2026.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ISHANDYES_28032026133812_BM_Outcome_Ishan_Dyes_28_March_2026.pdf",
+      "filing_date": "2026-03-28",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:105655328",
+      "doc_type": "reg30_event",
+      "title": "Dividend",
+      "category": "ROUTE MOBILE LIMITED has informed the Exchange that Board of Directors at its meeting held on October 27, 2023, declared Interim Dividend of 3 per equity share.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ROUTE_27102023153842_Outcome.pdf",
+      "filing_date": "2023-10-27",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106268217",
+      "doc_type": "reg30_event",
+      "title": "Bagging/Receiving of orders/contracts",
+      "category": "Prostarm Info Systems Limited has informed the Exchange about Bagging/Receiving of orders/contracts",
+      "source_url": "https://nsearchives.nseindia.in/corporate/PROSTARM_12062025203036_SE_PO.pdf",
+      "filing_date": "2025-06-12",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:105991820",
+      "doc_type": "reg30_event",
+      "title": "Resignation",
+      "category": "AVG Logistics Limited has informed the Exchange regarding Resignation of Mr Ankit Jain as Non- Executive Director of the company w.e.f. September 18, 2024.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/AVG_18092024165040_Final.pdf",
+      "filing_date": "2024-09-18",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106699706",
+      "doc_type": "reg30_event",
+      "title": "Spurt in Volume",
+      "category": "Significant increase in volume has been observed in CARYSIL LIMITED. The Exchange, in order to ensure that investors have latest relevant information about the company and to inform the market place so that the interest of the investors is safeguarded, had written to the company. CARYSIL LIMITED has submitted their response.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ACRYSIL_16072026100217_Reply160726.pdf",
+      "filing_date": "2026-07-16",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106287482",
+      "doc_type": "reg30_event",
+      "title": "Awarding of order(s)/contract(s)",
+      "category": "Afcons Infrastructure Limited has informed the Exchange about Awarding of order(s)/contract(s)",
+      "source_url": "https://nsearchives.nseindia.in/corporate/AFCONS_02072025101201_Afcons_Intimation_of_LetterofCommitmentfromRIL.pdf",
+      "filing_date": "2025-07-02",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106775146",
+      "doc_type": "reg30_event",
+      "title": "Price movement",
+      "category": "Significant movement in price has been observed in Manoj Vaibhav Gems N Jewellers Limited. The Exchange, in order to ensure that investors have latest relevant information about the company and to inform the market place so that the interest of the investors is safeguarded, had written to the company. Manoj Vaibhav Gems N Jewellers Limited has submitted their response.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/CSVAIBHAV_08092026183811_NSELETTER.pdf",
+      "filing_date": "2026-09-08",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106808523",
+      "doc_type": "reg30_event",
+      "title": "Credit Rating",
+      "category": "Punjab & Sind Bank has informed the Exchange about Credit Rating",
+      "source_url": "https://nsearchives.nseindia.in/corporate/PSB_06102026165455_bsense06102026.pdf",
+      "filing_date": "2026-10-06",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106033183",
+      "doc_type": "reg30_event",
+      "title": "Acquisition",
+      "category": "Strides Pharma Science Limited has informed the Exchange about Investment in AMPIN for captive consumption of Solar Energy",
+      "source_url": "https://nsearchives.nseindia.in/corporate/STAR_24102024133232_SEIntimationAMPIN.pdf",
+      "filing_date": "2024-10-24",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106057089",
+      "doc_type": "reg30_event",
+      "title": "Disclosure under SEBI Takeover Regulations",
+      "category": "Shakuntala Shetty has submitted to the Exchange a copy of Disclosures under Regulation 10(6)-Report to stock Exchange in respect of any acquisition made in reliance upon exemption provided for in regulation 10 of SEBI (SAST) Regulations, 2011.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/NH_13112024151825_NH.pdf",
+      "filing_date": "2024-11-13",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106523394",
+      "doc_type": "reg30_event",
+      "title": "Bagging/Receiving of orders/contracts",
+      "category": "DEE Development Engineers Limited has informed the Exchange about Bagging/Receiving of orders/contracts",
+      "source_url": "https://nsearchives.nseindia.in/corporate/DDEL_06022026134116_NSEBSESIGNED.pdf",
+      "filing_date": "2026-02-06",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106238501",
+      "doc_type": "reg30_event",
+      "title": "General Updates",
+      "category": "Power Grid Corporation of India Limited has informed the Exchange about Disclosure under Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/POWERGRID1_19052025200833_BSENSEReg30Disclosurev2.pdf",
+      "filing_date": "2025-05-19",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:105959930",
+      "doc_type": "reg30_event",
+      "title": "Updates",
+      "category": "Prudent Corporate Advisory Services Limited has informed the Exchange regarding 'Intimation Of Shares Sold in the Market by Promoter and Promoter Group under Regulation 29(2) Of SEBI (Substantial Acquisition Of Shares And Takeovers) Regulations, 2011.'",
+      "source_url": "https://nsearchives.nseindia.in/corporate/PRUDENT_20082024182137_IntimationSASTGeneral.pdf",
+      "filing_date": "2024-08-20",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106580622",
+      "doc_type": "reg30_event",
+      "title": "Updates",
+      "category": "Hisar Metal Industries Limited has informed the Exchange regarding 'Disclosure made under Regulation 31(4) of SEBI (Substantial Acquisition of Shares and Takeovers) Regulations, 2011'.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/HISARMETAL_06042026162808_Merged31_4_WithoutPAN.pdf",
+      "filing_date": "2026-04-06",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:105459404",
+      "doc_type": "reg30_event",
+      "title": "Updates",
+      "category": "EIH Associated Hotels Limited has informed the Exchange regarding 'In accordance with the Regulation 30 of the SEBI (Listing Obligation and Disclosure Requirements) Regulation 2015 (Listing Regulations) and Company s Policy for determination and disclosure of material events, we are pleased to inform that the Company has acquired 40 Acres of land on a lease from the Government of Andhra Pradesh for construction, development and operation of a five-star luxury hotel / resort in Visakhapatnam. The lease deed has been signed and registered on 31st March 2023. The lease period for the land will be for 94 years including 4 years of construction of hotel / resort.'.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/EIHAHOTELS_31032023193106_StockExchangeintimationforVisagland.pdf",
+      "filing_date": "2023-03-31",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:105946029",
+      "doc_type": "reg30_event",
+      "title": "Book Closure",
+      "category": "Garware Hi-Tech Films Limited has informed the Exchange that Register of Members & Share Transfer Books of the Company will remain closed from 18-Sep-2024 to 24-Sep-2024 for the purpose of Dividend & Meeting.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/GRWRHITECH_08082024185639_GHFL_AGM_Related.pdf",
+      "filing_date": "2024-08-08",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:5109935",
+      "doc_type": "reg30_event",
+      "title": "Spurt in Volume",
+      "category": "HONAUT : Significant increase in volume has been observed in Honeywell Automation India Limited. The Exchange, in order to ensure that investors have latest relevant information about the company and to inform the market place so that the interest of the investors is safeguarded, had written to the company. Honeywell Automation India Limited has submitted their response.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/HONAUT_31102022110515_NSE_Reply__28Oct2022.pdf",
+      "filing_date": "2022-10-31",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106347021",
+      "doc_type": "reg30_event",
+      "title": "Action(s) initiated or orders passed",
+      "category": "Butterfly Gandhimathi Appliances Limited has informed the Exchange about Action(s) initiated or orders passed",
+      "source_url": "https://nsearchives.nseindia.in/corporate/BUTTERFLY_20082025214751_Butterflyorderintimation.pdf",
+      "filing_date": "2025-08-20",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:106462445",
+      "doc_type": "reg30_event",
+      "title": "Awarding of order(s)/contract(s)",
+      "category": "HFCL Limited has informed the Exchange about Awarding of order(s)/contract(s)",
+      "source_url": "https://nsearchives.nseindia.in/corporate/AHMED_06122025140150_HFCL-STX_Intimation_PO_06122025.pdf",
+      "filing_date": "2025-12-06",
+      "ambiguous_reg30": true
+    },
+    {
+      "doc_id": "nse:105605201",
+      "doc_type": "reg30_event",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Pursuant to Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we write to inform you that the Company will be participating at the  Ashwamedh    India Dialogue 2023 organized by Elara Capital in Mumbai on 5th September, 2023 through virtual mode. At the aforesaid meetings, the Company will be represented by Mr. Amit Kumat, Managing Director and Chief Executive Officer and Mr. Sumit Sharma, Chief Financial Officer.The schedule of the meetings is subject to change due to exigencies on the part of the Investors or Company.We request you to take the same on record.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/DIAMONDYD_31082023163102_IntimationofscheduleofAnalystorInvestorMeeting31082023.pdf",
+      "filing_date": "2023-08-31",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106897799",
+      "doc_type": "reg30_event",
+      "title": "Action(s) taken or orders passed",
+      "category": "Vodafone Idea Limited has informed the Exchange about the Disclosure under Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015",
+      "source_url": "https://nsearchives.nseindia.in/corporate/IDEA_24122026191916_SEIntimationGSTPenalty24122026Signed.pdf",
+      "filing_date": "2026-12-24",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105873811",
+      "doc_type": "reg30_event",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "SBI Life Insurance Company Limited has informed the Exchange about Disclosure under regulation 30 of SEBI (LODR) 2015",
+      "source_url": "https://nsearchives.nseindia.in/corporate/SBILIFE_04062024180142_IM04062024_final.pdf",
+      "filing_date": "2024-06-04",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5073475",
+      "doc_type": "reg30_event",
+      "title": "Appointment",
+      "category": "In terms of Regulation 30 read with Para A(7) of Part A of Schedule III of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we hereby inform that based on the recommendation of the Audit Committee, the Board of Directors of Vedant Fashions Limited (\ufffd\ufffd\ufffdthe Company\ufffd\ufffd\ufffd) at its meeting held on August 8, 2022, has recommended the appointment of B S R & Co. LLP, Chartered Accountants (ICAI Firm Registration no. 101248W/W-100022), as the Statutory Auditors of the Company for a term of five (5) years to hold office from the conclusion of the ensuing 20th Annual General Meeting (\ufffd\ufffd\ufffdAGM\ufffd\ufffd\ufffd) of the Company till the conclusion of the 25th AGM of the Company,  subject to the approval of the shareholders of the Company at the ensuing AGM.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/MANYAVAR_09082022144703_VFLBMOutcome09082022.pdf",
+      "filing_date": "2022-08-09",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106384397",
+      "doc_type": "reg30_event",
+      "title": "Change in Management",
+      "category": "KEI Industries Limited has informed the Exchange about Intimation under Regulation 30 of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015 ( SEBI Listing Regulations )-Resignation of Senior Management Personnel (SMP).",
+      "source_url": "https://nsearchives.nseindia.in/corporate/KEI_25092025162055_IntimationofResignation.pdf",
+      "filing_date": "2025-09-25",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5124834",
+      "doc_type": "reg30_event",
+      "title": "Communication to shareholders as per Reg 30",
+      "category": "This is in continuation of the earlier disclosures submitted by the Company, dated February 23, 2022 and November 17, 2022, in terms of Regulation 30 and other applicable regulations of the SEBI (LODR) Regulations, 2015. In this regard, please be informed that the enclosed Detailed Public Statement (\ufffd\ufffd\ufffdDPS\ufffd\ufffd\ufffd) has been issued by the Manager to the Open Offer, representing 25.02% of fully diluted voting share capital of the Company from all the Public Shareholders (as defined in the DPS) of the Company by Pegasus Holdings III, LLC, (\ufffd\ufffd\ufffdAcquirer\ufffd\ufffd\ufffd) together with Pegasus Parent, L.P. (\ufffd\ufffd\ufffdPAC 1\ufffd\ufffd\ufffd), Federal-Mogul Holdings, Ltd. (\ufffd\ufffd\ufffdPAC 2\ufffd\ufffd\ufffd) and Tenneco Inc. (\ufffd\ufffd\ufffdPAC 3\ufffd\ufffd\ufffd) and PAC 1, PAC 2 and PAC 3 are collectively referred to as the \ufffd\ufffd\ufffdPACs\ufffd\ufffd\ufffd as the persons acting in concert with the Acquirer.This disclosure is given pursuant to the intimation received from the Manager to the Offer for and on behalf of the Acquirer and the PACs as attached herewith.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/FMGOETZE_24112022154915_IntimationUR30.pdf",
+      "filing_date": "2022-11-24",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5083861",
+      "doc_type": "reg30_event",
+      "title": "Communication to shareholders as per Reg 30",
+      "category": "Inspirisys Solutions Limited has informed the Exchange about communication to shareholders as per Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015",
+      "source_url": "https://nsearchives.nseindia.in/corporate/INSPIRISYS_30082022162700_DisclosureReg30ResgofDirector.pdf",
+      "filing_date": "2022-08-30",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105724257",
+      "doc_type": "reg30_event",
+      "title": "Change in Management",
+      "category": "Pursuant to Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 (\"Listing Regulations\") read with SEBI Circular dated July 13, 2023, this is to inform you Mr. Mayank Bhargava   Chief Information & Digital Officer of the Company, has resigned with effect from January 12, 2024 (from the close of business hours).The detailed disclosure as required under Regulation 30 of the Listing Regulations read with SEBI Circular No. SEBI/HO/CFD/CFD-PoD-1/P/CIR/2023/123 dated July 13, 2023 is enclosed as Annexure-A.Further, the copy of his resignation letter is also enclosed as Annexure- B.This is for your information and record.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/FORTIS_12012024180541_FHL_Intimation_Resignation_Mayank.pdf",
+      "filing_date": "2024-01-12",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106745189",
+      "doc_type": "reg30_event",
+      "title": "Change in Management",
+      "category": "Kriti Nutrients Limited has informed the Exchange about change in Management - Intimation under Regulation 30(2) of Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015   Reappointment of Statutory Auditors and Executive Directors at 30th AGM held on 12th August, 2026.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/KRITINUTRIENTS_14082026184501_KNL_SE_Letter.pdf",
+      "filing_date": "2026-08-14",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105749934",
+      "doc_type": "reg30_event",
+      "title": "Change in Management",
+      "category": "Reliance Communications Limited has informed the Exchange about change in Management:Intimation regarding Appointment/Resignation of Directors and Appointment of Key Managerial Personnel (KMP) under Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015",
+      "source_url": "https://nsearchives.nseindia.in/corporate/RCOM_07022024115653_RCOMReg30appregkmpdirector070224up.pdf",
+      "filing_date": "2024-02-07",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106008146",
+      "doc_type": "reg30_event",
+      "title": "Action(s) taken or orders passed",
+      "category": "Shree Renuka Sugars Limited has informed the Exchange that pursuant to Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, the Company has received order dated 5th August 2024 on 20th September 2024 from State Excise, Parbhani, Maharashtra imposing penalty on the Company",
+      "source_url": "https://nsearchives.nseindia.in/corporate/RENUKA_30092024180303_Reg30PathriPlantRevised.pdf",
+      "filing_date": "2024-09-30",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5123672",
+      "doc_type": "reg30_event",
+      "title": "Disclosure of other UPSI/material event",
+      "category": "Ami Organics Limited has informed the Exchange about Disclosure of other UPSI/material event i.e. Outcome of Institutional Investor /Analyst Meet",
+      "source_url": "https://nsearchives.nseindia.in/corporate/AMIORG_22112022104733_Outcomeswsigned.pdf",
+      "filing_date": "2022-11-22",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:105445018",
+      "doc_type": "reg30_event",
+      "title": "Analysts/Institutional Investor Meet/Con. Call Updates",
+      "category": "Pursuant to Regulation 30 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, we write to inform you that the Company will be attending an investor conference  Sequoia Horizon  organsied by Sequoia Capital in Mumbai on 14th March, 2023. Please find below the list of attendees:Sr. No Institution1 Arisaig Partners 2 HDFC Life Insurance 3 Capital Research4 Sixteenth Street Capital5 Kotak Principal Investments6 Nuvama (Edelweiss)7 DAM CapitalsAt the meetings in the aforesaid conference, the Company will be represented by Mr. Amit Kumat, Managing Director and Chief Executive Officer and Mr. Sumit Sharma, Chief Financial Officer.The schedule of the meetings is subject to change due to exigencies on the part of the investors or Company.We request you to take the same on record.",
+      "source_url": "https://nsearchives.nseindia.in/corporate/DIAMONDYD_13032023154840_IntimationofscheduleofAnalystorInvestorMeeting130323.pdf",
+      "filing_date": "2023-03-13",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5128566",
+      "doc_type": "reg30_event",
+      "title": "Credit Rating",
+      "category": "Pursuant to Regulation 30 (6) read with Schedule III of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 (\"the Regulation\"), we would like to inform that based on CARE Ratings' Credit Research, the credit ratings of the below mentioned instruments/Facilities of the Company have been reaffirmed and outlook has been revised to \ufffd\ufffd\ufffdPositive\ufffd\ufffd\ufffd (from \ufffd\ufffd\ufffdStable\ufffd\ufffd\ufffd).",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ARVINDFASN_06122022194606_CareRatingsIntimation_06122022.pdf",
+      "filing_date": "2022-12-06",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106300128",
+      "doc_type": "reg30_event",
+      "title": "Agreements",
+      "category": "Intimation under Regulation 30 of Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015 (the  Listing Regulations ) - Execution of Joint Venture Agreement between Syrma SGS Technology Limited ( Company ), Syrma Strategic Electronics Private Limited and Shinhyup Electronics Co. Ltd",
+      "source_url": "https://nsearchives.nseindia.in/corporate/SYRMASGS_15072025134655_SyrmaReg30JVDisclosureSigned.pdf",
+      "filing_date": "2025-07-15",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106190408",
+      "doc_type": "reg30_event",
+      "title": "Pendency of Litigation(s)/dispute(s) or the outcome impacting the Company",
+      "category": "ICICI Lombard General Insurance Company Limited has informed the Exchange about Disclosure under Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015",
+      "source_url": "https://nsearchives.nseindia.in/corporate/ICICIGI_31032025232734_NSEBSE3AY202122.pdf",
+      "filing_date": "2025-03-31",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:106196466",
+      "doc_type": "reg30_event",
+      "title": "Rumour Verification - Regulation 30(11)",
+      "category": "Suzlon Energy Limited has informed the Exchange about Rumour Verification - Regulation 30(11)",
+      "source_url": "https://nsearchives.nseindia.in/corporate/SUZLON1_07042025202618_Suzlon07042025.pdf",
+      "filing_date": "2025-04-07",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5045007",
+      "doc_type": "reg30_event",
+      "title": "Amendment to AOA/MOA",
+      "category": "Aditya Birla Money Limited has informed the Exchange about Amendment to AOA/MOA- Outcome of Board Meeting pursuant to Regulation 30 of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations 2015 (\ufffd\ufffd\ufffdSEBI Listing Regulations\ufffd\ufffd\ufffd)",
+      "source_url": "https://nsearchives.nseindia.in/corporate/BIRLAMONEY_10062022125510_Outcome_of_Board_Meeting_dt_10062022_Sgd.pdf",
+      "filing_date": "2022-06-10",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5005155",
+      "doc_type": "reg30_event",
+      "title": "Disclosure of other UPSI/material event",
+      "category": "Excel Realty N Infra Limited has informed the Exchange about Disclosure of other UPSI/material event",
+      "source_url": "https://nsearchives.nseindia.in/corporate/EXCEL_04032022123949_Disclosure_30_LODR_reappointement.pdf",
+      "filing_date": "2022-03-04",
+      "ambiguous_reg30": false
+    },
+    {
+      "doc_id": "nse:5081863",
+      "doc_type": "reg30_event",
+      "title": "Communication to shareholders as per Reg 30",
+      "category": "Landmark Property Development Company Limited has informed the Exchange about communication to shareholders as per Regulation 30 of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 regarding intimation of receipt of request from promoters seeking re-classification pursuant to Regulation 31A of SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015",
+      "source_url": "https://nsearchives.nseindia.in/corporate/LPDC_25082022161545_REG31A25082022.pdf",
+      "filing_date": "2022-08-25",
+      "ambiguous_reg30": false
+    }
+  ]
+}
