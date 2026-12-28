@@ -14,3 +14,12 @@
 - Tests: `tests/test_nse_fetch.py` (windowing, DD-MM-YYYY, resume, bisect-on-failure, min-size failure, row-cap bisect, periodic + auth cookie refresh) and `tests/test_audit_manifest.py`. Full suite: **138 passed** (`IS_TESTING=1 uv run pytest -q`). Ruff clean on new files; pre-existing baseline findings in `fetch_nse_filings.py` untouched.
 - Recorded per approval: high first-pass Reg 30 queued share in the audit is expected/diagnostic, not a gate failure (R5a); filter tuning follows the audit.
 - Next: T004 approval-gated live probe (1 week) before the full ~260-window harvest.
+
+## 2026-12-28 — T004 1-week live probe: bug found and fixed
+
+- Pacing change (operator instruction): default delay 2.0s → **2.5s (+25%)**, each delay jittered **±10%** via `jittered_delay()`; committed `c318098` with a simple-plain-English communication rule added to `AGENTS.md`.
+- **Probe run** (`2026-12-22..2026-12-28`, chunked/desc, checkpoint on): fetched **2,298 rows in ~15s**, 0 failed. The 7-day window hit the `rows >= 2000` warning and correctly bisected into `25–28 Dec` (469) + `22–24 Dec` (1,829); halves sum exactly to the parent total, so no truncation in this window. Extrapolation: ~2,300 rows/week × ~260 weeks ≈ **~600K metadata rows** over 5 years (market-wide, mostly noise — triage will cut most).
+- **Bug found by the probe:** real NSE rows carry `an_dt` like `28-Dec-2026 00:56:46` (date **with time**), ISIN as `sm_isin`, company as `sm_name`. The old parser missed all three → `filing_date`/ISIN came back empty, which would have made triage drop everything as `missing_isin`. Fixed in `parse_nse_announcement`/`nse_date_to_iso` with a regression test using a real payload shape; `audit_manifest.py` official-host check now also accepts `*.nseindia.in`. The 2,298 probe rows were repaired in place from their saved `raw_meta_json` (2,298/2,298 now have date + ISIN).
+- Doc-type mix of the probe week (pre-triage): reg30_event 2,216, investor_presentation 59, financial_result 20, transcript 3 — consistent with R5a (high Reg 30 share is expected first-pass noise).
+- The undated results endpoint was **not** probed in this run (chunked mode skips it); `financial_result` rows already arrive via announcements.
+- Next: operator decision on the full ~260-window run (T004 rest).

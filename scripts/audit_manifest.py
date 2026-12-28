@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 TIER1_DOC_TYPES = ("transcript", "investor_presentation", "financial_result", "reg30_event")
-OFFICIAL_URL_SUFFIXES = ("nsearchives.nseindia.com", "archives.nseindia.com")
+OFFICIAL_URL_SUFFIXES = ("nsearchives.nseindia.com", "archives.nseindia.com", "nsearchives.nseindia.in", "archives.nseindia.in")
 DEC_2026_FROM = "2026-12-01"
 DEC_2026_TO = "2026-12-28"
 CHUNKS_PER_DOC = 10.1

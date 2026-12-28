@@ -42,7 +42,7 @@ def nse_date_to_iso(value: str | None) -> str | None:
     if not value:
         return None
     text = str(value).strip()
-    for fmt in ("%d-%m-%Y", "%d-%b-%Y", "%Y-%m-%d"):
+    for fmt in ("%d-%m-%Y", "%d-%b-%Y", "%Y-%m-%d", "%d-%b-%Y %H:%M:%S", "%d-%m-%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S"):
         try:
             return datetime.strptime(text, fmt).date().isoformat()
         except ValueError:
@@ -55,7 +55,7 @@ def nse_date_to_iso(value: str | None) -> str | None:
 
 
 def _isin(row: dict):
-    raw = _first(row, "isin", "ISIN")
+    raw = _first(row, "isin", "ISIN", "sm_isin")
     return str(raw).strip().upper() if raw else None
 
 
@@ -78,7 +78,7 @@ def parse_nse_announcement(row: dict, config: TriageConfig) -> DocumentMetadata 
             filing_date=nse_date_to_iso(str(_first(row, "an_dt", "date", "broadcastDate") or "")),
             symbol=str(symbol) if symbol else None,
             isin=_isin(row),
-            company_name=_first(row, "companyName", "CompanyName", "name"),
+            company_name=_first(row, "companyName", "CompanyName", "name", "sm_name"),
             category=str(category) if category else None,
             source_url=url or _first(row, "url", "link"),
         )

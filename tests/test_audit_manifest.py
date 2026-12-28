@@ -28,6 +28,8 @@ def build_manifest(path: Path) -> None:
             rec("nse:1"),
             rec("nse:2", filing_date="2026-11-10", title="Outcome of board meeting two",
                 source_url="https://evil.example.com/y.pdf"),
+            rec("nse:6", filing_date="2026-12-05", title="Outcome of board meeting four",
+                source_url="https://nsearchives.nseindia.in/z.pdf"),
             rec("nse:3", doc_type=DocType.TRANSCRIPT, filing_date="2025-03-01",
                 category="Earnings Call Transcript", title="Transcript of concall"),
             rec("nse:4", title="Trading window closure notice", category="Trading Window"),
@@ -36,6 +38,7 @@ def build_manifest(path: Path) -> None:
         manifest.mark_status("nse:1", IngestStatus.QUEUED_DOWNLOAD)
         manifest.mark_status("nse:2", IngestStatus.QUEUED_DOWNLOAD)
         manifest.mark_status("nse:3", IngestStatus.QUEUED_DOWNLOAD)
+        manifest.mark_status("nse:6", IngestStatus.QUEUED_DOWNLOAD)
         # nse:4 stays discovered (noise triage happens in the real pipeline);
         # audit counts it via filter_reason=None only if dropped.
         manifest.mark_status("nse:4", IngestStatus.SKIPPED_NOISE, filter_reason="noise:trading window")
@@ -46,20 +49,20 @@ def test_collect_stats(tmp_path):
     db = tmp_path / "manifest.sqlite3"
     build_manifest(db)
     stats = audit_manifest.collect_stats(db)
-    assert stats["total_documents"] == 5
-    assert stats["stage_totals"] == {"queued_download": 3, "skipped_noise": 1, "discovered": 1}
-    assert stats["drop_pct"] == 20.0
+    assert stats["total_documents"] == 6
+    assert stats["stage_totals"] == {"queued_download": 4, "skipped_noise": 1, "discovered": 1}
+    assert stats["drop_pct"] == 16.67
     assert stats["queued_by_doc_type_year"] == {
-        "reg30_event": {"2026": 2},
+        "reg30_event": {"2026": 3},
         "transcript": {"2025": 1},
     }
-    assert stats["dec_2026_slice_queued"] == 1
-    assert stats["top_reg30_categories"][0] == {"category": "Outcome of Board Meeting", "n": 2}
+    assert stats["dec_2026_slice_queued"] == 2
+    assert stats["top_reg30_categories"][0] == {"category": "Outcome of Board Meeting", "n": 3}
     assert stats["top_filter_reasons"] == [{"filter_reason": "noise:trading window", "n": 1}]
-    assert stats["queued_valid_official_url"] == 2
-    assert stats["queued_valid_url_pct"] == 66.67
-    assert stats["projected_chunks"] == 3 * 10.1
-    assert stats["projected_chunks_pct_of_cap"] == round(100.0 * 30.3 / 2_000_000, 2)
+    assert stats["queued_valid_official_url"] == 3
+    assert stats["queued_valid_url_pct"] == 75.0
+    assert stats["projected_chunks"] == 4 * 10.1
+    assert stats["projected_chunks_pct_of_cap"] == round(100.0 * 40.4 / 2_000_000, 2)
 
 
 def test_render_markdown_contains_sections(tmp_path):
