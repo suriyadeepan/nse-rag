@@ -450,3 +450,59 @@ def test_ind_ra_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
                       checkpoint_dir=ck, apply=True, sleep=lambda s: None)
     assert calls["n"] <= 1  # terminal empty page is checkpointed too; no data refetch
     manifest.close()
+
+
+NSE_ANNUAL_ITEMS = [
+    {"companyName": "Acme Limited", "fromYr": "2024", "toYr": "2025", "submission_type": "New",
+     "broadcast_dttm": "26-MAY-2025 22:30:38", "disseminationDateTime": "26-MAY-2025 22:30:39",
+     "fileName": "https://nsearchives.nseindia.in/annual_reports/AR_111_ACME_2024_2025.pdf", "attFileSize": "1 MB"},
+    {"companyName": "Acme Limited", "fromYr": "2019", "toYr": "2020", "submission_type": "-",
+     "broadcast_dttm": "01-JAN-2019 10:00:00", "disseminationDateTime": "-",
+     "fileName": "https://nsearchives.nseindia.in/annual_reports/AR_099_ACME_2019_2020.pdf", "attFileSize": None},
+    {"companyName": "Acme Limited", "fromYr": "2023", "toYr": "2024", "submission_type": "-",
+     "broadcast_dttm": "-", "disseminationDateTime": "28-MAY-2024 08:00:06",
+     "fileName": "https://nsearchives.nseindia.in/annual_reports/AR_100_ACME_2023_2024.pdf", "attFileSize": None},
+]
+
+
+def test_nse_annual_row_shape_live():
+    rec = parse_annual_report_row({**NSE_ANNUAL_ITEMS[0], "symbol": "ACME", "isin": "INE000A01019"})
+    assert rec.source_url.endswith("AR_111_ACME_2024_2025.pdf")
+    assert rec.filing_date == date(2025, 5, 26)
+    assert rec.symbol == "ACME" and rec.company_name == "Acme Limited"
+    assert rec.title == "Annual Report 2024-2025"
+
+
+def test_nse_annual_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    calls = {"n": 0}
+
+    def fake_fetch(session, symbol, *, sleep):
+        calls["n"] += 1
+        assert symbol == "ACME"
+        return NSE_ANNUAL_ITEMS
+    monkeypatch.setattr(ht, "nse_annual_fetch_page", fake_fetch)
+    monkeypatch.setattr(ht, "nse_seed", lambda session: None)
+    universe = {"isins": {"INE000A01019"}, "by_name": {"acme limited": ("ACME", "INE000A01019")}}
+    ck = tmp_path / "ck"
+    summary = ht.harvest_nse_annual(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2026, 12, 28),
+                                    checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert summary["records"] == 2 and summary["inserted"] == 2 and summary["failed_pages"] == []
+    assert summary["dropped_pre_window"] == 1
+    recs = {r.doc_id: r for r in manifest.records_by_status(IngestStatus.DISCOVERED)}
+    assert len(recs) == 2
+    dated = next(r for r in recs.values() if r.filing_date == date(2025, 5, 26))
+    assert dated.symbol == "ACME" and dated.isin == "INE000A01019"
+    assert dated.source_url.endswith("AR_111_ACME_2024_2025.pdf")
+    undated = next(r for r in recs.values() if r.doc_id != dated.doc_id)
+    assert undated.filing_date == date(2024, 5, 28)  # disseminationDateTime fallback when broadcast is "-"
+    calls["n"] = 0
+    ht.harvest_nse_annual(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2026, 12, 28),
+                          checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert calls["n"] == 0  # checkpointed symbol not refetched
+    manifest.close()

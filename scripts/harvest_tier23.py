@@ -18,7 +18,7 @@ import sys
 import time
 from datetime import date
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -53,7 +53,7 @@ SOURCES = {
     "icra": ("https://www.icra.in/Rating/AllRatingRationales", SourceSystem.ICRA, DocType.CREDIT_RATING),
     "care": ("https://www.careratings.com/find-ratings", SourceSystem.CARE, DocType.CREDIT_RATING),
     "ind_ra": ("https://www.indiaratings.co.in/", SourceSystem.IND_RA, DocType.CREDIT_RATING),
-    "nse_annual_api": ("https://www.nseindia.com/api/annual-reports?index=equities&openPeriod=Recent", SourceSystem.NSE, DocType.ANNUAL_REPORT),
+    "nse_annual_api": ("https://www.nseindia.com/api/annual-reports?index=cm&symbol=SBIN", SourceSystem.NSE, DocType.ANNUAL_REPORT),
     "nse_annual_page": ("https://www.nseindia.com/companies-listing/corporate-filings-annual-reports", SourceSystem.NSE, DocType.ANNUAL_REPORT),
     "bse_annual": ("https://www.bseindia.com/corporates/historicalannualreport", SourceSystem.BSE, DocType.ANNUAL_REPORT),
     "sebi_orders": ("https://www.sebi.gov.in/enforcement/orders.html", SourceSystem.SEBI, DocType.SEBI_ORDER),
@@ -922,6 +922,101 @@ def harvest_ind_ra(session, manifest, universe, *, date_from, date_to, checkpoin
     return summary
 
 
+def nse_seed(session):
+    """Seed NSE session cookies (nsit); failure tolerated, next call retries."""
+    try:
+        session.get("https://www.nseindia.in/companies-listing/corporate-filings-announcements", timeout=30)
+    except Exception:  # noqa: BLE001, S110
+        pass
+
+
+def nse_annual_fetch_page(session, symbol, *, sleep=time.sleep):
+    """One symbol's annual-report rows: GET /api/annual-reports?index=cm&symbol=<SYM>."""
+    url = f"https://www.nseindia.com/api/annual-reports?index=cm&symbol={quote(str(symbol), safe='')}"
+    resp = _get(session, url, sleep=sleep, refresh=lambda: nse_seed(session))
+    try:
+        data = resp.json()
+    except Exception:  # noqa: BLE001
+        raise RuntimeError(f"annual-reports non-JSON for {symbol}: {str(resp.text)[:120]}")
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict) and isinstance(data.get("data"), list):
+        return data["data"]
+    return []
+
+
+def harvest_nse_annual(session, manifest, universe, *, date_from, date_to, checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep):
+    """Per-symbol NSE annual reports (API requires index+symbol; no date/list endpoint)."""
+    checkpoint = checkpoint_dir / "nse_annual.jsonl"
+    done = load_checkpoint(checkpoint)
+    isins = universe.get("isins", set()) if isinstance(universe, dict) else set()
+    by_symbol: dict[str, str] = {}
+    if isinstance(universe, dict):
+        for symbol, isin in universe.get("by_name", {}).values():
+            if symbol and isin and symbol not in by_symbol:
+                by_symbol[symbol] = isin
+    symbols = sorted(by_symbol)
+    summary = {"symbols_done": 0, "records": 0, "inserted": 0, "duplicates": 0,
+               "dropped_pre_window": 0, "dropped_post_window": 0, "failed_pages": []}
+    if session is not None and apply:
+        nse_seed(session)
+        sleep(jittered_delay(2.5))
+    for idx, symbol in enumerate(symbols, start=1):
+        key = f"nse-annual-{symbol}"
+        if key in done:
+            summary["symbols_done"] += 1
+            continue
+        try:
+            items = nse_annual_fetch_page(session, symbol, sleep=sleep)
+        except Exception as exc:  # noqa: BLE001
+            summary["failed_pages"].append({"symbol": symbol, "error": str(exc)})
+            print(f"nse_annual FAILED {symbol}: {exc}", flush=True)
+            return summary
+        items = items if isinstance(items, list) else []
+        records, raw, disps = [], {}, {}
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            broadcast = item.get("broadcast_dttm")
+            when = broadcast if broadcast not in (None, "", "-") else item.get("disseminationDateTime")
+            row = {**item, "symbol": symbol, "isin": by_symbol.get(symbol),
+                   "title": item.get("title") or (f"Annual Report {item.get('fromYr')}-{item.get('toYr')}" if item.get("fromYr") else None),
+                   "url": item.get("fileName") or item.get("url"), "date": when}
+            rec = parse_annual_report_row(row)
+            if rec is None:
+                continue
+            if rec.filing_date is not None and rec.filing_date < date_from:
+                summary["dropped_pre_window"] += 1
+                continue
+            if rec.filing_date is not None and rec.filing_date > date_to:
+                summary["dropped_post_window"] += 1
+                continue
+            records.append(rec)
+            raw[rec.doc_id] = {**item, "symbol": symbol}
+            disp = disposition_for(rec, universe_isins=isins)
+            if disp:
+                disps[rec.doc_id] = disp
+        stats = manifest.upsert_discovered(records, raw_meta=raw) if (apply and manifest is not None) else None
+        if stats:
+            summary["inserted"] += stats.inserted
+            summary["duplicates"] += stats.duplicates
+            for doc_id, (status, reason) in disps.items():
+                try:
+                    manifest.mark_status(doc_id, status, filter_reason=reason)
+                except KeyError:
+                    pass
+        summary["records"] += len(records)
+        summary["symbols_done"] += 1
+        append_checkpoint(checkpoint, key, fetched=len(items), kept=len(records),
+                          inserted=stats.inserted if stats else 0,
+                          duplicates=stats.duplicates if stats else 0, total=None)
+        done.add(key)
+        if idx % 50 == 0 or idx == len(symbols):
+            print(f"nse_annual: {idx}/{len(symbols)} symbols records={summary['records']} inserted={summary['inserted']} duplicates={summary['duplicates']}", flush=True)
+    print(f"nse_annual: symbols={summary['symbols_done']} records={summary['records']} inserted={summary['inserted']} duplicates={summary['duplicates']} dropped_pre={summary['dropped_pre_window']} dropped_post={summary['dropped_post_window']} failed={summary['failed_pages']}", flush=True)
+    return summary
+
+
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
     """NSE annual-reports weekly-window path if API returns dated rows; else snapshot fallback."""
     def fetch_window(wf, wt):
@@ -1036,9 +1131,10 @@ def main(argv=None) -> int:
                 apply=args.apply, date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date))
             continue
         if name == "nse_annual_api":
-            summary = weekly_annual(session, manifest, universe_isins,
-                                    date.fromisoformat(args.from_date), date.fromisoformat(args.to_date),
-                                    CHECKPOINTS, apply=args.apply)
+            universe_map = load_universe_map(Path(args.universe))
+            summary = harvest_nse_annual(session, manifest, universe_map,
+                                         date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
+                                         apply=args.apply)
             results[name] = summary
             continue
         p = probe(session, name, url)

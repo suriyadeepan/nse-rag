@@ -343,17 +343,20 @@ def parse_icra_fragment(html: str) -> list[dict]:
 
 
 def parse_annual_report_row(row: dict, *, source_system: SourceSystem = SourceSystem.NSE) -> DocumentMetadata | None:
-    title = _first(row, "title", "name", "report_name") or "Annual report"
+    title = _first(row, "title", "name", "report_name")
+    if not title and _first(row, "fromYr", "from_yr") and _first(row, "toYr", "to_yr"):
+        title = f"Annual Report {_first(row, 'fromYr', 'from_yr')}-{_first(row, 'toYr', 'to_yr')}"
+    title = title or "Annual report"
     text = norm_text(f"{title} {_first(row, 'category', '') or ''}")
     doc_type = DocType.BRSR if "brsr" in text and "annual report" not in text else DocType.ANNUAL_REPORT
-    url = _first(row, "url", "href", "link", "pdf_url", "file", "attchmntFile")
+    url = _first(row, "url", "href", "link", "pdf_url", "file", "fileName", "attchmntFile")
     sid = _first(row, "source_id", "id", "seq_id")
     src = source_system.value
     doc_id = f"{src}-annual:{sid}" if sid else f"{src}-annual:{url or norm_text(str(title))[:80]}"
     return _make(doc_id, doc_type, source_system, "tier2", title,
-                 filing_date=_first(row, "date", "filing_date", "year", "published"),
+                 filing_date=_first(row, "date", "filing_date", "broadcast_dttm", "disseminationDateTime", "year", "published"),
                  symbol=_first(row, "symbol", "Symbol"), isin=_first(row, "isin", "ISIN"),
-                 company=_first(row, "company", "company_name", "CompanyName"),
+                 company=_first(row, "company", "company_name", "CompanyName", "companyName"),
                  category=str(_first(row, "category", "type") or "annual_report"), url=url)
 
 
