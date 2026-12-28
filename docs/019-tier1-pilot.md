@@ -16,3 +16,6 @@ Durable history only. Task status lives in `019-tier1-pilot-todo.md`.
 - Tests: 155 passed. Ruff clean on new files except intentional broad-except in text check (records per-file error). Pre-existing lint in `download_queued.py` untouched.
 
 - Merged via PR #18 after live pilot + green CI.
+
+## 2026-12-28 — Review rule corrected
+- User: no human eye, ever. The 11 REVIEW rows are agent-review work, not user work. When needed, the agent downloads/reads those PDFs and records keep/drop with reasons itself. Rule saved in `AGENTS.md` (No human file review).

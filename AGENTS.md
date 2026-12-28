@@ -15,6 +15,7 @@
 - **Debugging:** State failure, hypothesis, evidence, smallest experiment and expected result before troubleshooting. One hypothesis per experiment. Preserve useful logs/reproductions; avoid speculative fixes.
 - **Efficiency:** Minimize tokens/tool calls. Read only relevant files. Keep responses concise.
 - **Communication:** Always answer in simple, plain English and keep it concise — short sentences, everyday words, no jargon without a quick explanation.
+- **No human file review:** The user will never review files by eye. Never ask the user to check, label or approve individual files/documents. Agent reviews REVIEW/uncertain files itself when needed (read the PDF text, then keep/drop with a recorded reason).
 
 ## Workflow
 - Use `$orchestrate` for feature development.
