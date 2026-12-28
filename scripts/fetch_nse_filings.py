@@ -72,7 +72,7 @@ def parse_nse_announcement(row: dict, config: TriageConfig) -> DocumentMetadata 
     try:
         return DocumentMetadata(
             doc_id=doc_id,
-            doc_type=map_doc_type(str(category) if category else None, str(desc), config) or DocType.REG30_EVENT,
+            doc_type=map_doc_type(str(category) if category else None, str(desc), config) or DocType.UNKNOWN,
             source_system=SourceSystem.NSE,
             title=str(desc),
             filing_date=nse_date_to_iso(str(_first(row, "an_dt", "date", "broadcastDate") or "")),
@@ -108,7 +108,7 @@ def parse_rss_item(item: dict, config: TriageConfig) -> DocumentMetadata | None:
     try:
         return DocumentMetadata(
             doc_id=f"nse-rss:{item.get('link') or title}",
-            doc_type=map_doc_type(None, str(title), config) or DocType.REG30_EVENT,
+            doc_type=map_doc_type(None, str(title), config) or DocType.UNKNOWN,
             source_system=SourceSystem.NSE,
             title=str(title),
             filing_date=nse_date_to_iso(item.get("pubDate")),

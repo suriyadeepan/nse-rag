@@ -19,7 +19,7 @@ def _meta(**kw):
 
 
 def test_all_enum_values():
-    assert len(DocType) == 12
+    assert len(DocType) == 13
     assert len(SourceSystem) == 8
     assert len(IngestStatus) == 9  # + needs_review (F09.4 A016.1)
     assert DocType.EXCHANGE_CIRCULAR.value == "exchange_circular"
