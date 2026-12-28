@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import time
@@ -32,6 +33,7 @@ from nse_rag.tier23_harvest import (
     load_checkpoint,
     norm_text,
     parse_annual_report_row,
+    parse_icra_fragment,
     parse_offer_row,
     parse_rating_row,
     parse_sebi_listing_fragment,
@@ -549,6 +551,136 @@ def harvest_crisil(session, manifest, universe, *, date_from=None, checkpoint_di
     return summary
 
 
+# ICRA rating rationales (F09.8): ASP.NET POST endpoint discovered 2026-12-28
+# in AllRatingRationales inline JS (getRatinalData):
+#   GET  /Rating/AllRatingRationales -> __RequestVerificationToken (cookie session)
+#   POST /Rating/GetAllRatingRational?page=N&type=IsESR|IsSF
+#        data: token, CompanyName, FromDate/ToDate (MM/DD/YYYY), RatingCategoryName
+# HTML rows: Date | Sector | title link (/Rationale/ShowRationaleReport?Id=)
+#   | BankFacilities?CompanyId=&CompanyName= | PDF (/Rating/GetRationalReportFilePdf?Id=)
+# 10 rows/page per list type; server-side date filter verified live
+# (Jan-2020 window returns Jan-2020 dates only, ~1.2s/page).
+ICRA_PAGE = "https://www.icra.in/Rating/AllRatingRationales"
+ICRA_API = "https://www.icra.in/Rating/GetAllRatingRational"
+ICRA_PAGE_SIZE = 10
+
+
+def icra_get_token(session) -> str:
+    resp = session.get(ICRA_PAGE, timeout=30)
+    resp.raise_for_status()
+    match = re.search(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"', resp.text)
+    if not match:
+        raise RuntimeError("ICRA page has no __RequestVerificationToken")
+    return match.group(1)
+
+
+def icra_fetch_page(session, page_no: int, list_type: str, frm: date, to: date, *, sleep=time.sleep, holder=None):
+    holder = holder if holder is not None else {}
+    last = None
+    for attempt in range(4):
+        try:
+            token = holder.get("token") or icra_get_token(session)
+            holder["token"] = token
+            resp = session.post(
+                ICRA_API, params={"page": page_no, "type": list_type},
+                data={"__RequestVerificationToken": token, "CompanyName": "",
+                      "FromDate": frm.strftime("%m/%d/%Y"), "ToDate": to.strftime("%m/%d/%Y"),
+                      "RatingCategoryName": ""},
+                headers={"X-Requested-With": "XMLHttpRequest", "Referer": ICRA_PAGE}, timeout=90)
+            if resp.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {resp.status_code}")
+            resp.raise_for_status()
+            sleep(jittered_delay(2.5))
+            return resp.text
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            holder.pop("token", None)
+            if attempt < 3:
+                sleep(jittered_delay(float(2**attempt), jitter=0.0))
+    raise RuntimeError(f"ICRA page {page_no} type={list_type} {frm}..{to} failed: {last}")
+
+
+def _year_windows(frm: date, to: date):
+    cur = frm
+    while cur <= to:
+        end = min(date(cur.year, 12, 31), to)
+        yield cur, end
+        cur = date.fromordinal(end.toordinal() + 1)
+
+
+def harvest_icra(session, manifest, universe, *, date_from, date_to, checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep):
+    checkpoint = checkpoint_dir / "icra_rr.jsonl"
+    done = load_checkpoint(checkpoint)
+    by_name, isins = universe.get("by_name", {}), universe.get("isins", set())
+    summary = {"pages_done": 0, "records": 0, "inserted": 0, "duplicates": 0,
+               "dropped_pre_window": 0, "dropped_post_window": 0, "failed_pages": [], "windows": {}}
+    holder: dict = {}
+    for list_type in ("IsESR", "IsSF"):
+        for w_from, w_to in _year_windows(date_from, date_to):
+            wkey = f"icra-{list_type}-{w_from.isoformat()}_{w_to.isoformat()}"
+            wstats = summary["windows"].setdefault(wkey, {"pages": 0, "records": 0})
+            page_no = 1
+            while True:
+                key = f"{wkey}:p{page_no}"
+                if key in done:
+                    page_no += 1
+                    continue
+                try:
+                    html = icra_fetch_page(session, page_no, list_type, w_from, w_to, sleep=sleep, holder=holder)
+                except Exception as exc:  # noqa: BLE001
+                    summary["failed_pages"].append({"window": wkey, "page": page_no, "error": str(exc)})
+                    print(f"icra FAILED {wkey} p{page_no}: {exc}", flush=True)
+                    return summary
+                rows = parse_icra_fragment(html)
+                records, raw, disps = [], {}, {}
+                for row in rows:
+                    company = row.get("company") or (row.get("title") or "").split(":")[0].strip()
+                    symbol, isin = by_name.get(norm_text(company), (None, None))
+                    rec = parse_rating_row(
+                        {"title": row.get("title"), "url": row.get("pdf_url"), "date": row.get("date"),
+                         "source_id": row.get("source_id"), "company": company},
+                        "icra", symbol=symbol, isin=isin)
+                    if rec is None:
+                        continue
+                    if rec.filing_date is not None and rec.filing_date < date_from:
+                        summary["dropped_pre_window"] += 1
+                        continue
+                    if rec.filing_date is not None and rec.filing_date > date_to:
+                        summary["dropped_post_window"] += 1
+                        continue
+                    records.append(rec)
+                    raw[rec.doc_id] = {**row, "list_type": list_type, "window": wkey}
+                    disp = disposition_for(rec, universe_isins=isins)
+                    if disp:
+                        disps[rec.doc_id] = disp
+                stats = manifest.upsert_discovered(records, raw_meta=raw) if (apply and manifest is not None) else None
+                if stats:
+                    summary["inserted"] += stats.inserted
+                    summary["duplicates"] += stats.duplicates
+                    for doc_id, (status, reason) in disps.items():
+                        try:
+                            manifest.mark_status(doc_id, status, filter_reason=reason)
+                        except KeyError:
+                            pass
+                summary["records"] += len(records)
+                summary["pages_done"] += 1
+                wstats["pages"] += 1
+                wstats["records"] += len(records)
+                append_checkpoint(checkpoint, key, fetched=len(rows), kept=len(records),
+                                  inserted=stats.inserted if stats else 0,
+                                  duplicates=stats.duplicates if stats else 0)
+                done.add(key)
+                page_no += 1
+                if len(rows) < ICRA_PAGE_SIZE:
+                    break
+            print(f"icra {wkey}: pages={wstats['pages']} records={wstats['records']} "
+                  f"inserted={summary['inserted']} duplicates={summary['duplicates']}", flush=True)
+    print(f"icra: pages={summary['pages_done']} records={summary['records']} inserted={summary['inserted']} "
+          f"duplicates={summary['duplicates']} dropped_pre={summary['dropped_pre_window']} "
+          f"dropped_post={summary['dropped_post_window']} failed={summary['failed_pages']}", flush=True)
+    return summary
+
+
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
     """NSE annual-reports weekly-window path if API returns dated rows; else snapshot fallback."""
     def fetch_window(wf, wt):
@@ -621,6 +753,13 @@ def main(argv=None) -> int:
             results[name] = harvest_crisil(
                 session, manifest, universe_map,
                 date_from=date.fromisoformat(args.from_date), apply=args.apply)
+            continue
+        if name == "icra":
+            universe_map = load_universe_map(Path(args.universe))
+            results[name] = harvest_icra(
+                session, manifest, universe_map,
+                date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date),
+                apply=args.apply)
             continue
         if name in SEBI_GENERIC_LISTINGS:
             cfg = SEBI_GENERIC_LISTINGS[name]

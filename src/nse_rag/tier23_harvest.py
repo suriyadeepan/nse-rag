@@ -12,9 +12,10 @@ import json
 import random
 import re
 from datetime import date, datetime, timedelta
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 from nse_rag.schema import DocType, DocumentMetadata, IngestStatus, SourceSystem
 
@@ -306,6 +307,39 @@ def parse_rating_row(row: dict, agency: str, *, symbol=None, isin=None) -> Docum
                  filing_date=_first(row, "date", "filing_date", "rating_date", "published"),
                  symbol=symbol or _first(row, "symbol"), isin=isin or _first(row, "isin", "ISIN"),
                  company=company, category=str(agency), url=url)
+
+
+_ICRA_ROW_RE = re.compile(r"<tr>(.*?)</tr>", re.DOTALL)
+_ICRA_ID_RE = re.compile(r"ShowRationaleReport\?Id=(\d+)")
+_ICRA_PDF_RE = re.compile(r"GetRationalReportFilePdf\?Id=(\d+)")
+_ICRA_FAC_RE = re.compile(r"BankFacilities\?CompanyId=(\d+)&CompanyName=([^\"&]+)")
+_ICRA_DATE_RE = re.compile(r"<td[^>]*>\s*(\d{1,2} [A-Z][a-z]{2} \d{4})\s*</td>")
+_ICRA_SECTOR_RE = re.compile(r"ratingCategoryName\">\s*([^<]+?)\s*</span>")
+_ICRA_TITLE_RE = re.compile(r"ShowRationaleReport\?Id=\d+\"[^>]*>\s*(.*?)\s*</a>", re.DOTALL)
+
+
+def parse_icra_fragment(html: str) -> list[dict]:
+    """ICRA GetAllRatingRational HTML rows -> raw dicts (verified live 2026-12-28)."""
+    rows = []
+    for chunk in _ICRA_ROW_RE.findall(html or ""):
+        id_m = _ICRA_ID_RE.search(chunk)
+        if not id_m:
+            continue
+        title_m = _ICRA_TITLE_RE.search(chunk)
+        fac_m = _ICRA_FAC_RE.search(chunk)
+        date_m = _ICRA_DATE_RE.search(chunk)
+        sector_m = _ICRA_SECTOR_RE.search(chunk)
+        rows.append({
+            "source_id": id_m.group(1),
+            "date": date_m.group(1) if date_m else None,
+            "sector": unescape(" ".join(sector_m.group(1).split())) if sector_m else None,
+            "title": unescape(" ".join(title_m.group(1).split())) if title_m else None,
+            "company": unescape(unquote(fac_m.group(2))).strip() if fac_m else None,
+            "company_id": fac_m.group(1) if fac_m else None,
+            "detail_url": f"https://www.icra.in/Rationale/ShowRationaleReport?Id={id_m.group(1)}",
+            "pdf_url": f"https://www.icra.in/Rating/GetRationalReportFilePdf?Id={id_m.group(1)}",
+        })
+    return rows
 
 
 def parse_annual_report_row(row: dict, *, source_system: SourceSystem = SourceSystem.NSE) -> DocumentMetadata | None:

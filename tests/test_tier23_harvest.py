@@ -12,6 +12,7 @@ from nse_rag.tier23_harvest import (
     jittered_delay,
     load_checkpoint,
     parse_annual_report_row,
+    parse_icra_fragment,
     parse_offer_row,
     parse_rating_row,
     parse_sebi_row,
@@ -300,4 +301,65 @@ def test_crisil_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
                       checkpoint_dir=ck, apply=True, sleep=lambda s: None, limit=100)
     # p0 checkpointed; loop still probes p1 (empty stop is not checkpointed a page beyond numFound)
     assert calls["n"] <= 1
+    manifest.close()
+
+
+def _icra_row(rid, d, title, company, cid=9):
+    return (f'<tr><td style="width:110px"> {d} </td>'
+            f'<td><span class="ratingCategoryName"> Corporate Debt Rating </span></td>'
+            f'<td><a class="linkBlue" href="/Rationale/ShowRationaleReport?Id={rid}">{title}</a></td>'
+            f'<td><a href="/Rating/BankFacilities?CompanyId={cid}&CompanyName={company}">Lender-wise facilities</a></td>'
+            f'<td><a href="/Rating/GetRationalReportFilePdf?Id={rid}" title="Download PDF">pdf</a></td></tr>')
+
+
+def test_icra_fragment_parser():
+    html = "<table><tbody>" + _icra_row(147825, "24 Dec 2026", "Aarti &amp; Sons Limited: Ratings upgraded", "Aarti International Limited") + "</tbody></table>"
+    rows = parse_icra_fragment(html)
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["source_id"] == "147825" and row["date"] == "24 Dec 2026"
+    assert row["title"] == "Aarti & Sons Limited: Ratings upgraded"
+    assert row["company"] == "Aarti International Limited" and row["company_id"] == "9"
+    assert row["pdf_url"].endswith("GetRationalReportFilePdf?Id=147825")
+    assert parse_icra_fragment("") == [] and parse_icra_fragment("<tr><td>no links</td></tr>") == []
+
+
+def test_icra_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    esr = "".join([
+        _icra_row(201, "05 Jan 2020", "Acme Limited: Rating reaffirmed", "Acme Limited"),
+        _icra_row(202, "06 Jan 2020", "Tiny Private Limited: continues to remain under 'Issuer Not Cooperating' category", "Tiny Private Limited"),
+        _icra_row(203, "07 Jan 2020", "Oldco Petroleum Limited: Rating assigned", "Oldco Petroleum Limited"),
+    ])
+    sf = _icra_row(301, "08 Jan 2020", "Tower Trust: Rating reaffirmed", "Tower Trust")
+    calls = {"n": 0}
+
+    def fake_fetch(session, page_no, list_type, frm, to, *, sleep, holder=None):
+        calls["n"] += 1
+        assert frm == date(2020, 1, 1) and to == date(2020, 12, 31)
+        if page_no > 1:
+            return ""
+        return esr if list_type == "IsESR" else sf
+    monkeypatch.setattr(ht, "icra_fetch_page", fake_fetch)
+    universe = {"isins": {"INE000A01019"}, "by_name": {"acme limited": ("ACME", "INE000A01019")}}
+    ck = tmp_path / "ck"
+    summary = ht.harvest_icra(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2020, 12, 31),
+                              checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert summary["records"] == 4 and summary["inserted"] == 4 and summary["failed_pages"] == []
+    recs = {r.doc_id: r for r in manifest.records_by_status(IngestStatus.DISCOVERED)}
+    assert recs["icra:201"].symbol == "ACME"
+    assert recs["icra:201"].source_url.endswith("GetRationalReportFilePdf?Id=201")
+    assert recs["icra:201"].doc_type == DocType.CREDIT_RATING
+    assert [r.doc_id for r in manifest.records_by_status(IngestStatus.SKIPPED_NOISE)] == ["icra:202"]
+    assert {r.doc_id for r in manifest.records_by_status(IngestStatus.NEEDS_REVIEW)} == {"icra:203", "icra:301"}
+    # resume: checkpointed p1 pages are not refetched (only the empty terminal probe per type)
+    calls["n"] = 0
+    ht.harvest_icra(None, manifest, universe, date_from=date(2020, 1, 1), date_to=date(2020, 12, 31),
+                    checkpoint_dir=ck, apply=True, sleep=lambda s: None)
+    assert calls["n"] <= 2  # one terminal probe per list type, no p1 refetch
     manifest.close()
