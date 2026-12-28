@@ -201,7 +201,10 @@ def _decide_tier2(rec, universe, index, blob) -> FilterDecision:
     entry = index.match(extract_issuer(rec))
     if entry is not None:
         return FilterDecision(KEEP, IngestStatus.QUEUED_DOWNLOAD, "tier2_identity_matched:name", isin=entry.isin, symbol=entry.symbol)
-    return FilterDecision(IDENTITY_REVIEW, IngestStatus.NEEDS_REVIEW, "identity_unresolved")
+    # User rule 2026-12-29: unmatched issuer still goes to Gemma for a
+    # relevance judgement. Reason keeps the identity_unresolved marker so
+    # the audit can separate these from matched rows. Never DROP here.
+    return FilterDecision(GEMMA, IngestStatus.QUEUED_DOWNLOAD, "ambiguous:identity_unresolved")
 
 
 def _decide_tier3(rec, blob) -> FilterDecision:

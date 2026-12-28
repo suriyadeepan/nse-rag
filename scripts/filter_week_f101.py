@@ -185,7 +185,10 @@ def main(argv=None) -> int:
                     status, key = IngestStatus.SKIPPED_NOISE, "drop"
                 else:
                     status, key = IngestStatus.NEEDS_REVIEW, "review"
-                manifest.mark_status(doc_id, status, filter_reason=f"f101_gemma_{key}:" + outcome.category.value)
+                reason = f"f101_gemma_{key}:" + outcome.category.value
+                if "identity_unresolved" in decisions[doc_id].reason:
+                    reason += ":identity_unresolved"
+                manifest.mark_status(doc_id, status, filter_reason=reason)
                 gemma_counts[key] += 1
                 done += 1
                 if done % 10 == 0:

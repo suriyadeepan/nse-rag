@@ -3,7 +3,6 @@
 from nse_rag.metadata_filter import (
     DROP,
     GEMMA,
-    IDENTITY_REVIEW,
     KEEP,
     CompanyIndex,
     decide,
@@ -91,12 +90,12 @@ def test_tier2_name_match_ltd_variant_keeps():
     assert d.bucket == KEEP and d.isin == "INE002A01018" and d.symbol == "RELIANCE"
 
 
-def test_tier2_unmatched_issuer_is_identity_review_not_drop():
+def test_tier2_unmatched_issuer_goes_to_gemma_not_drop():
     r = rec(doc_type=DocType.CREDIT_RATING, tier="tier2", source_system=SourceSystem.CRISIL,
             title="Popular Wheelers India Private Limited:Rating migrated", company_name=None, isin=None, symbol=None,
             source_url="https://www.crisilratings.com/x.pdf")
     d = decide(r, U, IDX, CFG)
-    assert d.bucket == IDENTITY_REVIEW and d.reason == "identity_unresolved"
+    assert d.bucket == GEMMA and "identity_unresolved" in d.reason
 
 
 def test_tier2_inc_boilerplate_drops():
