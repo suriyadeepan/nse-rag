@@ -561,7 +561,7 @@ def main(argv: list[str] | None = None) -> int:
             force=args.force,
             confidence_threshold=args.confidence_threshold,
             ambiguous_only=args.ambiguous_only,
-            triage_config=TriageConfig.from_file("config/tier1_filters.json") if args.ambiguous_only else None,
+            triage_config=TriageConfig.from_file(Path("config/tier1_filters.json")) if args.ambiguous_only else None,
             stats=stats,
         )
         if stats:
