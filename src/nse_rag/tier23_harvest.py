@@ -56,6 +56,12 @@ def parse_date_loose(value) -> date | None:
             return datetime.strptime(text[:19], fmt).date()
         except ValueError:
             continue
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", text)
+    if m:
+        try:
+            return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            pass
     m = re.search(r"(\d{4})-(\d{2})-(\d{2})", text)
     if m:
         try:
@@ -187,22 +193,34 @@ class _LinkExtractor(HTMLParser):
         self.links: list[dict] = []
         self._href: str | None = None
         self._text: list[str] = []
+        self._row: list[str] = []
+        self._cell: list[str] | None = None
 
     def handle_starttag(self, tag, attrs):
         if tag == "a":
             self._href = dict(attrs).get("href")
             self._text = []
+        elif tag == "tr":
+            self._row = []
+        elif tag in ("td", "th"):
+            self._cell = []
 
     def handle_data(self, data):
         if self._href is not None:
             self._text.append(data)
+        if self._cell is not None:
+            self._cell.append(data)
 
     def handle_endtag(self, tag):
         if tag == "a" and self._href is not None:
             text = " ".join("".join(self._text).split())
-            self.links.append({"text": text, "url": urljoin(self.base_url, self._href)})
+            self.links.append({"text": text, "url": urljoin(self.base_url, self._href),
+                                "row_text": " ".join(self._row)})
             self._href = None
             self._text = []
+        elif tag in ("td", "th") and self._cell is not None:
+            self._row.append(" ".join("".join(self._cell).split()))
+            self._cell = None
 
 
 def extract_links(html: str, base_url: str) -> list[dict]:
@@ -258,7 +276,7 @@ def _make(doc_id, doc_type, source, tier, title, *, filing_date=None, symbol=Non
             normalized_isin = None
         return DocumentMetadata(
             doc_id=doc_id, doc_type=doc_type, source_system=source, tier=tier,
-            title=title, filing_date=parse_date_loose(filing_date),
+            title=title, filing_date=parse_date_loose(filing_date) or parse_date_loose(title),
             symbol=str(symbol).upper() if symbol else None, isin=normalized_isin,
             company_name=str(company) if company else None,
             category=str(category) if category else None,

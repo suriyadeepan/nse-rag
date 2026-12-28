@@ -104,21 +104,23 @@ def probe(session, name, url, *, sleep=time.sleep) -> dict:
 def records_from_listing(source_name: str, links: list[dict], universe_isins: set[str]):
     records, dispositions = [], {}
     for link in links:
+        if (link.get("text") or "").strip().casefold() in ("", "download"):
+            link = {**link, "text": link.get("row_text") or link.get("text")}
         url = (link.get("url") or "").casefold().split("?")[0]
         if not url.endswith((".pdf", ".html", ".htm")):
             continue
         if source_name in ("crisil", "icra", "care", "ind_ra"):
-            rec = parse_rating_row({"title": link.get("text"), "url": link.get("url")}, source_name)
+            rec = parse_rating_row({"title": link.get("text"), "url": link.get("url"), "date": link.get("row_text", "")}, source_name)
         elif source_name in ("nse_annual_api", "nse_annual_page", "bse_annual"):
-            rec = parse_annual_report_row({"title": link.get("text"), "url": link.get("url")})
+            rec = parse_annual_report_row({"title": link.get("text"), "url": link.get("url"), "date": link.get("row_text", "")})
         elif source_name in ("sebi_orders", "sebi_circulars"):
-            rec = parse_sebi_row({"title": link.get("text"), "url": link.get("url")},
+            rec = parse_sebi_row({"title": link.get("text"), "url": link.get("url"), "date": link.get("row_text", "")},
                                  kind="order" if source_name == "sebi_orders" else "circular")
         elif source_name in ("sebi_rhp", "sebi_buyback"):
-            rec = parse_offer_row({"title": link.get("text"), "url": link.get("url")},
+            rec = parse_offer_row({"title": link.get("text"), "url": link.get("url"), "date": link.get("row_text", "")},
                                   kind="rhp" if source_name == "sebi_rhp" else "buyback")
         else:
-            rec = parse_offer_row({"title": link.get("text"), "url": link.get("url")},
+            rec = parse_offer_row({"title": link.get("text"), "url": link.get("url"), "date": link.get("row_text", "")},
                                   kind="qip" if source_name == "bse_qip" else "soa",
                                   source_system=SourceSystem.BSE)
         if rec is None:
@@ -137,6 +139,49 @@ def harvest_listing(session, manifest, source_name, url, universe_isins, *, max_
     links = extract_links(resp.text, url)
     records, dispositions = records_from_listing(source_name, links, universe_isins)
     return records, dispositions
+
+
+def _aspnet_form(html: str) -> dict:
+    import re as _re
+    fields = {}
+    for name in ("__VIEWSTATE", "__VIEWSTATEGENERATOR", "__EVENTVALIDATION"):
+        m = _re.search(rf'name="{name}"[^>]*value="([^"]*)"', html)
+        if m:
+            fields[name] = m.group(1)
+    return fields
+
+
+def harvest_bse_paginated(session, url, *, max_pages=5):
+    """BSE listing pages are ASP.NET grids: follow Page$N postbacks."""
+    import re as _re
+    pages = []
+    resp = _get(session, url)
+    html = resp.text
+    pages.append(extract_links(html, url))
+    for page in range(2, max_pages + 1):
+        fields = _aspnet_form(html)
+        if "__VIEWSTATE" not in fields:
+            break
+        fields.update({
+            "__EVENTTARGET": "ctl00$ContentPlaceHolder1$gvData",
+            "__EVENTARGUMENT": f"Page${page}",
+            "__ASYNCPOST": "false",
+        })
+        try:
+            resp2 = session.post(url, data=fields, timeout=30)
+            resp2.raise_for_status()
+        except Exception:  # noqa: BLE001 - stop pagination, keep pages already fetched
+            break
+        time.sleep(jittered_delay(2.5))
+        new_html = resp2.text
+        if new_html == html or len(new_html) < 100:
+            break
+        html = new_html
+        links = extract_links(html, url)
+        pages.append(links)
+        if not any(_re.search(r"\.pdf", l["url"], _re.IGNORECASE) for l in links):
+            break
+    return pages
 
 
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
@@ -178,7 +223,7 @@ def main(argv=None) -> int:
     ap.add_argument("--universe", default="data/reference/equity_universe.csv")
     ap.add_argument("--from-date", default="2022-01-01")
     ap.add_argument("--to-date", default="2026-12-28")
-    ap.add_argument("--max-pages", type=int, default=1)
+    ap.add_argument("--max-pages", type=int, default=5)
     args = ap.parse_args(argv)
 
     session = requests.Session()
@@ -216,9 +261,12 @@ def main(argv=None) -> int:
         if p.get("status") != 200:
             results[name]["blocked"] = True
             continue
-        # full page fetch for records (probe already fetched once; refetch is paced)
-        resp = _get(session, url)
-        records, dispositions = records_from_listing(name, extract_links(resp.text, url), universe_isins)
+        if name in ("bse_qip", "bse_soa"):
+            all_links = [l for pg in harvest_bse_paginated(session, url, max_pages=args.max_pages) for l in pg]
+        else:
+            resp = _get(session, url)
+            all_links = extract_links(resp.text, url)
+        records, dispositions = records_from_listing(name, all_links, universe_isins)
         results[name]["records"] = len(records)
         if args.apply and manifest is not None:
             stats = manifest.upsert_discovered(records)

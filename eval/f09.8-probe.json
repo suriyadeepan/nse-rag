@@ -1,0 +1,328 @@
+[
+  {
+    "source": "bse_annual",
+    "url": "https://www.bseindia.com/corporates/historicalannualreport",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 16612,
+    "links": 0,
+    "pdf_links": 0,
+    "sample_links": [],
+    "json_hint": false
+  },
+  {
+    "source": "bse_qip",
+    "url": "https://beta.bseindia.com/corporates/qip.aspx",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 55305,
+    "links": 121,
+    "pdf_links": 87,
+    "sample_links": [
+      {
+        "text": "2",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$2')"
+      },
+      {
+        "text": "3",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$3')"
+      },
+      {
+        "text": "4",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$4')"
+      },
+      {
+        "text": "5",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$5')"
+      },
+      {
+        "text": "6",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$6')"
+      }
+    ],
+    "json_hint": false
+  },
+  {
+    "source": "bse_soa",
+    "url": "https://beta.bseindia.com/corporates/soa.aspx",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 39404,
+    "links": 47,
+    "pdf_links": 16,
+    "sample_links": [
+      {
+        "text": "2",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$2')"
+      },
+      {
+        "text": "3",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$3')"
+      },
+      {
+        "text": "4",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$4')"
+      },
+      {
+        "text": "5",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$5')"
+      },
+      {
+        "text": "6",
+        "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$6')"
+      }
+    ],
+    "json_hint": false
+  },
+  {
+    "source": "care",
+    "url": "https://www.careratings.com/find-ratings",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 88729,
+    "links": 115,
+    "pdf_links": 4,
+    "sample_links": [
+      {
+        "text": "CareEdge Group",
+        "url": "https://www.careedge.in/"
+      },
+      {
+        "text": "CareEdge Ratings",
+        "url": "https://www.careratings.com/"
+      },
+      {
+        "text": "CareEdge Global",
+        "url": "https://www.careedgeglobal.com/"
+      },
+      {
+        "text": "CarePaRRVA",
+        "url": "https://careparrva.com/"
+      },
+      {
+        "text": "CareEdge ESG",
+        "url": "https://www.careedgeesg.com/"
+      }
+    ],
+    "json_hint": false
+  },
+  {
+    "source": "crisil",
+    "url": "https://www.crisilratings.com/en/home/our-business/ratings/rating-rationale.html",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 98092,
+    "links": 73,
+    "pdf_links": 0,
+    "sample_links": [
+      {
+        "text": "Skip to main content",
+        "url": "https://www.crisilratings.com/en/home/our-business/ratings/rating-rationale.html#main"
+      },
+      {
+        "text": "Crisil Ratings Limited (a subsidiary of Crisil Limited, a company of S&P Global)",
+        "url": "https://www.crisilratings.com/content/crisilratings/en/home.html"
+      },
+      {
+        "text": "",
+        "url": "https://www.crisilratings.com/content/crisilratings/en/home.html"
+      },
+      {
+        "text": "Want to get rated",
+        "url": "javascript:;"
+      },
+      {
+        "text": "Want to get rated",
+        "url": "https://www.crisilratings.com/content/crisilratings/en/home/our-business/ratings/want-to-get-rated.html"
+      }
+    ],
+    "json_hint": false
+  },
+  {
+    "source": "icra",
+    "url": "https://www.icra.in/Rating/AllRatingRationales",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 353121,
+    "links": 228,
+    "pdf_links": 3,
+    "sample_links": [
+      {
+        "text": "Skip to main content",
+        "url": "https://www.icra.in/Rating/AllRatingRationales#mainContent"
+      },
+      {
+        "text": "",
+        "url": "https://www.icra.in/Home"
+      },
+      {
+        "text": "Helpdesk: +91 9354738909",
+        "url": "tel:+919354738909"
+      },
+      {
+        "text": "business.enquiry@icraindia.com",
+        "url": "mailto:business.enquiry@icraindia.com"
+      },
+      {
+        "text": "",
+        "url": "https://www.icra.in/Home"
+      }
+    ],
+    "json_hint": false
+  },
+  {
+    "source": "ind_ra",
+    "url": "https://www.indiaratings.co.in/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 2771,
+    "links": 0,
+    "pdf_links": 0,
+    "sample_links": [],
+    "json_hint": false
+  },
+  {
+    "source": "nse_annual_api",
+    "url": "https://www.nseindia.com/api/annual-reports?index=equities&openPeriod=Recent",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 84,
+    "links": 0,
+    "pdf_links": 0,
+    "sample_links": [],
+    "json_hint": false
+  },
+  {
+    "source": "nse_annual_page",
+    "url": "https://www.nseindia.com/companies-listing/corporate-filings-annual-reports",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 332406,
+    "links": 711,
+    "pdf_links": 0,
+    "sample_links": [
+      {
+        "text": "CAS",
+        "url": "https://www.nseindia.com/market-data/closing-auction-session"
+      },
+      {
+        "text": "Option Chain",
+        "url": "https://www.nseindia.com/option-chain"
+      },
+      {
+        "text": "Market Turnover",
+        "url": "https://www.nseindia.com/companies-listing/corporate-filings-annual-reports#modal_market_turnover_popup"
+      },
+      {
+        "text": "Listings",
+        "url": "https://www.nseindia.com/market-data/new-stock-exchange-listings-today"
+      },
+      {
+        "text": "IPO",
+        "url": "https://www.nseindia.com/market-data/all-upcoming-issues-ipo"
+      }
+    ],
+    "json_hint": false
+  },
+  {
+    "source": "sebi_buyback",
+    "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=22&smid=18&src=HomeAction",
+    "status": 200,
+    "content_type": "text/html;charset=UTF-8",
+    "bytes": 43183,
+    "links": 52,
+    "pdf_links": 0,
+    "sample_links": [
+      {
+        "text": "Home",
+        "url": "https://www.sebi.gov.in/index.html"
+      },
+      {
+        "text": "Filings",
+        "url": "https://www.sebi.gov.in/filings.html"
+      },
+      {
+        "text": "Buybacks",
+        "url": "https://www.sebi.gov.in/filings/buybacks.html"
+      },
+      {
+        "text": "Search \u25bc",
+        "url": "javascript:expand_collapse_search('2');"
+      },
+      {
+        "text": "GO",
+        "url": "javascript: searchFormNewsList('s','-1');"
+      }
+    ],
+    "json_hint": false
+  },
+  {
+    "source": "sebi_circulars",
+    "url": "https://www.sebi.gov.in/legal/master-circulars.html",
+    "error": "GET https://www.sebi.gov.in/legal/master-circulars.html failed: 404 Client Error: Not Found for url: https://www.sebi.gov.in/legal/master-circulars.html"
+  },
+  {
+    "source": "sebi_orders",
+    "url": "https://www.sebi.gov.in/enforcement/orders.html",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 7974,
+    "links": 13,
+    "pdf_links": 0,
+    "sample_links": [
+      {
+        "text": "Home",
+        "url": "https://www.sebi.gov.in/index.html"
+      },
+      {
+        "text": "Enforcement",
+        "url": "https://www.sebi.gov.in/enforcement.html"
+      },
+      {
+        "text": "Orders of SAT",
+        "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=1"
+      },
+      {
+        "text": "Orders of Chairperson/Members",
+        "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=2"
+      },
+      {
+        "text": "Settlement Orders passed by the Board",
+        "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=2&ssid=9&smid=3"
+      }
+    ],
+    "json_hint": false
+  },
+  {
+    "source": "sebi_rhp",
+    "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=12&src=HomeAction",
+    "status": 200,
+    "content_type": "text/html;charset=UTF-8",
+    "bytes": 44664,
+    "links": 52,
+    "pdf_links": 0,
+    "sample_links": [
+      {
+        "text": "Home",
+        "url": "https://www.sebi.gov.in/index.html"
+      },
+      {
+        "text": "Filings",
+        "url": "https://www.sebi.gov.in/filings.html"
+      },
+      {
+        "text": "Public Issues",
+        "url": "https://www.sebi.gov.in/filings/public-issues.html"
+      },
+      {
+        "text": "Search \u25bc",
+        "url": "javascript:expand_collapse_search('2');"
+      },
+      {
+        "text": "GO",
+        "url": "javascript: searchFormNewsList('s','-1');"
+      }
+    ],
+    "json_hint": false
+  }
+]

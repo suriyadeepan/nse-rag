@@ -1,0 +1,78 @@
+{
+  "total": 847975,
+  "by_status": {
+    "discovered": 87,
+    "downloaded": 105,
+    "failed": 1,
+    "indexed": 7548,
+    "needs_review": 27,
+    "queued_download": 211501,
+    "skipped_dup": 61322,
+    "skipped_noise": 567384
+  },
+  "by_tier": {
+    "tier1/legacy": 847872,
+    "tier3": 103
+  },
+  "by_source": {
+    "bse": 103,
+    "exchangecirculars": 7614,
+    "nse": 840258
+  },
+  "by_doc_type": {
+    "exchange_circular": 7614,
+    "financial_result": 66422,
+    "investor_presentation": 110354,
+    "reg30_event": 451463,
+    "special_situation": 103,
+    "transcript": 19094,
+    "unknown": 192925
+  },
+  "by_url_kind": {
+    "pdf": 103,
+    "unknown": 847872
+  },
+  "unresolved_by_reason": {
+    "reg30_review:ballot_or_meeting": 2,
+    "reg30_review:credit_rating_action": 1,
+    "reg30_review:generic_press_release": 1,
+    "reg30_review:material_order_win": 1,
+    "reg30_review:mna_deal": 1,
+    "reg30_review:other": 4,
+    "reg30_review:regulatory_enforcement": 1,
+    "unresolved:missing_date": 16
+  },
+  "by_year_tier23": {
+    "null": 16,
+    "2026": 87
+  },
+  "valid_url_pct_tier23": 100.0,
+  "preservation_vs_backup": {
+    "before": {
+      "total": 847872,
+      "by_status": {
+        "downloaded": 105,
+        "failed": 1,
+        "indexed": 7548,
+        "needs_review": 11,
+        "queued_download": 211501,
+        "skipped_dup": 61322,
+        "skipped_noise": 567384
+      }
+    },
+    "after": {
+      "total": 847975,
+      "by_status": {
+        "discovered": 87,
+        "downloaded": 105,
+        "failed": 1,
+        "indexed": 7548,
+        "needs_review": 27,
+        "queued_download": 211501,
+        "skipped_dup": 61322,
+        "skipped_noise": 567384
+      }
+    },
+    "pre_existing_status_counts_not_decreased": true
+  }
+}

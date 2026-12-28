@@ -1,0 +1,44 @@
+{
+  "bse_soa": {
+    "probe": {
+      "source": "bse_soa",
+      "url": "https://beta.bseindia.com/corporates/soa.aspx",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 39471,
+      "links": 47,
+      "pdf_links": 16,
+      "sample_links": [
+        {
+          "text": "2",
+          "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$2')",
+          "row_text": "1"
+        },
+        {
+          "text": "3",
+          "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$3')",
+          "row_text": "1 2"
+        },
+        {
+          "text": "4",
+          "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$4')",
+          "row_text": "1 2 3"
+        },
+        {
+          "text": "5",
+          "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$5')",
+          "row_text": "1 2 3 4"
+        },
+        {
+          "text": "6",
+          "url": "javascript:__doPostBack('ctl00$ContentPlaceHolder1$gvData','Page$6')",
+          "row_text": "1 2 3 4 5"
+        }
+      ],
+      "json_hint": false
+    },
+    "records": 16,
+    "inserted": 16,
+    "duplicates": 0
+  }
+}

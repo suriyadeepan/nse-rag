@@ -66,6 +66,13 @@ def test_unknown_and_missing_date_are_review_not_drop():
     assert disposition_for(rec, universe_isins=None) == (IngestStatus.NEEDS_REVIEW, "unresolved:unmapped_doc_type")
 
 
+def test_row_text_date_and_title():
+    from nse_rag.tier23_harvest import parse_date_loose
+    assert parse_date_loose("Acme placement 12/12/2026") == date(2026, 12, 12)
+    links = extract_links('<table><tr><td>Acme QIP placement</td><td>12/12/2026</td><td><a href="/x.pdf">Download</a></td></tr></table>', "https://bse.example/")
+    assert links[0]["row_text"] == "Acme QIP placement 12/12/2026"
+
+
 def test_extract_links():
     links = extract_links('<a href="/r.pdf">Rating rationale</a><a href="https://x/p.html">Page</a>', "https://portal.example/list")
     assert links[0]["url"] == "https://portal.example/r.pdf"
