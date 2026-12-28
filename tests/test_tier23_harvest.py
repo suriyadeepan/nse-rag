@@ -257,3 +257,47 @@ def test_sebi_generic_listing_row_and_harvest(tmp_path, monkeypatch):
     assert summary["records"] == 1 and summary["failed_pages"] == []
     assert manifest.get("sebi-rhp:106491")["doc_type"] == "ipo_offer_doc"
     manifest.close()
+
+
+CRISIL_DOCS = {"docs": [
+    {"heading": "Acme Limited:Rating reaffirmed", "companyName": "Acme Limited",
+     "ratingDate": "Dec 24, 2026", "prId": "111", "ratingFileName": "x.html"},
+    {"heading": "Tiny Pvt: Issuer not cooperating", "companyName": "Tiny Private",
+     "ratingDate": "Nov 01, 2026", "prId": "112", "ratingFileName": "y.html"},
+    {"heading": "Oldco: Rating withdrawn", "companyName": "Oldco Limited",
+     "ratingDate": "Mar 03, 2019", "prId": "113", "ratingFileName": "z.html"},
+], "numFound": 3}
+
+
+def test_crisil_harvest_filtering_and_checkpoint(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path as _P
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import harvest_tier23 as ht
+
+    manifest = Manifest(tmp_path / "m.sqlite3")
+    calls = {"n": 0}
+
+    def fake_fetch(session, start, limit, *, sleep):
+        calls["n"] += 1
+        return CRISIL_DOCS if start == 0 else {"docs": [], "numFound": 3}
+    monkeypatch.setattr(ht, "crisil_fetch_page", fake_fetch)
+    universe = {"isins": {"INE000A01019"}, "by_name": {"acme limited": ("ACME", "INE000A01019")}}
+    ck = tmp_path / "ck"
+    summary = ht.harvest_crisil(None, manifest, universe, date_from=date(2020, 1, 1),
+                                checkpoint_dir=ck, apply=True, sleep=lambda s: None, limit=100)
+    assert summary["dropped_pre_window"] == 1 and summary["inserted"] == 2
+    assert summary["num_found"] == 3
+    recs = {r.doc_id: r for r in manifest.records_by_status(IngestStatus.DISCOVERED)}
+    assert "crisil:111" in recs and recs["crisil:111"].symbol == "ACME"
+    assert recs["crisil:111"].source_url.endswith("prId=111")
+    # INC row marked skipped_noise, never a clean keep
+    noise = manifest.records_by_status(IngestStatus.SKIPPED_NOISE)
+    assert [r.doc_id for r in noise] == ["crisil:112"]
+    # resume: no refetch
+    calls["n"] = 0
+    ht.harvest_crisil(None, manifest, universe, date_from=date(2020, 1, 1),
+                      checkpoint_dir=ck, apply=True, sleep=lambda s: None, limit=100)
+    # p0 checkpointed; loop still probes p1 (empty stop is not checkpointed a page beyond numFound)
+    assert calls["n"] <= 1
+    manifest.close()

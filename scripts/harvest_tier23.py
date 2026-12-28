@@ -27,6 +27,7 @@ from nse_rag.schema import DocType, SourceSystem
 from nse_rag.tier23_harvest import (
     append_checkpoint,
     disposition_for,
+    norm_text,
     extract_links,
     jittered_delay,
     load_checkpoint,
@@ -70,11 +71,29 @@ def load_universe_isins(csv_path: Path) -> set[str]:
     import csv
     isins = set()
     if csv_path.exists():
-        for row in csv.DictReader(csv_path.open(encoding="utf-8", errors="ignore")):
+        lines = [l for l in csv_path.open(encoding="utf-8", errors="ignore") if not l.startswith("#")]
+        for row in csv.DictReader(lines):
             for key in ("ISIN", "isin"):
                 if row.get(key):
                     isins.add(str(row[key]).strip().upper())
     return isins
+
+
+def load_universe_map(csv_path: Path) -> dict:
+    """Normalized company_name -> (symbol, isin), plus the ISIN set."""
+    import csv as _csv
+    isins: set[str] = set()
+    by_name: dict[str, tuple[str, str]] = {}
+    if csv_path.exists():
+        for row in _csv.DictReader([l for l in csv_path.open(encoding="utf-8", errors="ignore") if not l.startswith("#")]):
+            isin = str(row.get("isin") or "").strip().upper()
+            symbol = str(row.get("symbol") or "").strip().upper()
+            name = norm_text(row.get("company_name") or "")
+            if isin:
+                isins.add(isin)
+            if name and isin:
+                by_name[name] = (symbol, isin)
+    return {"isins": isins, "by_name": by_name}
 
 
 def _get(session, url, *, sleep=time.sleep, pace=2.5, refresh=None):
@@ -433,6 +452,103 @@ def harvest_sebi_generic(session, manifest, universe_isins, listing_key, cfg, *,
     return cat
 
 
+# CRISIL rating rationales (F09.8): AEM JSON endpoint discovered 2026-12-28
+# in ratingresultlisting clientlib JS:
+#   GET /content/crisilratings/en/home/our-business/ratings/rating-rationale/_jcr_content/wrapper_100_par/ratingresultlisting.results.json?cmd=RR&start=&limit=&filters={}
+# Response {"docs":[...], "numFound": N}; detail page company-factsheet.html?prId=<id>.
+CRISIL_API = ("https://www.crisilratings.com/content/crisilratings/en/home/our-business/ratings/"
+              "rating-rationale/_jcr_content/wrapper_100_par/ratingresultlisting.results.json")
+CRISIL_DETAIL = "https://www.crisilratings.com/en/home/our-business/ratings/company-factsheet.html?prId={}"
+
+
+def crisil_fetch_page(session, start: int, limit: int, *, sleep=time.sleep):
+    last = None
+    for attempt in range(4):
+        try:
+            resp = session.get(CRISIL_API, params={"cmd": "RR", "start": start, "limit": limit, "filters": "{}"}, timeout=30)
+            if resp.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {resp.status_code}")
+            resp.raise_for_status()
+            sleep(jittered_delay(2.5))
+            return resp.json()
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if attempt < 3:
+                sleep(jittered_delay(float(2**attempt), jitter=0.0))
+    raise RuntimeError(f"CRISIL page start={start} failed: {last}")
+
+
+def harvest_crisil(session, manifest, universe, *, date_from=None, checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep, limit=100):
+    checkpoint = checkpoint_dir / "crisil_rr.jsonl"
+    done = load_checkpoint(checkpoint)
+    by_name, isins = universe.get("by_name", {}), universe.get("isins", set())
+    summary = {"pages_done": 0, "records": 0, "inserted": 0, "duplicates": 0,
+               "dropped_pre_window": 0, "failed_pages": [], "num_found": None}
+    page = 0
+    while True:
+        key = f"crisil-rr:p{page}"
+        if key in done:
+            page += 1
+            continue
+        start = page * limit
+        try:
+            payload = crisil_fetch_page(session, start, limit, sleep=sleep)
+        except Exception as exc:  # noqa: BLE001
+            summary["failed_pages"].append({"page": page, "error": str(exc)})
+            break
+        docs = payload.get("docs") or []
+        total = payload.get("numFound")
+        summary["num_found"] = total
+        records, raw, disps = [], {}, {}
+        page_dates = []
+        for doc in docs:
+            if not isinstance(doc, dict):
+                continue
+            symbol, isin = by_name.get(norm_text(doc.get("companyName") or ""), (None, None))
+            rec = parse_rating_row(
+                {"title": doc.get("heading"), "url": CRISIL_DETAIL.format(doc.get("prId")),
+                 "date": doc.get("ratingDate"), "source_id": doc.get("prId")},
+                "crisil", symbol=symbol, isin=isin)
+            if rec is None:
+                continue
+            if rec.filing_date:
+                page_dates.append(rec.filing_date)
+            if date_from is not None and rec.filing_date is not None and rec.filing_date < date_from:
+                summary["dropped_pre_window"] += 1
+                continue
+            records.append(rec)
+            raw[rec.doc_id] = doc
+            disp = disposition_for(rec, universe_isins=isins)
+            if disp:
+                disps[rec.doc_id] = disp
+        stats = manifest.upsert_discovered(records, raw_meta=raw) if (apply and manifest is not None) else None
+        if stats:
+            summary["inserted"] += stats.inserted
+            summary["duplicates"] += stats.duplicates
+            for doc_id, (status, reason) in disps.items():
+                try:
+                    manifest.mark_status(doc_id, status, filter_reason=reason)
+                except KeyError:
+                    pass
+        summary["records"] += len(records)
+        summary["pages_done"] += 1
+        append_checkpoint(checkpoint, key, fetched=len(records), inserted=stats.inserted if stats else 0,
+                          duplicates=stats.duplicates if stats else 0, num_found=total,
+                          dropped_pre_window=summary["dropped_pre_window"])
+        done.add(key)
+        page += 1
+        if not docs:
+            break
+        if total is not None and page * limit >= total:
+            break
+        # descending listing: a page entirely before the window ends the crawl
+        if date_from is not None and page_dates and max(page_dates) < date_from:
+            break
+    print(f"crisil: pages={summary['pages_done']} records={summary['records']} inserted={summary['inserted']} "
+          f"dropped_pre_window={summary['dropped_pre_window']} num_found={summary['num_found']} failed={summary['failed_pages']}", flush=True)
+    return summary
+
+
 def weekly_annual(session, manifest, universe_isins, frm: date, to: date, checkpoint: Path, apply=True):
     """NSE annual-reports weekly-window path if API returns dated rows; else snapshot fallback."""
     def fetch_window(wf, wt):
@@ -500,6 +616,12 @@ def main(argv=None) -> int:
     for name in names:
         url = SOURCES[name][0]
         print(f"harvest {name} ...", flush=True)
+        if name == "crisil":
+            universe_map = load_universe_map(Path(args.universe))
+            results[name] = harvest_crisil(
+                session, manifest, universe_map,
+                date_from=date.fromisoformat(args.from_date), apply=args.apply)
+            continue
         if name in SEBI_GENERIC_LISTINGS:
             cfg = SEBI_GENERIC_LISTINGS[name]
             if args.apply and manifest is not None and not SEBI_PRE_BACKUP.exists():
