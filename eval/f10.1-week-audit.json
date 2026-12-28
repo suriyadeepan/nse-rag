@@ -1,0 +1,71 @@
+{
+  "range": [
+    "2026-12-21",
+    "2026-12-29"
+  ],
+  "apply": true,
+  "eligible": 1054,
+  "deterministic": {
+    "GEMMA": 321,
+    "IDENTITY_REVIEW": 490,
+    "KEEP": 217,
+    "DROP": 26
+  },
+  "reasons": {
+    "ambiguous": 321,
+    "identity_unresolved": 490,
+    "tier2_identity_matched": 37,
+    "hard_keep": 169,
+    "non_pdf_url": 26,
+    "tier3_offer": 11
+  },
+  "gemma_queue": 321,
+  "supersession_pairs": {},
+  "undated_by_tier": {
+    "tier1": 3,
+    "tier2": 11764,
+    "tier3": 261
+  },
+  "before": {
+    "tier1|downloaded": 1,
+    "tier1|queued_download": 502,
+    "tier1|skipped_dup": 16,
+    "tier1|skipped_noise": 2187,
+    "tier2|discovered": 35,
+    "tier2|needs_review": 493,
+    "tier2|skipped_noise": 241,
+    "tier3|discovered": 24
+  },
+  "pail_preflight": {
+    "model_list_ok": true,
+    "model": "gemma-4-e4b-it-ud-q4_k_xl"
+  },
+  "gemma": {
+    "review": 15,
+    "keep": 128,
+    "drop": 178
+  },
+  "gemma_stats": {
+    "latency_ms_total": 462943.11558897607,
+    "latency_ms_max": 2566.08383404091,
+    "calls": 321,
+    "errors": 6
+  },
+  "after": {
+    "tier1|downloaded": 1,
+    "tier1|needs_review": 11,
+    "tier1|queued_download": 287,
+    "tier1|skipped_dup": 16,
+    "tier1|skipped_noise": 2391,
+    "tier2|needs_review": 490,
+    "tier2|queued_download": 38,
+    "tier2|skipped_noise": 241,
+    "tier3|needs_review": 4,
+    "tier3|queued_download": 20
+  },
+  "f001_indexed_before": 7548,
+  "f001_indexed_after": 7548,
+  "deterministic_keep_candidates": 217,
+  "avg_chunks_per_indexed_doc": 4.7310545839957605,
+  "projected_chunks_estimate": 1027
+}
