@@ -194,7 +194,7 @@ def test_sebi_adapter_checkpoint_and_idempotence(tmp_path, monkeypatch):
         if page_index == 0:
             return SEBI_FRAGMENT
         return "<input type='hidden' name='totalpage' value=1 />"
-    monkeypatch.setattr(ht, "sebi_fetch_page", fake_fetch)
+    monkeypatch.setattr(ht, "sebi_fetch_page", lambda s_, smid, pg, *, sleep, date_from=None, date_to=None: fake_fetch(s_, smid, pg, sleep=sleep))
     monkeypatch.setattr(ht, "SEBI_CATEGORIES", {1: "Orders of SAT"})
     monkeypatch.setattr(ht, "SEBI_PRE_BACKUP", tmp_path / "bak-pre-sebi")
     ck = tmp_path / "ck"
@@ -219,7 +219,7 @@ def test_sebi_adapter_date_from_filter(tmp_path, monkeypatch):
     manifest = Manifest(tmp_path / "m.sqlite3")
     monkeypatch.setattr(ht, "SEBI_CATEGORIES", {1: "Orders of SAT"})
     monkeypatch.setattr(ht, "SEBI_PRE_BACKUP", tmp_path / "bak")
-    monkeypatch.setattr(ht, "sebi_fetch_page", lambda s_, smid, pg, *, sleep: SEBI_FRAGMENT)
+    monkeypatch.setattr(ht, "sebi_fetch_page", lambda s_, smid, pg, *, sleep, date_from=None, date_to=None: SEBI_FRAGMENT)
     summary = ht.harvest_sebi_orders(None, manifest, set(), checkpoint_dir=tmp_path / "ck",
                                      apply=True, sleep=lambda s: None, max_pages=1,
                                      date_from=date(2022, 1, 1))

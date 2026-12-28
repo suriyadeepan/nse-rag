@@ -210,10 +210,12 @@ SEBI_CATEGORIES = {
 SEBI_PRE_BACKUP = Path("data/index/manifest.sqlite3.bak-f098-pre-sebi-orders")
 
 
-def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep):
+def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep, date_from=None, date_to=None):
     data = {
         "nextValue": str(page_index), "next": "n", "search": "",
-        "fromDate": "", "toDate": "", "fromYear": "", "toYear": "",
+        "fromDate": date_from.strftime("%d-%m-%Y") if date_from else "",
+        "toDate": date_to.strftime("%d-%m-%Y") if date_to else "",
+        "fromYear": "", "toYear": "",
         "deptId": "", "sid": "2", "ssid": "9", "smid": str(smid),
         "ssidhidden": "9", "intmid": "-1", "sText": "", "ssText": "", "smText": "",
         "doDirect": str(page_index),
@@ -239,14 +241,15 @@ def sebi_fetch_page(session, smid: int, page_index: int, *, sleep=time.sleep):
 
 
 def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pages=None,
-                        checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep, date_from=None) -> dict:
+                        checkpoint_dir=CHECKPOINTS, apply=True, sleep=time.sleep, date_from=None, date_to=None) -> dict:
     """Exhaust SEBI enforcement-order listings page by page (checkpointed).
 
     Detail-page URLs are stored as source_url (html); the PDF itself is
     embedded in the detail page iframe and is resolved at download time,
     never fetched here (metadata only, F09.8 scope).
     """
-    checkpoint = checkpoint_dir / "sebi_orders.jsonl"
+    ck_name = "sebi_orders_2022plus.jsonl" if date_from else "sebi_orders.jsonl"
+    checkpoint = checkpoint_dir / ck_name
     done = load_checkpoint(checkpoint)
     known_totals: dict[int, int] = {}
     if checkpoint.exists():
@@ -281,7 +284,7 @@ def harvest_sebi_orders(session, manifest, universe_isins, *, smids=None, max_pa
                     break
                 continue
             try:
-                fragment = sebi_fetch_page(session, smid, page, sleep=sleep)
+                fragment = sebi_fetch_page(session, smid, page, sleep=sleep, date_from=date_from, date_to=date_to)
             except Exception as exc:  # noqa: BLE001 - record gap, never mark complete
                 cat["failed_pages"].append({"page": page, "error": str(exc)})
                 break
@@ -408,7 +411,7 @@ def main(argv=None) -> int:
             results[name] = harvest_sebi_orders(
                 session, manifest, universe_isins, smids=smids,
                 max_pages=(args.max_pages if args.max_pages and args.max_pages > 0 else None),
-                apply=args.apply, date_from=date.fromisoformat(args.from_date))
+                apply=args.apply, date_from=date.fromisoformat(args.from_date), date_to=date.fromisoformat(args.to_date))
             continue
         if name == "nse_annual_api":
             summary = weekly_annual(session, manifest, universe_isins,
