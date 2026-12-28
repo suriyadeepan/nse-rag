@@ -32,3 +32,36 @@
 - **Audit** (`eval/f09.5-manifest-audit.md`): queued by type×year — transcripts 13,865; presentations 64,959; financial results 40,127; reg30_event **330,300**. Dec-2026 slice: **4,560 queued**. Official-URL validity 98.62%. Chunk projection at 10.1/doc = **4.54M vs 2.0M cap (227%)** — F10 cannot download everything queued.
 - **Key diagnostic (expected per R5a):** queued Reg 30 is dominated by boilerplate — thousands of "Loss of Share Certificates" notices (top categories are per-company variants of the same notice; the current noise needle `lost share certificate` does not match `Loss of Share Certificates`). Filter tuning (`config/tier1_filters.json`: add `loss of share certificate(s)`, reconsider the parser's default-to-reg30 for unmapped rows) is the first F10 task, **before** any downloads. Not done here — audit-first was the plan.
 - F001 preservation verified: 7,548 indexed + 23 downloaded circulars unchanged.
+
+## 2026-12-28 — Noise issue: why 330K Reg 30 rows queued (audit follow-up)
+
+**Symptom:** of 449,251 rows triage queued for download, 330,300 are `reg30_event`. At ~10.1 chunks/doc that projects 4.54M chunks = **227% of F10's 2.0M cap**. The queue cannot be downloaded as-is; filter tuning must come first (per R5a, this is the audit doing its job, not a harvest failure — 0 windows failed).
+
+**Boilerplate buckets inside queued `reg30_event`** (grouped by clean subject `title`, which is NSE's short `desc`):
+
+| Subject | Queued |
+|---|---:|
+| Updates (generic) | 44,253 |
+| Loss of Share Certificates / Loss of share certificate | 40,404 |
+| General Updates | 31,470 |
+| Outcome of Board Meeting | 23,849 |
+| Press Release | 21,080 |
+| Certificate under SEBI (Depositories and Participants) Regs, 2018 | 20,244 |
+| Shareholders meeting | 19,376 |
+| Disclosure under SEBI Takeover Regulations | 11,012 |
+| Newspaper Advertisements | 4,021 |
+
+**Root causes (three, all in existing F09.3 code — not F09.5 regressions):**
+
+1. **Noise-needle wording mismatches.** `config/tier1_filters.json` has `lost share certificate`, but real titles say "**Loss of** Share Certificate**s**" — substring never matches, so only 33 dropped while 40,404 queued. Same pattern: needle `newspaper publication` (44,295 dropped) vs title `Newspaper Advertisements` (4,021 queued).
+2. **Harvest-time default pre-empts the materiality gate.** `parse_nse_announcement` maps unmapped announcements to `DocType.REG30_EVENT`, and triage rule "already a Tier 1 doc_type → queued" then waves them through without the materiality-keyword check. Result: generic `Updates`/`General Updates` (75,723 rows) queued on default alone.
+3. **Polluted `category` field fragments reporting.** The parser takes `category` from `attchmntText`, which on live NSE payloads is the full company message ("Tata Motors Limited has informed the Exchange about Loss of Share Certificates"), while the short subject is `desc`→`title`. The audit's top-25 category list therefore shows per-company variants of one boilerplate notice instead of one bucket. Group by `title` for noise analysis.
+
+**Impact sizing:** fixing needle wording alone removes ~44K queued. Removing the default-reg30 bypass puts the 75.7K generic updates back through the materiality gate. Even both fixes likely leave >250K queued — still above the ~198K-doc cap-implied budget (2.0M ÷ 10.1) — so F10 probably also needs at least one of: per-year/per-type download scoping, or Gemma Reg 30 classification of the gray zone before download (F09.4 component already exists, default-off).
+
+**Recommended fix order for F10 (deliberately NOT done in F09.5):**
+1. Add title-substring noise needles: `loss of share certificate`, `newspaper advertisement`.
+2. Stop defaulting unmapped NSE rows to `reg30_event` at parse time; let triage's materiality gate decide.
+3. Change audit noise grouping from `category` to `title`.
+4. Operational note: `run_triage` only processes `status='discovered'` rows, so re-triaging after a filter change requires first resetting `queued_download`/`skipped_noise` rows back to `discovered` (bulk SQL, operator-approved — a data mutation, not done here).
+5. Re-run triage + audit; target ≤ ~198K queued docs before any F10 PDF download.
