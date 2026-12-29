@@ -155,3 +155,10 @@
   8000→18001, `caddy validate` OK, restarted. External HTTPS: /ui 200
   (md5 == repo ui.html), /health = demo app, unauth query 401. Prod
   container untouched. Instance LEFT RUNNING for operator acceptance.
+- T008 demo bug (operator screenshot): citation cards showed doc id +
+  page but NO source URL. Root cause: F08.3 ui.html predates the API
+  `source_url` field (F10.5) and never rendered it. Fix: ui.html now
+  renders `entry.source_url` as a safe link (createElement/textContent,
+  http/https scheme check only, target=_blank rel=noopener), regression
+  test in test_web_ui.py (8 passed). Deployed to EC2 /var/www/nse-rag/
+  (served md5 == repo). Instance still running for operator re-demo.

@@ -33,8 +33,20 @@ def test_ui_safe_rendering_no_inner_html():
 
 
 def test_ui_no_third_party_assets():
-    for forbidden in ("http://", "https://", "<script src", "<link"):
+    # No externally loaded assets. Scheme literals for the runtime
+    # source_url safety check (startsWith https://) are code, not assets.
+    for forbidden in ('src="http', "src='http", 'href="http', "<script src", "<link", "@import", "url(http"):
         assert forbidden not in UI, forbidden
+
+
+def test_ui_renders_source_url_as_safe_link():
+    # F10.5 T008 demo bug: citations showed doc id/page but no source URL.
+    assert "entry.source_url" in UI
+    assert 'createEl("a", "passage-source-link"' in UI
+    assert 'sourceLink.rel = "noopener noreferrer"' in UI
+    assert 'sourceLink.target = "_blank"' in UI
+    # only http(s) links allowed (blocks javascript:/data: hrefs)
+    assert 'startsWith("https://")' in UI and 'startsWith("http://")' in UI
 
 
 def test_ui_has_all_three_modes_and_recovers_form():

@@ -677,7 +677,15 @@
       gap: 0.4rem;
     }
 
-    .passage-tag {
+        .passage-source-link {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--accent-primary, #2563eb);
+      word-break: break-all;
+      margin: 0.35rem 0 0.15rem;
+    }
+    .passage-source-link:hover { text-decoration: underline; }
+.passage-tag {
       font-family: var(--font-mono);
       font-size: 0.72rem;
       padding: 0.15rem 0.5rem;
@@ -1213,6 +1221,15 @@
               }
 
               card.appendChild(header);
+
+              const sourceUrl = entry.source_url ?? entry.url ?? null;
+              if (typeof sourceUrl === "string" && (sourceUrl.startsWith("https://") || sourceUrl.startsWith("http://"))) {
+                const sourceLink = createEl("a", "passage-source-link", sourceUrl);
+                sourceLink.href = sourceUrl;
+                sourceLink.target = "_blank";
+                sourceLink.rel = "noopener noreferrer";
+                card.appendChild(sourceLink);
+              }
 
               const bodyText =
                 entry.passage ??
