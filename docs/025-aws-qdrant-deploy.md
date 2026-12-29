@@ -36,3 +36,14 @@
   state; in-place type change only (brief stop/start at apply);
   EIP 15.207.74.20, IAM, SG, root + data volumes untouched. No drift.
 - STOPPED at apply gate (project rule): awaiting explicit approval.
+- Apply #1 died with its shell session mid instance-modify (lesson:
+  run applies in tmux). Re-plan 2 add/1 change, apply in tmux:
+  instance became t3.medium running, EIP unchanged. Attachment then
+  failed: /dev/sdf already used by F007 data volume. Fixed to
+  /dev/sdg, re-plan 1 add, apply complete. Volume vol-00237239f516596a7
+  (8 GiB gp3) attached at /dev/sdg.
+- OpenCode secret seeded to Secrets Manager (version 7356...; value
+  from env, never printed/committed).
+- BLOCKER: SSH timeout. SG allows only 59.93.146.172/32; current
+  operator public IP is 120.56.211.237. Awaiting operator decision:
+  reconnect on old network, or approve SG cidr update via Terraform.
