@@ -6,3 +6,4 @@
 - [x] T005 Qdrant up on EC2; snapshot transfer; verify 12,208 pts / 518 docs / 0 circulars; S3 backup + restore test
 - [x] T006 API verification (queries, filters, citations, HTTPS/Bearer, metrics, reboot)
 - [x] T007 Audit + journal + tests; stop instance; merge
+- [ ] T008 UI demo reusing F08.3/docs-012 ui.html via loopback demo app (1897a0c image, Caddy proxy swap + restore); operator browser demo; teardown + stop instance

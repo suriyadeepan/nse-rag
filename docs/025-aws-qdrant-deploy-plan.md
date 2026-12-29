@@ -45,3 +45,43 @@ T007 Finish: audit report `eval/f10.5-aws-audit.md/.json`, journal,
 Snapshot-restore EBS volumes; Terraform: instance_type back to
 `t3.small`, detach/delete qdrant volume only after data copied out,
 remove S3 bucket policy additions; secret can stay (harmless).
+
+## T008 UI demo (added 2026-12-29, operator request — branch reopened)
+Goal: operator sees the F10.5 Qdrant app working in a real browser at the
+existing demo UI, **without cutting over prod**.
+
+Reuse from F08.3 (`docs/012-web-interface-*`, already built + demoed):
+- `infra/ec2/ui.html` as-is (template-02 theme; masked in-memory token,
+  Bearer-only same-origin calls, safe text-only rendering; tests in
+  `tests/test_web_ui.py`). No UI redesign, no new frontend code.
+- Existing Caddy `/ui` static handle (serves `/var/www/nse-rag/ui.html`)
+  and HTTPS/IP-cert setup on EC2 — unchanged except proxy target below.
+
+Steps:
+1. Start instance (recheck operator IP + SG first, per T003 note);
+   verify prod `nse-rag` (Chroma/F001, :8000) + Caddy + Qdrant healthy.
+2. Connect `nse-qdrant-f105` to a new docker network `f105net`
+   (`docker network connect`, no recreate, loopback 6333 publish kept).
+3. Run demo app from image `nse-rag:1897a0c` on `f105net`, published
+   **loopback only** `127.0.0.1:18001:8000`, env
+   `QDRANT_URL=http://nse-qdrant-f105:6333`,
+   `QDRANT_COLLECTION=f104_chunks_768`, `EMBEDDING_DIMENSIONS=768`,
+   normal entrypoint (Secrets Manager keys + prod API-key sha, so the
+   operator's existing UI token works; no new token, nothing printed).
+4. Back up live Caddyfile on EC2; change only the `reverse_proxy`
+   target `127.0.0.1:8000` → `127.0.0.1:18001`; `caddy validate`,
+   restart caddy. `/ui` page file itself unchanged (md5 check).
+5. Verify over HTTPS: `/ui` 200 without token, `/health` shows
+   `f104_chunks_768`/12,208, unauth query 401, valid-token dense query
+   through `/ui`'s path returns refs with `source_url`; :8000/:18001
+   unreachable externally; Caddy log free of Authorization.
+6. **Operator headed-browser demo** at `https://15.207.74.20/ui`
+   (same gate as F08.3 T006). Report bugs as regression tests if any.
+7. Teardown demo: restore Caddyfile backup + restart caddy, remove demo
+   app container + `f105net` (prod container untouched throughout),
+   stop instance (A006) unless operator approves permanent cut-over
+   (separate decision; cut-over would repoint proxy or replace prod
+   container with `1897a0c` on :8000).
+
+Rollback for T008: restore Caddyfile backup (one file); demo container
+is disposable; no Terraform/AWS changes; prod app never touched.

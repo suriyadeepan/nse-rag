@@ -123,3 +123,12 @@
 - Audit written: `eval/f10.5-aws-audit.{md,json}`. Prod `nse-rag`
   container + Caddy untouched throughout (public cut-over is later work).
   Instance stopped after verification (volumes stay attached).
+
+## T008 UI demo plan added (2026-12-29)
+- Operator asked for a browser UI demo and branch reopen. F08.3
+  (`docs/012-web-interface-*`) already built the UI: `infra/ec2/ui.html`
+  (template-02 theme, Caddy `/ui` handle, demoed 2026-12-21 against the
+  old prod Chroma app). T008 reuses it unchanged: demo app container
+  from `1897a0c` on loopback :18001 + docker network to Qdrant, Caddy
+  proxy target temporarily swapped 8000→18001 (backup/restore), prod
+  container untouched. Detail in plan T008.
