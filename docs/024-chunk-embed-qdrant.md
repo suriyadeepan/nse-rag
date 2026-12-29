@@ -114,3 +114,28 @@
   91 tokens ≈ $0.0000009. A007 gate noted: probe projection for docs = $0
   (local), so the 125% rule never engaged; query costs reported from usage.
 - Tests: `IS_TESTING=1 uv run pytest -q` → 240 passed (231 baseline + 9 new).
+
+## 2026-12-29 — RAM and disk use during query (measured live)
+
+- Method: `docker stats` on container `nse-qdrant-gateb` while sending
+  3,000 search queries (`POST /points/query`, `using=dense`, limit 10)
+  against collection `f104_chunks_768` (12,208 points). Disk measured with
+  `du` inside the container volume (`/qdrant/storage`).
+- RAM: idle 212 MiB; under query load 212-213 MiB (flat, no rise).
+  Container limit 1.913 GiB, so ~11% used. CPU spiked briefly to ~42%
+  during the query burst, then back to near 0%. Query speed: 3,000
+  queries in 7.21s (~415/sec). The 213 MiB is the whole container
+  (both collections); the new collection alone is less.
+- Why RAM stays flat: dense vectors `on_disk=True`, INT8 quantization
+  `always_ram=False`, payload on disk, BM25 index on disk. Only the
+  HNSW search graph (`on_disk=False`, m=16) sits in RAM, and it is
+  small at 12,208 points.
+- Disk: `f104_chunks_768` total 143 MB — segments 88 MB (main segment
+  78 MB + 9.9 MB), WAL 55 MB (write log, rotates/shrinks over time).
+  Older collection `nse_equity_chunks`: 384 MB. Whole storage: 526 MB.
+- Raw INT8 vectors alone: 12,208 x 768 bytes = ~9 MB. Total is higher
+  because payload text, BM25 index, HNSW graph and WAL are included
+  (~12 KB/point all-in, ~7 KB/point excluding WAL).
+- Scale note: disk grows linearly (~140 MB per proof-week of documents
+  at this size). RAM should stay small until point count reaches the
+  millions, when the in-RAM HNSW graph becomes the main growth term.
