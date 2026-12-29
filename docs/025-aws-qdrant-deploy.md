@@ -83,3 +83,43 @@
   768). Full suite: 242 passed. Ruff: 20 pre-existing notes on
   touched files, none on new lines. F09.2 incremental-build probe
   still expects 1536 for the old F001 collection (separate path).
+
+## T006/T007 final (2026-12-29)
+- Operator direction: AWS app needs **no Chroma and no PDF parsing** (only
+  chunks/vectors served). Surgery commit `007e5e4`: Qdrant-only
+  index_store/cli/api (Chroma builders removed), PyMuPDF import made lazy
+  in ingest and pruned from the Docker runtime stage, `source_url`
+  citations via doc_id/filing_date fallbacks in answer/api. Chroma deps
+  removed from pyproject (uv.lock −944 lines). Tests rewritten to Qdrant
+  (index_store/ingest_inc/retrieval/cli/compatibility); suite 241→243 passed
+  (new UA + source_url regression tests).
+- Image built on **PAIL** (native amd64) per operator: `nse-rag:007e5e4`
+  (ECR 225,094,461 B), pulled on EC2 (ECR login token piped from Mac; no
+  aws cli on EC2). Verified in-container: api imports OK, `pymupdf` and
+  `chromadb` both absent. PAIL SSH build troubles logged to
+  `~/repo/pail/docs/pail-bugs.md` (credential-helper/logon-session,
+  no ECR push creds on PAIL → save/scp/load/push path).
+- **Live-query bug found:** every query 500'd after ~15 s. Root cause:
+  OpenCode behind Cloudflare returns 403/error 1010 for urllib's default
+  User-Agent; the curl fallback cannot run in the slim image (no curl).
+  Fix commit `1897a0c`: send `User-Agent: curl/8.7.1` in RemoteEmbedder.
+  Reproduced identically from Mac; AWS secret key verified valid
+  (HTTP 200, 768d vector) once UA is set. Local `.env` key (43 chars)
+  returns 401 Invalid credential — stale, refresh before next local use.
+- Rebuilt on PAIL as `1897a0c` (ECR 218,929,480 B), pulled on EC2,
+  disposable test container (Qdrant netns, loopback 18000) recreated.
+  Test-key sha mismatch worked around with a fresh throwaway key+hash
+  injected only into the test container (prod secret untouched); test
+  container + keys deleted afterwards.
+- **Live verification:** `/health` backend=qdrant, 12,208 pts,
+  collection f104_chunks_768. Unauth → 401. Five hard questions (dense
+  top-5): **4/5 exact hit@5** with page + source_url citations; CARE
+  IL&FS gold missed but top hit = same company, sibling release
+  (near-duplicate). Latency 7.7–21.2 s incl. LLM answer. Filter test
+  doc_type=credit_rating → crisil hit. Idle: Qdrant 39.7 MiB, app 229 MiB.
+- **Reboot/persistence test passed:** stop → start instance; Qdrant
+  auto-started from the 40 GiB `/qdrant/storage` volume, points_count
+  still 12,208, **no re-upload** (A006 proof).
+- Audit written: `eval/f10.5-aws-audit.{md,json}`. Prod `nse-rag`
+  container + Caddy untouched throughout (public cut-over is later work).
+  Instance stopped after verification (volumes stay attached).
