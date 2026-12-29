@@ -145,3 +145,13 @@
   NOT sufficient. Operator must run the demo manually in a real browser
   and tell the agent they are happy. Instance stays running until then;
   no teardown/merge/stop before operator acceptance.
+- T008 setup done (2026-12-29), awaiting operator manual demo:
+  instance started (operator IP unchanged); `f105net` created, Qdrant
+  connected (no recreate); demo app `nse-rag-f105demo` (image 1897a0c,
+  loopback 127.0.0.1:18001, normal entrypoint/secrets) healthy —
+  /health f104_chunks_768/12,208. In-container diag (embed via OpenCode
+  + dense search) top hit = gold crisil:2204494 page 1 + source_url.
+  Caddyfile backed up to `/etc/caddy/Caddyfile.f105demo-backup`, proxy
+  8000→18001, `caddy validate` OK, restarted. External HTTPS: /ui 200
+  (md5 == repo ui.html), /health = demo app, unauth query 401. Prod
+  container untouched. Instance LEFT RUNNING for operator acceptance.
