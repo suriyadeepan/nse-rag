@@ -34,6 +34,7 @@ class SourceReference:
     passage: str
     title: str | None = None
     date: str | None = None
+    source_url: str | None = None  # F10.5: original URL from chunk payload
 
 
 @dataclass(frozen=True)
@@ -63,14 +64,15 @@ def _reference_for(node: NodeWithScore, source_id: str) -> SourceReference | Non
     page_number = metadata.get("page_number")
     if isinstance(page_number, bool) or not isinstance(page_number, int) or page_number < 1:
         return None
-    circular_id = metadata.get("circular_id")
+    circular_id = metadata.get("circular_id") or metadata.get("doc_id")  # F10.4 payloads use doc_id
     if not circular_id:
         return None
     passage = node.node.get_content().strip()
     if not passage:
         return None
     title = metadata.get("title")
-    date = metadata.get("date")
+    date = metadata.get("date") or metadata.get("filing_date")
+    source_url = metadata.get("source_url")
     return SourceReference(
         source_id=source_id,
         circular_id=str(circular_id),
@@ -78,6 +80,7 @@ def _reference_for(node: NodeWithScore, source_id: str) -> SourceReference | Non
         passage=passage,
         title=title.strip() if isinstance(title, str) and title.strip() else None,
         date=date.strip() if isinstance(date, str) and date.strip() else None,
+        source_url=source_url.strip() if isinstance(source_url, str) and source_url.strip() else None,
     )
 
 

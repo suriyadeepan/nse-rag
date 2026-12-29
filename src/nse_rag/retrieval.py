@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol
+from typing import Any, Protocol
 
 from llama_index.core.base.base_retriever import BaseRetriever
 from llama_index.core.postprocessor.types import BaseNodePostprocessor
@@ -14,7 +14,6 @@ from llama_index.core.schema import NodeWithScore, QueryBundle
 from llama_index.postprocessor.cohere_rerank import CohereRerank
 
 from nse_rag.filters import QueryFilter
-from nse_rag.index_store import LocalIndexes
 
 COHERE_RERANK_MODEL = "rerank-v5.0-fast"
 
@@ -49,11 +48,11 @@ class Reranker(Protocol):
 
 
 def build_hybrid_retriever(
-    indexes: LocalIndexes,
+    indexes: Any,
     *,
     candidate_top_k: int,
 ) -> QueryFusionRetriever:
-    """Combine local BM25 and Chroma retrievers with LlamaIndex RRF."""
+    """Combine local BM25 and dense retrievers with LlamaIndex RRF (legacy fallback path)."""
     if indexes.bm25_retriever is None:
         raise ValueError("Hybrid retrieval requires a non-empty BM25 node corpus")
     dense_retriever = indexes.dense_index.as_retriever(
@@ -96,7 +95,7 @@ def _retrieve_qdrant(query, indexes, *, mode, settings, reranker, filters):
 
 def retrieve(
     query: str,
-    indexes: LocalIndexes,
+    indexes: Any,
     *,
     mode: RetrievalMode | str = RetrievalMode.DENSE,
     settings: RetrievalSettings = RetrievalSettings(),
@@ -107,7 +106,7 @@ def retrieve(
 
     Only the reranked mode sends candidate passage text to Cohere. Dense and
     BM25 retrieval stay local; all modes use the same candidate and final top-k
-    settings and the same Chroma/BM25 corpus pair.
+    settings and the same Qdrant/BM25 corpus pair.
     """
     if not query.strip():
         raise ValueError("query must not be empty")

@@ -1,9 +1,8 @@
 """Thin FastAPI query service over the existing retrieval pipeline .
 
-Reuses ``open_local_indexes``, ``retrieve`` and ``answer_from_passages``;
+Reuses ``open_qdrant_indexes``, ``retrieve`` and ``answer_from_passages``;
 no retrieval/answer logic lives here. Queries are serialized behind one
-lock because the shared Chroma/BM25 indexes are stateful and Cohere
-reranking must stay sequential (existing rate-limit pacing).
+lock because reranking must stay sequential (existing rate-limit pacing).
 """
 
 from __future__ import annotations
@@ -22,7 +21,7 @@ from pydantic import BaseModel, field_validator
 
 from nse_rag.answer import answer_from_passages
 from nse_rag.filters import QueryFilter
-from nse_rag.index_store import DEFAULT_INDEX_DIR, open_local_indexes, open_qdrant_indexes
+from nse_rag.index_store import DEFAULT_INDEX_DIR, open_qdrant_indexes
 from nse_rag.retrieval import RetrievalSettings, retrieve
 
 QueryMode = Literal["dense", "hybrid", "hybrid-rerank"]
@@ -58,6 +57,7 @@ class ReferenceOut(BaseModel):
     date: str | None = None
     page_number: int
     passage: str
+    source_url: str | None = None
 
 
 class ClaimOut(BaseModel):
@@ -115,6 +115,7 @@ def _ref_out(ref: Any) -> ReferenceOut:
         date=ref.date,
         page_number=ref.page_number,
         passage=ref.passage,
+        source_url=getattr(ref, "source_url", None),
     )
 
 
@@ -122,7 +123,7 @@ def create_app(
     index_dir: Path | str | None = None,
     *,
     indexes: Any | None = None,
-    open_indexes: Callable[..., Any] = open_local_indexes,
+    open_indexes: Callable[..., Any] = open_qdrant_indexes,
     retrieve_fn: Callable[..., Any] = retrieve,
     answer_fn: Callable[..., Any] = answer_from_passages,
     api_key_sha256: str | None = None,
@@ -145,8 +146,6 @@ def create_app(
             raise HTTPException(status_code=401, detail="unauthorized")
 
     def _open_default():
-        if open_indexes is open_local_indexes and os.environ.get("NSE_INDEX_BACKEND", "").lower() == "qdrant":
-            return open_qdrant_indexes(resolved_dir)
         return open_indexes(resolved_dir)
 
     @asynccontextmanager

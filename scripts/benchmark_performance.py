@@ -16,7 +16,7 @@ from llama_index.core.schema import NodeWithScore
 from llama_index.llms.openai import OpenAI
 
 from nse_rag.answer import ANSWER_MODEL, answer_from_passages
-from nse_rag.index_store import DEFAULT_INDEX_DIR, NODE_CORPUS_FILENAME, open_local_indexes
+from nse_rag.index_store import DEFAULT_INDEX_DIR, NODE_CORPUS_FILENAME, open_qdrant_indexes
 from nse_rag.retrieval import COHERE_RERANK_MODEL, RetrievalMode, RetrievalSettings, retrieve
 
 EVAL_FILE = Path("eval/eval.jsonl")
@@ -129,7 +129,7 @@ def run_benchmark(index_dir: Path, eval_file: Path) -> dict[str, Any]:
     queries = load_sample(eval_file)
     inventory = inspect_inventory(index_dir)
     verify_inventory(inventory)
-    indexes = open_local_indexes(index_dir)
+    indexes = open_qdrant_indexes(index_dir)
     if indexes.node_count != inventory["node_count"]:
         raise ValueError("Opened index node count differs from persisted node inventory")
 

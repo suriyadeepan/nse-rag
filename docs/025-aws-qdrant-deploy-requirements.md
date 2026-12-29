@@ -10,7 +10,7 @@ API, with verified retrieval and original-source citations.
 
 ## Decisions (all resolved)
 - A001: reuse EC2, `t3.small` → `t3.medium` (4 GiB). No replacement.
-- A002: dedicated 8 GiB gp3 volume for Qdrant at `/qdrant/storage`;
+- A002: dedicated 40 GiB gp3 volume for Qdrant at `/qdrant/storage`;
   root volume untouched.
 - A003: transfer by one verified Qdrant snapshot (143 MB local data);
   scroll-rebuild batches only as fallback if snapshot preflight fails.

@@ -330,7 +330,7 @@ def test_cli_ingest_limit_parses():
     args = _build_parser().parse_args(["ingest", "--incremental", "--limit", "200", "--backend", "qdrant"])
     assert args.limit == 200 and args.backend == "qdrant"
     args_default = _build_parser().parse_args(["ingest"])
-    assert args_default.limit is None and args_default.backend is None  # chroma default unchanged
+    assert args_default.limit is None and args_default.backend == "qdrant"
 
 
 def test_nse_live_payload_fields_parse():

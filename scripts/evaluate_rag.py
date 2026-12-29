@@ -13,7 +13,7 @@ from typing import Any
 
 from llama_index.core.schema import NodeWithScore
 
-from nse_rag.index_store import DEFAULT_INDEX_DIR, NODE_CORPUS_FILENAME, open_local_indexes
+from nse_rag.index_store import DEFAULT_INDEX_DIR, NODE_CORPUS_FILENAME, open_qdrant_indexes
 from nse_rag.retrieval import RetrievalMode, RetrievalSettings, retrieve
 
 EVAL_FILE = Path("eval/eval.jsonl")
@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     queries = load_queries(args.eval_file)
     inventory = inspect_index_inventory(args.index_dir)
     verify_index_baseline(inventory)
-    indexes = open_local_indexes(args.index_dir)
+    indexes = open_qdrant_indexes(args.index_dir)
     if indexes.node_count != inventory["node_count"]:
         raise ValueError(
             "Opened index/node corpus count mismatch "

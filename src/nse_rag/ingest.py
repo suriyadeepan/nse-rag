@@ -8,8 +8,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-import pymupdf
-from llama_index.core.node_parser import SentenceSplitter
+from llama_index.core.node_parser import SentenceSplitter  # pymupdf imported lazily in extract_pdf_nodes (F10.5: AWS image has no PDF parsing)
 from llama_index.core.schema import TextNode
 
 from nse_rag.schema import DocumentMetadata
@@ -148,6 +147,7 @@ def extract_pdf_nodes(
         identity += f" | Title: {title.strip()}"
 
     nodes: list[TextNode] = []
+    import pymupdf  # lazy: serving-only (AWS) installs exclude PyMuPDF
     try:
         document = pymupdf.open(pdf_path)
     except (OSError, ValueError, RuntimeError) as error:

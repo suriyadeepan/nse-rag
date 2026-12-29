@@ -10,7 +10,7 @@ T001 Preflight (done partly): Terraform state = existing EC2 in
  terraform plan drift (AWS MCP unsupported in this env; plan is the
  recorded evidence). Copy-proof: nothing applied before plan review.
 T002 Terraform changes (no apply): instance_type default `t3.medium`
- (+ local tfvars), new `aws_ebs_volume.qdrant` 8 GiB gp3 encrypted +
+ (+ local tfvars), new `aws_ebs_volume.qdrant` 40 GiB gp3 encrypted +
  `aws_volume_attachment` at `/dev/sdf`, S3 backup bucket (private,
  SSE, public-access block, versioning) + EC2 role read-only policy
  on that bucket, add `nse-rag/opencode-api-key` to secret_names.

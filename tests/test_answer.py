@@ -167,3 +167,19 @@ def test_invalid_validator_output_fails_closed_and_unknown_ids_do_not_map():
         llm=unknown_id,
     )
     assert result.claims[0].status == ClaimStatus.NEEDS_REVIEW
+
+
+def test_f104_payload_fallback_uses_doc_id_filing_date_and_source_url():
+    # F10.4 Qdrant payloads have doc_id/source_url/filing_date, no legacy circular fields.
+    llm = FakeLLM("Revenue grew [S1].")
+    node = retrieved(
+        "Revenue grew strongly.",
+        doc_id="nse:ABC:1", page_number=2, filing_date="2026-01-15",
+        source_url="https://example.com/abc.pdf", title="Results",
+    )
+    result = answer_from_passages("How did revenue do?", [node], llm=llm)
+    ref = result.references[0]
+    assert ref.circular_id == "nse:ABC:1"
+    assert ref.date == "2026-01-15"
+    assert ref.source_url == "https://example.com/abc.pdf"
+    assert ref.page_number == 2
