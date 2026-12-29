@@ -27,3 +27,6 @@
 - Implication for F10.4: stay single-source (OpenCode Go, A001). PAIL is not a
   fallback embedder for this collection — different vectors, would need its own
   collection + re-embed.
+- Part 2 (done): truncate native 4096 → 768 + L2-normalize both sources.
+  Result: still not equal (cosine 0.986964 vs native 0.987238). OpenCode
+  server-768 == its own trunc+L2 (cosine 1.0). Gap = Q4 quantization only.

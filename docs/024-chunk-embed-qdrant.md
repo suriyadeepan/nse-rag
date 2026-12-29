@@ -33,3 +33,15 @@
   precision. Filed as documented divergence in `~/repo/pail/docs/pail-bugs.md`.
   F10.4 stays single-source OpenCode (A001); PAIL is not a drop-in fallback.
 - Cost so far: probes ≈ $0.0000007 list cost. Bulk projection comes at T002.
+
+## 2026-12-29 — E1 part 2: truncate+L2 to 768, still not equal
+
+- Method: take E1 native 4096 vectors, truncate to first 768, L2-normalize.
+  Also fetched OpenCode server-side `dimensions=768` for the same text.
+- Results: cos(trunc768+L2 PAIL, trunc768+L2 OpenCode) = **0.986964**
+  (native was 0.987238 — truncation costs ~0.0003). Max abs diff 0.02094.
+  OpenCode server-768 == its own trunc+L2 (cosine 1.0, diff 7e-9), so
+  PAIL-768 vs OpenCode-server-768 is the same 0.986964. **Not equal.**
+- Conclusion: the PAIL↔OpenCode gap is GGUF Q4 quantization, not truncation.
+  L2-truncation is a sound 768 method within one source; across sources the
+  spaces stay different. F10.4 unchanged (single-source OpenCode, A001).
