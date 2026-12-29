@@ -88,7 +88,7 @@ def main(argv=None) -> int:
     lines += ["", f"## REVIEW rows ({len(reviews)})", ""]
     for rv in reviews:
         lines.append(f"- {rv['doc_id']} [{rv['group']}] words={rv['words']} :: {rv['reason']}")
-    (out / "f10.3-content-audit.md").write_text("\n".join(lines) + "\n")
+    (out / "f10.3-content-audit.md").write_text("\n".join(lines).rstrip() + "\n")
     print(f"eligible={len(ids)} f001={f001} reviews={len(reviews)} -> eval/f10.3-content-audit.md")
     return 0
 

@@ -1,0 +1,134 @@
+{
+ "start": "2026-12-21",
+ "end": "2026-12-29",
+ "eligible": 539,
+ "f001_indexed": 7548,
+ "f101_review_in_window": 293,
+ "est_chunks_keep": 4040,
+ "gemma_calls_docs_with_latency": 398,
+ "gemma_latency_mean_s": 1.81,
+ "gemma_error_docs": 0,
+ "groups": {
+  "tier1|financial_result|pdf|nsearchives.nseindia.in": {
+   "eligible": 14,
+   "content_keep": 13,
+   "excluded_dup": 1
+  },
+  "tier1|investor_presentation|pdf|nsearchives.nseindia.in": {
+   "eligible": 9,
+   "content_keep": 9
+  },
+  "tier1|reg30_event|pdf|nsearchives.nseindia.in": {
+   "eligible": 260,
+   "content_keep": 253,
+   "excluded_dup": 7
+  },
+  "tier1|transcript|pdf|nsearchives.nseindia.in": {
+   "eligible": 4,
+   "content_keep": 3,
+   "content_drop": 1,
+   "drop:no_keep_lane_for_kind": 1
+  },
+  "tier2|annual_report|pdf|nsearchives.nseindia.in": {
+   "eligible": 1,
+   "content_keep": 1
+  },
+  "tier2|credit_rating|html|www.crisilratings.com": {
+   "eligible": 114,
+   "content_keep": 114
+  },
+  "tier2|credit_rating|html|www.indiaratings.co.in": {
+   "eligible": 106,
+   "content_keep": 106
+  },
+  "tier2|credit_rating|pdf|www.careratings.com": {
+   "eligible": 9,
+   "content_keep": 9
+  },
+  "tier2|credit_rating|pdf|www.crisilratings.com": {
+   "eligible": 2,
+   "excluded_dup": 2
+  },
+  "tier3|ipo_offer_doc|html|www.sebi.gov.in": {
+   "eligible": 2,
+   "content_drop": 2,
+   "drop:sebi_thin_landing": 2
+  },
+  "tier3|ipo_offer_doc|pdf|www.sebi.gov.in": {
+   "eligible": 9,
+   "content_keep": 9
+  },
+  "tier3|sebi_circular|pdf|www.sebi.gov.in": {
+   "eligible": 1,
+   "content_keep": 1
+  },
+  "tier3|sebi_order|html|www.sebi.gov.in": {
+   "eligible": 8,
+   "content_drop": 8,
+   "drop:sebi_thin_landing": 8
+  }
+ },
+ "words": {
+  "tier1|financial_result|pdf|nsearchives.nseindia.in": {
+   "n": 13,
+   "min": 275,
+   "median": 1567
+  },
+  "tier1|investor_presentation|pdf|nsearchives.nseindia.in": {
+   "n": 9,
+   "min": 207,
+   "median": 2790
+  },
+  "tier1|reg30_event|pdf|nsearchives.nseindia.in": {
+   "n": 253,
+   "min": 170,
+   "median": 563
+  },
+  "tier1|transcript|pdf|nsearchives.nseindia.in": {
+   "n": 4,
+   "min": 230,
+   "median": 7410.5
+  },
+  "tier2|annual_report|pdf|nsearchives.nseindia.in": {
+   "n": 1,
+   "min": 212843,
+   "median": 212843
+  },
+  "tier2|credit_rating|html|www.crisilratings.com": {
+   "n": 114,
+   "min": 508,
+   "median": 569.5
+  },
+  "tier2|credit_rating|html|www.indiaratings.co.in": {
+   "n": 106,
+   "min": 1038,
+   "median": 2635.5
+  },
+  "tier2|credit_rating|pdf|www.careratings.com": {
+   "n": 9,
+   "min": 1424,
+   "median": 3428
+  },
+  "tier3|ipo_offer_doc|html|www.sebi.gov.in": {
+   "n": 2,
+   "min": 52,
+   "median": 53.5
+  },
+  "tier3|ipo_offer_doc|pdf|www.sebi.gov.in": {
+   "n": 9,
+   "min": 5752,
+   "median": 275791
+  },
+  "tier3|sebi_circular|pdf|www.sebi.gov.in": {
+   "n": 1,
+   "min": 939,
+   "median": 939
+  },
+  "tier3|sebi_order|html|www.sebi.gov.in": {
+   "n": 8,
+   "min": 53,
+   "median": 59.0
+  }
+ },
+ "reviews": []
+}
