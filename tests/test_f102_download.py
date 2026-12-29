@@ -269,3 +269,12 @@ def test_generic_landing_pdf_rejected_by_identity(tmp_path):
     doc.save(own)
     doc.close()
     assert dq.pdf_identity_ok(own, record) is True
+
+
+def test_extract_pdf_links_finds_sebi_iframe_embed():
+    page = (
+        "<iframe src='../../../web/?file=https://www.sebi.gov.in/sebi_data/"
+        "attachdocs/dec-2026/12345.pdf' width='100%'></iframe>"
+    )
+    links = dq.extract_pdf_links(page, "https://www.sebi.gov.in/filings/public-issues/dec-2026/x_106491.html")
+    assert links == ["https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/12345.pdf"]

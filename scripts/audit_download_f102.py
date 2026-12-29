@@ -137,6 +137,8 @@ def main(argv=None) -> int:
         lines.append(f"- {f['doc_id']}: {f['reason']}")
     if unresolved:
         lines += ["", "## Still queued (incomplete!)", ""] + [f"- {d}" for d in unresolved]
+    while lines and not lines[-1]:
+        lines.pop()
     (args.out_dir / "f10.2-download-audit.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps(audit["totals"], indent=2))
     print(f"eligible={len(keep_rows)} failed={len(failed)} still_queued={len(unresolved)} f001={audit['f001_indexed']}")

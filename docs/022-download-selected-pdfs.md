@@ -34,3 +34,16 @@
 - Audit lesson: dup rows lose their F10.1 keep `filter_reason`
   (overwritten with `dup_of:<id>`), so the audit defines the keep set
   from the pre-download backup, not current reasons.
+
+## 2026-12-29 — CRISIL follow-up (browser factsheets)
+- User decision: do not merge until CRISIL resolved.
+- Discovery (user Chrome + DevTools): listing links point to
+  `company-factsheet.<companyCode>.html`; public page = rating table +
+  one-line rationale heading; full report is paid (₹5,000). Scripted
+  clients are captcha-blocked; user token via curl also captcha page.
+- User fetched 114 company pages in logged-in Chrome (batch 1: 101 good,
+  13 error stubs; batch 2 retry: 13/13). Imported via
+  `scripts/import_crisil_factsheets.py` with heading-match verification:
+  114 downloaded_html (verified), 2 skipped_dup, 0 CRISIL failed.
+- Final audit: 539 = 299 PDF + 230 HTML (India Ratings 106 + SEBI 10 +
+  CRISIL 114) + 10 skipped_dup + 0 failed. F001 indexed 7,548.

@@ -105,3 +105,17 @@ CRISIL changes access.
   (same pattern as India Ratings API). Re-run only the failed CRISIL rows.
 - Paywalled → CRISIL stays metadata-only. Retry list in
   `eval/f10.2-download-audit.md` is the final answer for CRISIL.
+
+## Outcome (2026-12-29, resolved)
+- Public factsheet page = current rating table + one-line rationale
+  heading. Full rationale text is a paid report (₹5,000) — not public.
+- Listing links go to `company-factsheet.<companyCode>.html` pages.
+- Scripted fetches are captcha-blocked; user fetched all 114 company
+  pages inside their logged-in Chrome (2 browser batches; first batch
+  lost 13 pages to error stubs, retry batch recovered all 13).
+- `scripts/import_crisil_factsheets.py` mapped pages to the 116 week
+  rows: 114 downloaded_html (identity verified by heading match),
+  2 skipped_dup (same company twice), 0 failed.
+- Note: factsheet HTML includes hidden login-modal text containing
+  "captcha", so this importer verifies by heading match, not the
+  generic error-signature gate.
