@@ -71,3 +71,46 @@
   vectors still must not be mixed in one collection (E1). F10.4 single-source
   OpenCode stands; this also bounds the damage if a future query-side model
   ever differs from the doc-side model.
+
+## 2026-12-29 — A001 revised (local docs + OpenCode queries); probe + bulk start
+
+- User reversed A001 docs side after E3: documents embedded on LOCAL PAIL
+  (free), queries on OpenCode Go 768. Spec §2 A001 updated accordingly:
+  PAIL native 4096 → truncate768 + L2 for docs; OpenCode `dimensions=768`
+  for queries. Cost ledger now mostly tracks OpenCode queries (~pennies)
+  + local $0 entries with seconds.
+- Code: `PailEmbedder` + `truncate_l2` + RemoteEmbedder `dimensions`/403-curl
+  fallback (`embeddings.py`); INT8 quantization option + tier/source payload
+  indexes (`qdrant_store.py`); `chunk_embed.py` (splitter/HTML page=1/selection/
+  ledger); `scripts/chunk_embed_f104.py`; tests `test_f104_chunk_embed.py` (9).
+  Full suite: 240 passed.
+- Probe (12 docs, probe collection, no manifest writes): 52 chunks, 14s, 0 failed.
+- Backup `manifest.sqlite3.bak-f104-pre-chunkembed` taken. Bulk started in
+  caffeinated tmux (518 docs). Space probe OK before bulk.
+
+## 2026-12-29 — Bulk complete + audit + retrieval benchmark (CONVERGED)
+
+- Bulk (caffeinated tmux, resumable): 518/518 indexed, **12,208 chunks/points**,
+  0 failed final. First pass 517 + 1 retry: `sebi-final_offer:106385` (1,672
+  chunks) first hit Qdrant HTTP 400 oversized single upsert; fixed by batching
+  store upserts at 256 points (`qdrant_store.upsert_nodes`), rerun succeeded.
+  Two SEBI offer docs + annual report dominate time (~400–490s each).
+- Probe: 12 docs / 52 chunks / 14s / 0 failed (probe collection deleted).
+- Audit (`eval/f10.4-chunkembed-audit.md/.json`): manifest chunk sum ==
+  Qdrant points (12,208). F001 indexed excl. F10.4: 7,548 live == backup.
+  Status/filter_reason diffs outside F10.4 rows: 0. Circular docs in new
+  collection: 0. Categories: reg30 253, crisil 114, ind_ra 106, fin-res 13,
+  investor 9, care 9, ipo 9, transcript 3, sebi-circ 1, annual 1.
+- Collection `f104_chunks_768` verified server-side: size 768, cosine,
+  on_disk, INT8 quantization (quantile 0.99, always_ram=false), status green.
+- Retrieval benchmark (`eval/f10.4-retrieval-benchmark.json`): OpenCode queries
+  (20 hard name-free Exp3 questions) over 12,208 chunks:
+  production INT8 R@1 0.60 / R@5 0.75 / R@10 0.85 / MRR 0.6777;
+  same-vector unquantized baseline R@1 0.55 / R@5 0.75 / R@10 0.85 / MRR 0.6409.
+  INT8 delta within noise (n=20; no degradation). Restore test: scroll-rebuild
+  12,208 points into temp collection, smoke ranks [3,1,1], temp deleted.
+- Cost: docs embedded locally on PAIL = $0 (ledger seconds only). OpenCode
+  spend this feature: Exp3 118,707 tokens ≈ $0.00119 list + eval queries
+  91 tokens ≈ $0.0000009. A007 gate noted: probe projection for docs = $0
+  (local), so the 125% rule never engaged; query costs reported from usage.
+- Tests: `IS_TESTING=1 uv run pytest -q` → 240 passed (231 baseline + 9 new).

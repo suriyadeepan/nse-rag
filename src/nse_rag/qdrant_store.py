@@ -37,6 +37,8 @@ PAYLOAD_INDEXES: dict[str, models.PayloadSchemaType] = {
     "isin": models.PayloadSchemaType.KEYWORD,
     "filing_date": models.PayloadSchemaType.KEYWORD,
     "legacy_circular_id": models.PayloadSchemaType.KEYWORD,
+    "tier": models.PayloadSchemaType.KEYWORD,
+    "source_system": models.PayloadSchemaType.KEYWORD,
 }
 
 
@@ -92,18 +94,20 @@ class QdrantIndexes:
 
 
 class QdrantChunkStore:
-    def __init__(self, client: QdrantClient, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM) -> None:
+    def __init__(self, client: QdrantClient, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, int8_quantization: bool = False, quantization_quantile: float = 0.99) -> None:
         self.client = client
         self.collection = collection
         self.dim = dim
+        self.int8_quantization = int8_quantization
+        self.quantization_quantile = quantization_quantile
 
     @classmethod
-    def from_url(cls, url: str, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, api_key: str | None = None) -> "QdrantChunkStore":
-        return cls(QdrantClient(url=url, api_key=api_key or None), collection=collection, dim=dim)
+    def from_url(cls, url: str, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, api_key: str | None = None, int8_quantization: bool = False) -> "QdrantChunkStore":
+        return cls(QdrantClient(url=url, api_key=api_key or None), collection=collection, dim=dim, int8_quantization=int8_quantization)
 
     @classmethod
-    def in_memory(cls, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM) -> "QdrantChunkStore":
-        return cls(QdrantClient(location=":memory:"), collection=collection, dim=dim)
+    def in_memory(cls, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, int8_quantization: bool = False) -> "QdrantChunkStore":
+        return cls(QdrantClient(location=":memory:"), collection=collection, dim=dim, int8_quantization=int8_quantization)
 
     def ensure_collection(self) -> None:
         names = {c.name for c in self.client.get_collections().collections}
@@ -114,10 +118,19 @@ class QdrantChunkStore:
             if size not in (None, self.dim):
                 raise ValueError(f"Qdrant collection {self.collection} dim {size} != expected {self.dim}; refusing to mix spaces")
             return
+        quantization_config = None
+        if self.int8_quantization:
+            quantization_config = models.ScalarQuantization(
+                scalar=models.ScalarQuantizationConfig(
+                    type=models.ScalarType.INT8,
+                    quantile=self.quantization_quantile,
+                    always_ram=False,
+                ),
+            )
         self.client.create_collection(
             collection_name=self.collection,
             vectors_config={
-                DENSE_VECTOR: models.VectorParams(size=self.dim, distance=models.Distance.COSINE, on_disk=True),
+                DENSE_VECTOR: models.VectorParams(size=self.dim, distance=models.Distance.COSINE, on_disk=True, quantization_config=quantization_config),
             },
             sparse_vectors_config={
                 SPARSE_VECTOR: models.SparseVectorParams(
@@ -159,7 +172,10 @@ class QdrantChunkStore:
                 payload=payload,
                 vector={DENSE_VECTOR: vector, SPARSE_VECTOR: sparse_vector(node.text)},
             ))
-        self.client.upsert(collection_name=self.collection, points=points)
+        # Batch upserts: one giant request for very large docs (>~1500 points)
+        # is rejected by Qdrant with HTTP 400 (F10.4, sebi-final_offer:106385).
+        for start in range(0, len(points), 256):
+            self.client.upsert(collection_name=self.collection, points=points[start:start + 256])
         return len(points)
 
     def delete_doc(self, doc_id: str) -> None:

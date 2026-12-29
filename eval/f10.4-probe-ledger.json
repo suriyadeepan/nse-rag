@@ -1,0 +1,156 @@
+{
+ "collection": "f104_chunks_768_probe",
+ "eligible": 518,
+ "already_indexed": 0,
+ "target": 12,
+ "indexed": [
+  "nse:106899097",
+  "nse:106899091",
+  "nse:106899082",
+  "nse:106899080",
+  "nse:106899031",
+  "nse:106898969",
+  "nse:106898968",
+  "nse:106898888",
+  "nse:106898861",
+  "nse:106898842",
+  "nse:106898736",
+  "nse:106898714"
+ ],
+ "failed": [],
+ "total_chunks": 52,
+ "seconds": 13.7,
+ "qdrant_points": 52,
+ "ledger": {
+  "entries": [
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 3,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 1.26,
+    "at": "2026-12-29T02:43:02Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 16,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 3.2,
+    "at": "2026-12-29T02:43:06Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 2,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 0.65,
+    "at": "2026-12-29T02:43:06Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 5,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 1.15,
+    "at": "2026-12-29T02:43:07Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 2,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 0.64,
+    "at": "2026-12-29T02:43:08Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 6,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 1.3,
+    "at": "2026-12-29T02:43:09Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 2,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 0.54,
+    "at": "2026-12-29T02:43:10Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 4,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 0.82,
+    "at": "2026-12-29T02:43:11Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 4,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 1.1,
+    "at": "2026-12-29T02:43:12Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 2,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 0.63,
+    "at": "2026-12-29T02:43:13Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 4,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 1.3,
+    "at": "2026-12-29T02:43:14Z"
+   },
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 2,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 0.75,
+    "at": "2026-12-29T02:43:15Z"
+   }
+  ],
+  "totals": {
+   "calls": 12,
+   "chunks": 52,
+   "tokens": null,
+   "total_list_cost_usd": 0.0,
+   "avg_cost_per_chunk_usd": 0.0,
+   "avg_cost_per_1m_tokens_usd": null
+  }
+ }
+}

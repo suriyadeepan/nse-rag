@@ -1,0 +1,35 @@
+{
+ "collection": "f104_chunks_768",
+ "eligible": 1,
+ "already_indexed": 517,
+ "target": 1,
+ "indexed": [
+  "sebi-final_offer:106385"
+ ],
+ "failed": [],
+ "total_chunks": 1672,
+ "seconds": 401.3,
+ "qdrant_points": 12208,
+ "ledger": {
+  "entries": [
+   {
+    "kind": "embed_docs",
+    "source": "pail-local",
+    "chunks": 1672,
+    "tokens": null,
+    "list_cost_usd": 0.0,
+    "basis": "local PAIL, no charge",
+    "seconds": 397.79,
+    "at": "2026-12-29T04:04:57Z"
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "chunks": 1672,
+   "tokens": null,
+   "total_list_cost_usd": 0.0,
+   "avg_cost_per_chunk_usd": 0.0,
+   "avg_cost_per_1m_tokens_usd": null
+  }
+ }
+}

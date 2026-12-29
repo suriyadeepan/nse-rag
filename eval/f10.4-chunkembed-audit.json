@@ -1,0 +1,24 @@
+{
+ "indexed_docs": 518,
+ "failed_docs": 0,
+ "failed_ids": [],
+ "manifest_chunks_sum": 12208,
+ "qdrant_points": 12208,
+ "points_match_manifest": true,
+ "by_category": {
+  "('tier1', 'financial_result', 'nse')": 13,
+  "('tier1', 'investor_presentation', 'nse')": 9,
+  "('tier1', 'reg30_event', 'nse')": 253,
+  "('tier1', 'transcript', 'nse')": 3,
+  "('tier2', 'annual_report', 'nse')": 1,
+  "('tier2', 'credit_rating', 'care')": 9,
+  "('tier2', 'credit_rating', 'crisil')": 114,
+  "('tier2', 'credit_rating', 'ind_ra')": 106,
+  "('tier3', 'ipo_offer_doc', 'sebi')": 9,
+  "('tier3', 'sebi_circular', 'sebi')": 1
+ },
+ "f001_indexed_live_excl_f104": 7548,
+ "f001_indexed_backup": 7548,
+ "status_filterreason_diffs_outside_f104": [],
+ "circular_docs_in_new_collection": 0
+}
