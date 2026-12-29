@@ -63,7 +63,7 @@ def test_resolve_env_maps_names_and_skips_missing_optional(capsys):
         return FAKE
 
     env = mod.resolve_env(fetcher)
-    assert env == {"OPENAI_API_KEY": FAKE, "NSE_RAG_API_KEY_SHA256": FAKE}
+    assert env == {"OPENAI_API_KEY": FAKE, "NSE_RAG_API_KEY_SHA256": FAKE, "EMBEDDING_API_KEY": FAKE}
     assert FAKE not in capsys.readouterr().out
 
 
@@ -113,3 +113,8 @@ def test_main_check_only_and_exec(monkeypatch, capsys):
     assert seen["argv"][0] == "uv"
     assert seen["env"]["OPENAI_API_KEY"] == FAKE
     assert seen["env"]["COHERE_API_KEY"] == FAKE
+
+
+def test_opencode_secret_maps_to_embedding_api_key():
+    assert mod.SECRET_ENV_MAP["nse-rag/opencode-api-key"] == "EMBEDDING_API_KEY"
+    assert "nse-rag/opencode-api-key" in mod.OPTIONAL_SECRETS

@@ -310,15 +310,15 @@ def test_sync_universe_parser_filters_series():
 # --- A006 preflight + A005 CLI limit ----------------------------------------
 
 def test_verify_embedder_space_dim_and_model():
-    verify_embedder_space(DeterministicEmbedder(dim=1536))
+    verify_embedder_space(DeterministicEmbedder(dim=768))
     with pytest.raises(EmbeddingError):
         verify_embedder_space(DeterministicEmbedder(dim=384))
 
     class FakeRemote:
-        dim = 1536
+        dim = 768
         model = "some-other-model"
         def embed(self, texts):
-            return [[0.0] * 1536 for _ in texts]
+            return [[0.0] * 768 for _ in texts]
 
     with pytest.raises(EmbeddingError):
         verify_embedder_space(FakeRemote(), expected_model="expected-model")

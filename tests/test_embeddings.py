@@ -18,5 +18,5 @@ def test_curl_fallback_when_urllib_blocked(monkeypatch):
         emb_mod.subprocess, "run",
         lambda args, **kw: SimpleNamespace(returncode=0, stdout=payload, stderr=""),
     )
-    vecs = RemoteEmbedder(base_url="http://192.168.1.39:8889/v1", api_key="x").embed(["hello world"])
+    vecs = RemoteEmbedder(base_url="http://192.168.1.39:8889/v1", api_key="x", dim=1536).embed(["hello world"])  # explicit old dim: isolates curl-fallback behaviour
     assert len(vecs) == 1 and len(vecs[0]) == 1536

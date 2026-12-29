@@ -21,7 +21,7 @@ import urllib.request
 from collections import Counter
 from typing import Protocol
 
-EMBEDDING_DIM = 1536
+EMBEDDING_DIM = 768  # F10.5: permanent default (was 1536/F001 era)
 _TOKEN_RE = re.compile(r"\w+", re.UNICODE)
 
 
@@ -49,6 +49,11 @@ class RemoteEmbedder:
         timeout: float = 30.0,
         batch_size: int = 32,  # measured best throughput on LAN server (batch32 ~13/s on 4B; timeout is 30s)
     ) -> None:
+        # F10.5: dim default is now permanently 768 (EMBEDDING_DIM).
+        # OpenCode needs server-side dimensions=768; set it via
+        # EMBEDDING_DIMENSIONS=768 in the deployment environment.
+        if dimensions is None and os.environ.get("EMBEDDING_DIMENSIONS"):
+            dimensions = int(os.environ["EMBEDDING_DIMENSIONS"])
         self.base_url = (base_url or os.environ.get("EMBEDDING_BASE_URL") or "http://192.168.1.39:8889/v1").rstrip("/")
         self.api_key = api_key if api_key is not None else os.environ.get("EMBEDDING_API_KEY", "")
         self.model = model or os.environ.get("EMBEDDING_MODEL") or "default"

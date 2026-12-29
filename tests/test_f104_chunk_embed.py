@@ -147,3 +147,16 @@ def test_int8_collection_roundtrip():
     node = TextNode(text='hello world profit', metadata={'doc_id': 'd1', 'page_number': 1, 'tier': 'tier1'})
     assert store.upsert_nodes([node], DeterministicEmbedder(dim=64)) == 1
     assert store.count() == 1
+
+
+
+def test_remote_embedder_default_dim_768_and_env_dimensions(monkeypatch):
+    monkeypatch.delenv('EMBEDDING_DIMENSIONS', raising=False)
+    assert RemoteEmbedder(api_key='x').dim == 768
+    monkeypatch.setenv('EMBEDDING_DIMENSIONS', '768')
+    emb = RemoteEmbedder(api_key='x')
+    assert emb.dim == 768
+    assert emb.dimensions == 768
+    emb2 = RemoteEmbedder(api_key='x', dim=1536, dimensions=1536)
+    assert emb2.dim == 1536  # explicit args win
+    assert emb2.dimensions == 1536

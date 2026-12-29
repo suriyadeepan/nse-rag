@@ -64,3 +64,22 @@
 - Operator clarification on A006: "kill" = stop instance ONLY;
   EBS volumes (incl. 40 GiB Qdrant) stay attached with data — next
   start needs no re-upload/restore. Spec §6/A006 updated.
+- T005 transfer done: local snapshot `f104_chunks_768-3044...snapshot`
+  148,570,112 bytes, sha256 d11a4742... uploaded to S3 bucket
+  (exact size listed); S3 copy downloaded back to Mac for integrity
+  check — sha256 identical. Restored on EC2 Qdrant 1.21.0 via
+  snapshots/recover (file had to be placed in container
+  /qdrant/snapshots). Verified on EC2: status green, **12,208 points,
+  518 distinct doc_ids (scroll count), dense 768 cosine on_disk,
+  INT8 quantile 0.99 always_ram=false, legacy_circular_id points=0**,
+  payload sample has source_url + real page_number (449) + text.
+  Note: S3 presigned-URL download to EC2 failed silently; identical
+  file went over SSH instead (same sha256) — S3 copy itself verified.
+- API gap found + operator decision "768 permanently": EMBEDDING_DIM
+  constant 1536 -> 768; RemoteEmbedder learns server-side
+  `dimensions` from EMBEDDING_DIMENSIONS env; load_secrets maps
+  nse-rag/opencode-api-key -> EMBEDDING_API_KEY (optional secret).
+  Tests updated (test_embeddings explicit 1536, tier1 space-check
+  768). Full suite: 242 passed. Ruff: 20 pre-existing notes on
+  touched files, none on new lines. F09.2 incremental-build probe
+  still expects 1536 for the old F001 collection (separate path).
