@@ -47,3 +47,20 @@
 - BLOCKER: SSH timeout. SG allows only 59.93.146.172/32; current
   operator public IP is 120.56.211.237. Awaiting operator decision:
   reconnect on old network, or approve SG cidr update via Terraform.
+- SSH unblocked via operator-approved option 2: tfvars ssh_ingress_cidr
+  59.93.146.172/32 → 120.56.211.237/32 (IP verified identical by two
+  check services before plan, rechecked before apply; plan 1 change,
+  applied clean). Note: operator IP is not permanent — recheck before
+  each future SSH session; update the same var if it moves again.
+- T004 done: /dev/nvme2n1 formatted ext4 (blank confirmed), mounted
+  /qdrant/storage, fstab UUID entry added. Docker: existing app
+  container nse-rag (ECR b96a93c, loopback 8000) + Caddy 443 left
+  untouched; no Qdrant was running. Started nse-qdrant-f105
+  (qdrant/qdrant:v1.21.0, bind /qdrant/storage, 127.0.0.1:6333,
+  restart unless-stopped) — version 1.21.0 verified live.
+- Operator change: Qdrant EBS 8 → 40 GiB permanent in Terraform
+  (plan 1 change in-place, applied; resize2fs online; df shows 40G).
+  Spec A002/DoD updated (~3M-point capacity at ~12 KB/pt).
+- Operator clarification on A006: "kill" = stop instance ONLY;
+  EBS volumes (incl. 40 GiB Qdrant) stay attached with data — next
+  start needs no re-upload/restore. Spec §6/A006 updated.

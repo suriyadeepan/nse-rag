@@ -304,7 +304,8 @@ resource "aws_iam_role_policy" "ecr_pull" {
 # re-run on an existing instance). Root + F007 data volumes untouched.
 resource "aws_ebs_volume" "qdrant" {
   availability_zone = var.availability_zone
-  size              = 8
+  # F10.5 operator decision 2026-12-29: 40 GiB permanent (was 8 GiB).
+  size = 40
   type              = "gp3"
   encrypted         = true
 
