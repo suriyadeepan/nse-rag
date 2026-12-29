@@ -8,9 +8,18 @@ from pathlib import Path
 import pytest
 
 from nse_rag.content_filter import (
-    DROP, KEEP, REVIEW, StubContentModel, aggregate, classify_with_gemma,
-    crisil_core_present, deterministic_rules, extract, extract_html, extract_pdf,
-    make_windows, parse_window_output,
+    DROP,
+    KEEP,
+    REVIEW,
+    StubContentModel,
+    aggregate,
+    classify_with_gemma,
+    crisil_core_present,
+    deterministic_rules,
+    extract_html,
+    extract_pdf,
+    make_windows,
+    parse_window_output,
 )
 from nse_rag.manifest import Manifest
 
@@ -134,7 +143,7 @@ def test_gemma_malformed_and_error_fail_closed():
 
 def test_parse_and_aggregate():
     assert parse_window_output('{"decision":"KEEP","reason":"ok","confidence":0.5}')["decision"] == "KEEP"
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         parse_window_output('{"decision":"MAYBE"}')
     assert aggregate(["KEEP", "KEEP"]) == "KEEP"
     assert aggregate(["KEEP", "DROP"]) == "REVIEW"

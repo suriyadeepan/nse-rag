@@ -11,15 +11,23 @@ import sqlite3
 import sys
 import time
 from collections import Counter
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from nse_rag.content_filter import (  # noqa: E402
-    DROP, EXCLUDED_DUP, KEEP, REVIEW, PailContentModel, classify_with_gemma,
-    deterministic_rules, estimated_chunks, extract, input_sha,
+from nse_rag.content_filter import (
+    DROP,
+    EXCLUDED_DUP,
+    KEEP,
+    REVIEW,
+    PailContentModel,
+    classify_with_gemma,
+    deterministic_rules,
+    estimated_chunks,
+    extract,
+    input_sha,
 )
 
 MAP = {"KEEP": KEEP, "DROP": DROP, "REVIEW": REVIEW}
@@ -57,7 +65,7 @@ def already_done(row) -> bool:
 def record(conn, row, disposition, reason, *, model, sha, confidence, evidence, extra):
     meta = meta_of(row)
     entry = {"disposition": disposition, "reason": reason, "model": model,
-             "recorded_at": datetime.now(timezone.utc).isoformat(), **extra}
+             "recorded_at": datetime.now(UTC).isoformat(), **extra}
     meta["f103"] = entry
     conn.execute("UPDATE documents SET raw_meta_json=?, updated_at=? WHERE doc_id=?",
                  (json.dumps(meta), entry["recorded_at"], row["doc_id"]))
@@ -69,7 +77,6 @@ def record(conn, row, disposition, reason, *, model, sha, confidence, evidence, 
 
 
 def process_row(conn, row, model, keep_lane_enabled: bool) -> str:
-    meta = meta_of(row)
     if row["status"] == "skipped_dup":
         record(conn, row, EXCLUDED_DUP, (row["filter_reason"] or "dup"), model="deterministic",
                sha="dup", confidence=None, evidence={"dup_of": (row["filter_reason"] or "").removeprefix("dup_of:")}, extra={})

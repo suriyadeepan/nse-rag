@@ -35,8 +35,8 @@ SUBSTANCE_WORDS = (
     "total income", "profit", "revenue", "order", "circular", "results",
     "issuer", "instrument", "stable", "negative", "positive",
 )
-MONEY_RE = re.compile(r"(₹|rs\.?|inr|crore|lakh|million|\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b|\b\d+\.\d{2}\b)", re.I)
-RATING_VERB_RE = re.compile(r"\b(affirm|upgrade|downgrade|revise|assign|withdraw|reaffirm)", re.I)
+MONEY_RE = re.compile(r"(₹|rs\.?|inr|crore|lakh|million|\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b|\b\d+\.\d{2}\b)", re.IGNORECASE)
+RATING_VERB_RE = re.compile(r"\b(affirm|upgrade|downgrade|revise|assign|withdraw|reaffirm)", re.IGNORECASE)
 JUNK_SIGNATURES = ("share certificate", "loss of share", "advertisement", "public notice")
 GENERIC_TOKENS = {"limited", "ltd", "private", "the", "and", "company", "india", "industries", "industry"}
 
