@@ -121,7 +121,11 @@ def stream_download(client, url: str, dest_tmp: Path, *, sleep, pace_seconds: fl
 def extract_pdf_links(page_html: str, base_url: str) -> list[str]:
     """Unique official-host .pdf links found on a landing page, in order."""
     found: list[str] = []
-    for href in re.findall(r"""href\s*=\s*["']([^"']+)["']""", page_html, flags=re.IGNORECASE):
+    candidates = list(re.findall(r"""href\s*=\s*["']([^"']+)["']""", page_html, flags=re.IGNORECASE))
+    # SEBI final-offer pages embed the PDF in an iframe viewer, not an <a href>:
+    # <iframe src='.../web/?file=https://www.sebi.gov.in/sebi_data/attachdocs/...pdf'>
+    candidates += re.findall(r"""(?:src|file)\s*=\s*["']?(https?://[^"'<> ]+\.pdf)""", page_html, flags=re.IGNORECASE)
+    for href in candidates:
         resolved = urljoin(base_url, html_mod.unescape(href.strip()))
         if is_pdf_url(resolved) and host_allowed(resolved) and resolved not in found:
             found.append(resolved)

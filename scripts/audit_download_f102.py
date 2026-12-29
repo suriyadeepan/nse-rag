@@ -18,6 +18,8 @@ def main(argv=None) -> int:
     parser.add_argument("--start", type=date.fromisoformat, default=date(2026, 12, 21))
     parser.add_argument("--end", type=date.fromisoformat, default=date.today())
     parser.add_argument("--out-dir", type=Path, default=Path("eval"))
+    parser.add_argument("--baseline", type=Path, default=Path("data/index/manifest.sqlite3.bak-f102-pre-download"),
+                        help="pre-download backup defining the F10.1 KEEP set (dup rows lose their keep reason)")
     args = parser.parse_args(argv)
     conn = sqlite3.connect(args.manifest)
     conn.row_factory = sqlite3.Row
@@ -29,11 +31,29 @@ def main(argv=None) -> int:
     eligible_statuses = {"downloaded", "failed", "skipped_dup", "queued_download"}
     eligible = [r for r in rows if r["status"] in eligible_statuses and (r["filter_reason"] or "").startswith(("f101_keep", "f101_gemma_keep", "keep:")) or r["status"] == "queued_download"]
     # F10.1 KEEP set = rows F10.1 marked keep (filter_reason) now in an end state, plus any still queued in week.
-    keep_rows = [
-        r for r in rows
-        if (r["filter_reason"] or "").startswith(("f101_keep", "f101_gemma_keep"))
-        and r["status"] in ("downloaded", "failed", "skipped_dup", "queued_download")
-    ]
+    def _is_keep(r):
+        reason = r["filter_reason"] or ""
+        if reason.startswith(("f101_keep", "f101_gemma_keep")):
+            return True
+        # dup rows: download overwrites filter_reason with dup_of:<id> (their
+        # F10.1 keep reason also lives in raw history); identify via download meta.
+        if reason.startswith("dup_of:") and r["status"] == "skipped_dup":
+            return True  # F10.2 dup of a week keep row (range-scoped audit)
+        return False
+
+    keep_rows = [r for r in rows if _is_keep(r)]
+    if args.baseline.exists():
+        base = sqlite3.connect(args.baseline)
+        base.row_factory = sqlite3.Row
+        keep_ids = {
+            r["doc_id"] for r in base.execute(
+                "SELECT doc_id FROM documents WHERE status='queued_download' AND filing_date >= ? AND filing_date <= ?",
+                (args.start.isoformat(), args.end.isoformat()),
+            )
+        }
+        by_id = {r["doc_id"]: r for r in rows}
+        keep_rows = [by_id[d] for d in sorted(keep_ids) if d in by_id]
+        base.close()
     by_group = defaultdict(Counter)
     failed = []
     html_words = []
@@ -52,8 +72,8 @@ def main(argv=None) -> int:
         is_html = (r["local_path"] or "").endswith(".html")
         if r["status"] == "downloaded":
             by_group[key]["downloaded_html" if is_html else "downloaded"] += 1
-            bytes_total += r["file_size_bytes"] or 0
-            if meta.get("content_words"):
+            bytes_total += r["file_size_bytes"] or meta.get("file_size_bytes") or 0
+            if meta.get("download_kind") == "html" and meta.get("content_words"):
                 html_words.append(meta["content_words"])
                 html_stats[host]["verified" if meta.get("html_identity") == "verified" else "identity_unverified"] += 1
         elif r["status"] == "skipped_dup":
@@ -88,7 +108,7 @@ def main(argv=None) -> int:
         "failed_retry_list": failed,
         "still_queued": unresolved,
         "review_in_range": len(review_rows),
-        "f001_indexed": f001[0],
+        "f001_indexed": f001,
     }
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "f10.2-download-audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")

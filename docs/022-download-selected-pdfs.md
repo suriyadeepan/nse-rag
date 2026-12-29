@@ -12,3 +12,25 @@
 - Fix 2: India Ratings official detail API `GET /pressReleases/GetPressreleaseData?pressReleaseId=<id>` returns full press-release HTML fields unauthenticated. Downloader composes the document HTML from it (`source_api` recorded). Live: 3,136 and 1,316 words, identity verified.
 - Probe 2: 9 downloaded (5 NSE PDFs, 2 India Ratings HTML, SEBI 1 PDF + 1 HTML 52 words), CRISIL 2 honestly FAILED `html_error_page` (shell page, captcha text; generic PDF rejected). CRISIL detail is a JS/paywall shell — static fetch has no document text. Expected: most of 116 CRISIL week rows fail with reason + retry list. Separate later API/browser discovery if CRISIL content is wanted; never claim it downloaded.
 - Tests: 216 passed (`IS_TESTING=1 uv run pytest -q`). New: `tests/test_f102_download.py` (15 tests).
+
+## 2026-12-29 — Bulk run + SEBI iframe fix + audit
+- Bulk run (caffeinated, tmux): 409 downloaded, 8 skipped_dup, 122 failed.
+- Live bug found mid-run: SEBI final-offer pages embed the PDF in an
+  `<iframe src='.../web/?file=...pdf'>`, not an `<a href>`. 6 SEBI rows
+  failed `html_thin_content` (49-word shell). Fixed `extract_pdf_links`
+  (href + iframe/file= PDF URLs) + regression test; re-queued only those
+  6 rows and re-ran: 6/6 downloaded.
+- Final audit (`eval/f10.2-download-audit.md/.json`, baseline = pre-download
+  backup): eligible 539 = downloaded PDF 299 + downloaded_html 116 +
+  skipped_dup 8 + FAILED 116. Every row has an end state; still_queued=0.
+  - Tier1: 287 KEEP -> 280 PDF + 7 dup (financial_result 13+1dup, reg30 253+7dup, investor_presentation 9, transcript 4) + annual_report 1 (tier2 NSE).
+  - Tier2: CARE 9/9 PDF, India Ratings 106/106 HTML via detail API (all identity-verified, median 2,550 words), CRISIL 0/116 (all `html_error_page`).
+  - Tier3: SEBI 20/20 (10 PDF + 10 HTML; 8 `sebi_order` HTML identity-unverified by design — no company name to match, not a failure).
+  - Bytes downloaded: 423,380,958. F001 indexed unchanged: 7,548. REVIEW in range: 293, none downloaded (A001=a).
+- CRISIL: detailed issue + browser-discovery steps in
+  `docs/crisil-browser-discovery.md`. Scripted requests now hit a
+  captcha page; a user login token alone does not bypass it via curl
+  (tested Bearer/raw/cookie — same captcha page as no-token).
+- Audit lesson: dup rows lose their F10.1 keep `filter_reason`
+  (overwritten with `dup_of:<id>`), so the audit defines the keep set
+  from the pre-download backup, not current reasons.
