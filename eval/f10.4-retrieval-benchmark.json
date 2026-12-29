@@ -1,0 +1,84 @@
+{
+ "collection": "f104_chunks_768",
+ "points": 12208,
+ "questions": "Exp3 hard name-free set (20), gold = Experiment 3 docs",
+ "production_int8": {
+  "recall_at_1": 0.6,
+  "recall_at_5": 0.75,
+  "recall_at_10": 0.85,
+  "mrr": 0.6776765188834155,
+  "ranks": [
+   2,
+   1,
+   1,
+   1,
+   29,
+   1,
+   1,
+   1,
+   90,
+   1,
+   1,
+   3,
+   18,
+   1,
+   7,
+   1,
+   7,
+   3,
+   1,
+   1
+  ],
+  "missing_in_top100": 0
+ },
+ "baseline_unquantized_same_vectors": {
+  "recall_at_1": 0.55,
+  "recall_at_5": 0.75,
+  "recall_at_10": 0.85,
+  "mrr": 0.6408962912087912,
+  "ranks": [
+   3,
+   1,
+   1,
+   1,
+   26,
+   1,
+   1,
+   1,
+   96,
+   1,
+   1,
+   4,
+   15,
+   2,
+   7,
+   1,
+   7,
+   3,
+   1,
+   1
+  ],
+  "missing_in_top100": 0
+ },
+ "int8_delta_pct_vs_baseline": {
+  "recall_at_1": -9.09,
+  "recall_at_5": 0.0,
+  "recall_at_10": 0.0,
+  "mrr": -5.74
+ },
+ "restore_test": {
+  "method": "scroll-rebuild into temp collection (snapshot API not used)",
+  "points": 12208,
+  "smoke_ranks_first3": [
+   3,
+   1,
+   1
+  ]
+ },
+ "query_embedding_cost": {
+  "tokens": 91,
+  "list_cost_usd": 9.1e-07,
+  "basis": "opencode usage.opencode.list_cost ($0.01/1M input tokens)",
+  "seconds": 24.0
+ }
+}
