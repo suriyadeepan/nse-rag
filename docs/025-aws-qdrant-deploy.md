@@ -17,3 +17,22 @@
 - AWS MCP tools returned "unsupported call" in this env; live state
   evidence will come from `terraform plan` (drift) instead.
 - Next: T002 Terraform changes + plan → STOP for apply approval.
+- PAIL not needed for F10.5 (docs already embedded in F10.4; EC2
+  queries use OpenCode). Operator asked to shut it down: Windows
+  service `paild` on `ssh pail` stopped 2026-12-29; `llama-swap`
+  processes gone; MCP endpoint returns 502. Restart when needed:
+  `Start-Service paild` on the pail machine (or ask agent via ssh).
+  Separate `unlimited-ocr-2` python servers left running (not PAIL).
+
+## 2026-12-29 — T002 Terraform plan (awaiting apply approval)
+- Changes: `instance_type` default + local tfvars → t3.medium;
+  `aws_ebs_volume.qdrant` 8 GiB gp3 encrypted + attachment /dev/sdf;
+  S3 bucket `nse-rag-f105-qdrant-backups-<account>` (versioning, SSE
+  AES256, public-access block) + EC2 read-only policy (List/Get);
+  secret `nse-rag/opencode-api-key` added to secret_names.
+- `terraform fmt` + `validate` clean. Plan saved (/tmp/f105.tfplan,
+  text in `eval/f10.5-terraform-plan.txt`): **8 to add, 1 to change,
+  0 to destroy**. Live instance `i-0b93de5a61326db4b` t3.small in
+  state; in-place type change only (brief stop/start at apply);
+  EIP 15.207.74.20, IAM, SG, root + data volumes untouched. No drift.
+- STOPPED at apply gate (project rule): awaiting explicit approval.

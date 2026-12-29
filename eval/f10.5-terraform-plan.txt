@@ -1,0 +1,216 @@
+data.aws_vpc.default: Reading...
+data.aws_caller_identity.current: Reading...
+data.aws_ami.ubuntu: Reading...
+aws_secretsmanager_secret.app["nse-rag/api-key-sha256"]: Refreshing state... [id=arn:aws:secretsmanager:ap-south-1:025232685609:secret:nse-rag/api-key-sha256-67oyX6]
+aws_secretsmanager_secret.app["nse-rag/openai-api-key"]: Refreshing state... [id=arn:aws:secretsmanager:ap-south-1:025232685609:secret:nse-rag/openai-api-key-cYLqJg]
+aws_secretsmanager_secret.app["nse-rag/api-key"]: Refreshing state... [id=arn:aws:secretsmanager:ap-south-1:025232685609:secret:nse-rag/api-key-oP8rEt]
+aws_ebs_volume.data: Refreshing state... [id=vol-0974af37315b240ea]
+aws_secretsmanager_secret.app["nse-rag/cohere-api-key"]: Refreshing state... [id=arn:aws:secretsmanager:ap-south-1:025232685609:secret:nse-rag/cohere-api-key-oz8vP3]
+aws_eip.this: Refreshing state... [id=eipalloc-0cb6e82c114b872fd]
+aws_ecr_repository.app: Refreshing state... [id=nse-rag]
+data.aws_caller_identity.current: Read complete after 0s [id=025232685609]
+aws_key_pair.this: Refreshing state... [id=nse-rag-f007]
+aws_iam_role.ec2: Refreshing state... [id=nse-rag-f007-ec2]
+data.aws_ami.ubuntu: Read complete after 1s [id=ami-07a348a62693d5f3f]
+data.aws_vpc.default: Read complete after 1s [id=vpc-083870d1bb182e228]
+data.aws_subnet.default: Reading...
+aws_security_group.ssh: Refreshing state... [id=sg-05e785588ed72b4da]
+data.aws_subnet.default: Read complete after 0s [id=subnet-0c6e10790b7ad58e8]
+aws_iam_role_policy.secrets_read: Refreshing state... [id=nse-rag-f007-ec2:nse-rag-f007-secrets-read]
+aws_iam_instance_profile.ec2: Refreshing state... [id=nse-rag-f007-ec2]
+aws_iam_role_policy.ecr_pull: Refreshing state... [id=nse-rag-f007-ec2:nse-rag-f008-ecr-pull]
+aws_instance.this: Refreshing state... [id=i-0b93de5a61326db4b]
+aws_eip_association.this: Refreshing state... [id=eipassoc-02b82eec5c55a6b50]
+aws_volume_attachment.data: Refreshing state... [id=vai-487127999]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_ebs_volume.qdrant will be created
+  + resource "aws_ebs_volume" "qdrant" {
+      + arn               = (known after apply)
+      + availability_zone = "ap-south-1a"
+      + create_time       = (known after apply)
+      + encrypted         = true
+      + final_snapshot    = false
+      + id                = (known after apply)
+      + iops              = (known after apply)
+      + kms_key_id        = (known after apply)
+      + region            = "ap-south-1"
+      + size              = 8
+      + snapshot_id       = (known after apply)
+      + tags              = {
+          + "Name" = "nse-rag-f105-qdrant"
+        }
+      + tags_all          = {
+          + "Environment" = "poc"
+          + "Feature"     = "F007"
+          + "ManagedBy"   = "terraform"
+          + "Name"        = "nse-rag-f105-qdrant"
+          + "Project"     = "nse-rag"
+        }
+      + throughput        = (known after apply)
+      + type              = "gp3"
+    }
+
+  # aws_iam_role_policy.qdrant_backup_read will be created
+  + resource "aws_iam_role_policy" "qdrant_backup_read" {
+      + id          = (known after apply)
+      + name        = "nse-rag-f105-qdrant-backup-read"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = "nse-rag-f007-ec2"
+    }
+
+  # aws_instance.this will be updated in-place
+  ~ resource "aws_instance" "this" {
+        id                                   = "i-0b93de5a61326db4b"
+      ~ instance_type                        = "t3.small" -> "t3.medium"
+      ~ public_dns                           = "ec2-15-207-74-20.ap-south-1.compute.amazonaws.com" -> (known after apply)
+      ~ public_ip                            = "15.207.74.20" -> (known after apply)
+        tags                                 = {
+            "Name" = "nse-rag-f007"
+        }
+        # (38 unchanged attributes hidden)
+
+        # (10 unchanged blocks hidden)
+    }
+
+  # aws_s3_bucket.qdrant_backups will be created
+  + resource "aws_s3_bucket" "qdrant_backups" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "nse-rag-f105-qdrant-backups-025232685609"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "ap-south-1"
+      + request_payer               = (known after apply)
+      + tags_all                    = {
+          + "Environment" = "poc"
+          + "Feature"     = "F007"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "nse-rag"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # aws_s3_bucket_public_access_block.qdrant_backups will be created
+  + resource "aws_s3_bucket_public_access_block" "qdrant_backups" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "ap-south-1"
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.qdrant_backups will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "qdrant_backups" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "ap-south-1"
+
+      + rule {
+          + blocked_encryption_types = (known after apply)
+          + bucket_key_enabled       = (known after apply)
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "AES256"
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.qdrant_backups will be created
+  + resource "aws_s3_bucket_versioning" "qdrant_backups" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + region = "ap-south-1"
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+  # aws_secretsmanager_secret.app["nse-rag/opencode-api-key"] will be created
+  + resource "aws_secretsmanager_secret" "app" {
+      + arn                            = (known after apply)
+      + description                    = "NSE RAG runtime credential (value seeded out-of-band; see docs/007-aws-infrastructure-plan.md A011)"
+      + force_overwrite_replica_secret = false
+      + id                             = (known after apply)
+      + name                           = "nse-rag/opencode-api-key"
+      + name_prefix                    = (known after apply)
+      + policy                         = (known after apply)
+      + recovery_window_in_days        = 7
+      + region                         = "ap-south-1"
+      + tags_all                       = {
+          + "Environment" = "poc"
+          + "Feature"     = "F007"
+          + "ManagedBy"   = "terraform"
+          + "Project"     = "nse-rag"
+        }
+    }
+
+  # aws_volume_attachment.qdrant will be created
+  + resource "aws_volume_attachment" "qdrant" {
+      + device_name = "/dev/sdf"
+      + id          = (known after apply)
+      + instance_id = "i-0b93de5a61326db4b"
+      + region      = "ap-south-1"
+      + volume_id   = (known after apply)
+    }
+
+Plan: 8 to add, 1 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ public_dns                      = "ec2-15-207-74-20.ap-south-1.compute.amazonaws.com" -> (known after apply)
+  ~ public_ip                       = "15.207.74.20" -> (known after apply)
+  + qdrant_backup_bucket            = (known after apply)
+  + qdrant_volume_id                = (known after apply)
+  ~ secret_names                    = [
+        # (3 unchanged elements hidden)
+        "nse-rag/openai-api-key",
+      + "nse-rag/opencode-api-key",
+    ]
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: /tmp/f105.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "/tmp/f105.tfplan"
+EXIT=0

@@ -297,3 +297,84 @@ resource "aws_iam_role_policy" "ecr_pull" {
     ]
   })
 }
+
+# --- F10.5: dedicated Qdrant data volume (A002) ---------------------------
+# Separate 8 GiB gp3 volume mounted at /qdrant/storage on the instance
+# (OS mount + fstab done over SSH at deploy time; user_data does not
+# re-run on an existing instance). Root + F007 data volumes untouched.
+resource "aws_ebs_volume" "qdrant" {
+  availability_zone = var.availability_zone
+  size              = 8
+  type              = "gp3"
+  encrypted         = true
+
+  tags = {
+    Name = "nse-rag-f105-qdrant"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "aws_volume_attachment" "qdrant" {
+  device_name = "/dev/sdf"
+  volume_id   = aws_ebs_volume.qdrant.id
+  instance_id = aws_instance.this.id
+}
+
+# --- F10.5: Qdrant snapshot backups in S3 (outside the data volume) -----
+resource "aws_s3_bucket" "qdrant_backups" {
+  bucket = "nse-rag-f105-qdrant-backups-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket_versioning" "qdrant_backups" {
+  bucket = aws_s3_bucket.qdrant_backups.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "qdrant_backups" {
+  bucket = aws_s3_bucket.qdrant_backups.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "qdrant_backups" {
+  bucket                  = aws_s3_bucket.qdrant_backups.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+# EC2 role may read snapshots back for a restore; writes happen from the
+# operator machine. No other S3 access.
+resource "aws_iam_role_policy" "qdrant_backup_read" {
+  name = "nse-rag-f105-qdrant-backup-read"
+  role = aws_iam_role.ec2.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "AllowQdrantBackupList"
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket"]
+        Resource = [aws_s3_bucket.qdrant_backups.arn]
+      },
+      {
+        Sid      = "AllowQdrantBackupRead"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
+        Resource = ["${aws_s3_bucket.qdrant_backups.arn}/*"]
+      },
+    ]
+  })
+}

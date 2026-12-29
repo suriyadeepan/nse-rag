@@ -81,3 +81,13 @@ output "https_endpoint" {
   description = "F08.2: public HTTPS endpoint (Bearer auth required except /health)."
   value       = "https://${aws_eip.this.public_ip}"
 }
+
+output "qdrant_volume_id" {
+  description = "F10.5: dedicated Qdrant gp3 volume (mount at /qdrant/storage)."
+  value       = aws_ebs_volume.qdrant.id
+}
+
+output "qdrant_backup_bucket" {
+  description = "F10.5: S3 bucket holding Qdrant snapshots outside the data volume."
+  value       = aws_s3_bucket.qdrant_backups.id
+}

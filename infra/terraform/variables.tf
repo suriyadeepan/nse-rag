@@ -13,7 +13,7 @@ variable "availability_zone" {
 variable "instance_type" {
   description = "EC2 instance type; x86_64 Linux compatibility baseline (R001)."
   type        = string
-  default     = "t3.small"
+  default     = "t3.medium" # F10.5 A001: upgraded from t3.small (plans show drift until tfvars/apply)
 }
 
 variable "key_name" {
@@ -54,6 +54,7 @@ variable "secret_names" {
     "nse-rag/cohere-api-key",
     "nse-rag/api-key",
     "nse-rag/api-key-sha256",
+    "nse-rag/opencode-api-key", # F10.5 A005: query-time embedding on EC2; value seeded out-of-band
   ]
 }
 
