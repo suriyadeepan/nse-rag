@@ -265,6 +265,19 @@ class Manifest:
             raise KeyError(f"unknown doc_id: {doc_id}")
 
 
+    def append_raw_meta(self, doc_id: str, updates: dict) -> None:
+        """Merge updates into raw_meta_json without rewriting other keys."""
+        current = self.raw_meta(doc_id)
+        current.update(updates)
+        import json as _json
+        with self._conn:
+            cur = self._conn.execute(
+                "UPDATE documents SET raw_meta_json = ?, updated_at = ? WHERE doc_id = ?",
+                (_json.dumps(current, ensure_ascii=False), _now(), doc_id),
+            )
+        if cur.rowcount == 0:
+            raise KeyError(f"unknown doc_id: {doc_id}")
+
     # -- F09.4 classifications (append-only audit) ------------------------
     def record_classification(
         self, doc_id: str, *, decision: str, category: str, materiality: str | None,
