@@ -77,11 +77,21 @@ Steps:
    unreachable externally; Caddy log free of Authorization.
 6. **Operator headed-browser demo** at `https://15.207.74.20/ui`
    (same gate as F08.3 T006). Report bugs as regression tests if any.
-7. Teardown demo: restore Caddyfile backup + restart caddy, remove demo
-   app container + `f105net` (prod container untouched throughout),
-   stop instance (A006) unless operator approves permanent cut-over
-   (separate decision; cut-over would repoint proxy or replace prod
-   container with `1897a0c` on :8000).
+7. **Acceptance (operator gate):** the demo is NOT accepted by agent
+   checks alone. The instance stays RUNNING after step 5 so the operator
+   can open `https://15.207.74.20/ui` and run the demo manually in a real
+   browser. T008 passes only when the operator personally tries it and
+   tells the agent they are happy. Until then: no teardown, no merge,
+   no instance stop (A006 stop is deferred by this gate).
+8. Teardown demo (only after operator acceptance in step 7): restore
+   Caddyfile backup + restart caddy, remove demo app container +
+   `f105net` (prod container untouched throughout), stop instance
+   (A006) unless operator approves permanent cut-over (separate
+   decision; cut-over would repoint proxy or replace prod container
+   with `1897a0c` on :8000).
 
-Rollback for T008: restore Caddyfile backup (one file); demo container
-is disposable; no Terraform/AWS changes; prod app never touched.
+Acceptance criteria for T008: (a) agent HTTPS checks in step 5 pass;
+(b) operator manually runs the browser demo at `/ui` against the new
+Qdrant app; (c) operator tells the agent they are happy. All three
+required; (c) is the final gate — agent must not declare T008 done,
+teardown, merge, or stop the instance before it.

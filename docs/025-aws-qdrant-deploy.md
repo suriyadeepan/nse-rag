@@ -141,3 +141,7 @@
   was seeded from the **shell environment variable `OPENCODE_API_KEY`**
   (51 chars, matches secret length; journal T003: "value from env").
   No OpenCode key exists in `.env`. Audit files corrected accordingly.
+- T008 acceptance pinned by operator (2026-12-29): agent HTTPS checks are
+  NOT sufficient. Operator must run the demo manually in a real browser
+  and tell the agent they are happy. Instance stays running until then;
+  no teardown/merge/stop before operator acceptance.
