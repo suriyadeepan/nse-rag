@@ -132,3 +132,12 @@
   from `1897a0c` on loopback :18001 + docker network to Qdrant, Caddy
   proxy target temporarily swapped 8000→18001 (backup/restore), prod
   container untouched. Detail in plan T008.
+## Correction (2026-12-29, key source)
+- Earlier note "local .env key invalid/stale" was wrong. `.env`
+  EMBEDDING_API_KEY (43 chars) is the **local embedding server** key
+  (`EMBEDDING_BASE_URL=http://192.168.1.39:8889/v1`, model `default`) —
+  never an OpenCode key; OpenCode 401 for it is expected.
+- AWS secret `nse-rag/opencode-api-key` (created 2026-12-29 10:24 IST)
+  was seeded from the **shell environment variable `OPENCODE_API_KEY`**
+  (51 chars, matches secret length; journal T003: "value from env").
+  No OpenCode key exists in `.env`. Audit files corrected accordingly.
