@@ -162,3 +162,9 @@
   http/https scheme check only, target=_blank rel=noopener), regression
   test in test_web_ui.py (8 passed). Deployed to EC2 /var/www/nse-rag/
   (served md5 == repo). Instance still running for operator re-demo.
+- T008 ACCEPTED by operator (2026-12-29): manual browser demo at /ui,
+  "beautiful. we happy." after the source_url link fix. Teardown done:
+  Caddyfile backup restored (proxy back to 127.0.0.1:8000, validated,
+  /health = prod 36,853 nodes), demo container + f105net removed,
+  Qdrant still 12,208 pts, prod untouched. Instance stopped (A006);
+  volumes stay attached. Branch merged to main.
