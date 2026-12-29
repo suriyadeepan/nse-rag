@@ -108,7 +108,10 @@ class RemoteEmbedder:
         if self.dimensions is not None:
             payload["dimensions"] = self.dimensions
         body = json.dumps(payload).encode("utf-8")
-        headers = {"Content-Type": "application/json"}
+        # Cloudflare in front of OpenCode Go rejects urllib's default UA (403/1010,
+        # F10.5 EC2 test); any normal UA passes. The slim AWS image has no curl,
+        # so the urllib path must work on its own now.
+        headers = {"Content-Type": "application/json", "User-Agent": "curl/8.7.1"}
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
         request = urllib.request.Request(self.base_url + "/embeddings", data=body, headers=headers, method="POST")
