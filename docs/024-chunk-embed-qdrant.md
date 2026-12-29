@@ -45,3 +45,29 @@
 - Conclusion: the PAIL↔OpenCode gap is GGUF Q4 quantization, not truncation.
   L2-truncation is a sound 768 method within one source; across sources the
   spaces stay different. F10.4 unchanged (single-source OpenCode, A001).
+
+## 2026-12-29 — Experiment 3/3.1: cross-source (PAIL docs × OpenCode queries) vs same-source
+
+- Setup (`scripts/probe_cross_source_retrieval.py`): stratified 100 of 518
+  F10.3 keep docs (all 10 tier×type×source×kind strata; reg30 46, crisil 22,
+  ind_ra 20, fin-res 3, investor 2, ipo 2, care 2, transcript/sebi-circ/annual 1).
+  Doc vector = first 6000 chars of extracted text. Exp3: PAIL docs (native 4096
+  → trunc768+L2) × OpenCode queries (768). Exp3.1: OpenCode docs+queries (768).
+  20 gold questions per set; metrics Recall@1/5/10 + MRR over full ranking.
+- Set A (named questions, company names included): BOTH arms perfect —
+  R@1=R@5=R@10=MRR=1.000, every gold rank 1. Ceiling effect: name tokens make
+  the test unable to detect any cross-source penalty. Reported for completeness.
+- Set B (name-free paraphrased questions, added after seeing the ceiling):
+  - Exp3 cross:   R@1 0.60, R@5 0.85, R@10 0.85, MRR 0.7254
+  - Exp3.1 same:  R@1 0.65, R@5 0.85, R@10 0.85, MRR 0.7607
+  - Degradation: R@1 −7.69% (one question), R@5/R@10 0%, MRR −4.64%.
+  - Shared failures in both arms (ranks 11–18): Crisil-migrated, Nhava Sheva,
+    Swara questions — topic ambiguity among similar docs, not source effects.
+- Caveats: n=20 questions (1 question = 5 recall points — noisy);
+  single-vector-per-doc protocol (first 6000 chars), not production chunking.
+- Cost: OpenCode 118,707 tokens total across both runs ≈ $0.00119 list.
+  PAIL docs embedded in 54s for 100 docs. Full numbers: `eval/f10.4-exp3-cross-source.json`.
+- Conclusion: cross-source penalty is small at 768 (≤1 question in 20) but
+  vectors still must not be mixed in one collection (E1). F10.4 single-source
+  OpenCode stands; this also bounds the damage if a future query-side model
+  ever differs from the doc-side model.
