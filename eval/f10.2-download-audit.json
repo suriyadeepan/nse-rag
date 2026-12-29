@@ -1,0 +1,82 @@
+{
+  "start": "2026-12-21",
+  "end": "2026-12-29",
+  "eligible_keep": 539,
+  "groups": {
+    "tier1|financial_result|nsearchives.nseindia.in": {
+      "eligible": 14,
+      "downloaded": 13,
+      "skipped_dup": 1
+    },
+    "tier1|investor_presentation|nsearchives.nseindia.in": {
+      "eligible": 9,
+      "downloaded": 9
+    },
+    "tier1|reg30_event|nsearchives.nseindia.in": {
+      "eligible": 260,
+      "downloaded": 253,
+      "skipped_dup": 7
+    },
+    "tier1|transcript|nsearchives.nseindia.in": {
+      "eligible": 4,
+      "downloaded": 4
+    },
+    "tier2|annual_report|nsearchives.nseindia.in": {
+      "eligible": 1,
+      "downloaded": 1
+    },
+    "tier2|credit_rating|www.careratings.com": {
+      "eligible": 9,
+      "downloaded": 9
+    },
+    "tier2|credit_rating|www.crisilratings.com": {
+      "eligible": 116,
+      "skipped_dup": 2,
+      "downloaded_html": 114
+    },
+    "tier2|credit_rating|www.indiaratings.co.in": {
+      "eligible": 106,
+      "downloaded_html": 106
+    },
+    "tier3|ipo_offer_doc|www.sebi.gov.in": {
+      "eligible": 11,
+      "downloaded": 9,
+      "downloaded_html": 2
+    },
+    "tier3|sebi_circular|www.sebi.gov.in": {
+      "eligible": 1,
+      "downloaded": 1
+    },
+    "tier3|sebi_order|www.sebi.gov.in": {
+      "eligible": 8,
+      "downloaded_html": 8
+    }
+  },
+  "totals": {
+    "downloaded": 299,
+    "skipped_dup": 10,
+    "downloaded_html": 230
+  },
+  "html_words": {
+    "count": 229,
+    "min": 52,
+    "median": 616
+  },
+  "html_by_host": {
+    "www.crisilratings.com": {
+      "verified": 113
+    },
+    "www.indiaratings.co.in": {
+      "verified": 106
+    },
+    "www.sebi.gov.in": {
+      "verified": 2,
+      "identity_unverified": 8
+    }
+  },
+  "total_bytes_downloaded": 433507421,
+  "failed_retry_list": [],
+  "still_queued": [],
+  "review_in_range": 293,
+  "f001_indexed": 7548
+}
