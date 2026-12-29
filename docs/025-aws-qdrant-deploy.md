@@ -123,3 +123,13 @@
 - Audit written: `eval/f10.5-aws-audit.{md,json}`. Prod `nse-rag`
   container + Caddy untouched throughout (public cut-over is later work).
   Instance stopped after verification (volumes stay attached).
+
+## Correction (2026-12-29, key source)
+- Earlier note "local .env key invalid/stale" was wrong. `.env`
+  EMBEDDING_API_KEY (43 chars) is the **local embedding server** key
+  (`EMBEDDING_BASE_URL=http://192.168.1.39:8889/v1`, model `default`) —
+  never an OpenCode key; OpenCode 401 for it is expected.
+- AWS secret `nse-rag/opencode-api-key` (created 2026-12-29 10:24 IST)
+  was seeded from the **shell environment variable `OPENCODE_API_KEY`**
+  (51 chars, matches secret length; journal T003: "value from env").
+  No OpenCode key exists in `.env`. Audit files corrected accordingly.
