@@ -15,3 +15,15 @@
 7. Audit + preservation checks (F001 7,548; F10.1 REVIEW untouched; diffs vs backup).
 8. Tests: offline unit tests for selection/chunk-adapter/cost-ledger/point-ids;
    full suite green. Live week = the live test before merge.
+
+## Experiment E1 — PAIL vs OpenCode Go vector equality (added 2026-12-29, DONE)
+
+- Embed one sample text on PAIL (`embed_texts`, model `qwen3-embedding-8b-q4_k_m`,
+  native dim — no 768 truncation) and on OpenCode Go (same model, no
+  `dimensions` param). Compare: dims, exact equality, cosine, max abs diff.
+- Result: both 4096-dim, **not equal**, cosine **0.9872**, max abs diff 0.01224.
+  Cause: PAIL serves Q4_K_M GGUF, OpenCode full precision. Vectors are not
+  interchangeable across the two sources. Filed in `~/repo/pail/docs/pail-bugs.md`.
+- Implication for F10.4: stay single-source (OpenCode Go, A001). PAIL is not a
+  fallback embedder for this collection — different vectors, would need its own
+  collection + re-embed.

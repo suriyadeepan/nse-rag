@@ -17,3 +17,19 @@
   (b) re-decide embedder (proved LAN path, 1536, free/local). No fallback taken.
 - Cost ledger so far: $0 spent (all probe calls rejected before billing;
   provider returned no usage). A007 projection: not yet computable.
+
+## 2026-12-29 — A001 route unblocked + Experiment E1 (PAIL vs OpenCode vectors)
+
+- User supplied the correct Go embeddings endpoint:
+  `https://opencode.ai/inference/go/openai/v1/embeddings` (Go keys gained
+  embeddings 2026-11-30; older `/zen/go/v1` 404 and `/zen/v1` 402-balance results
+  above are superseded). Model `qwen3-embedding-8b`, price **$0.01 per 1M input
+  tokens**. Probe: `dimensions=768` → every vector exactly 768; usage returns
+  `prompt_tokens` + `opencode.list_cost` (44 tokens → $4.4e-07) for the ledger.
+  Note: urllib gets 403 from this host; curl works (RemoteEmbedder curl
+  fallback covers this).
+- **E1 result (PAIL vs OpenCode, native dim):** both 4096-dim, **not equal**,
+  cosine 0.9872, max abs diff 0.01224. PAIL = Q4_K_M GGUF vs OpenCode full
+  precision. Filed as documented divergence in `~/repo/pail/docs/pail-bugs.md`.
+  F10.4 stays single-source OpenCode (A001); PAIL is not a drop-in fallback.
+- Cost so far: probes ≈ $0.0000007 list cost. Bulk projection comes at T002.
