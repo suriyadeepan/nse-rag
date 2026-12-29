@@ -318,7 +318,8 @@ resource "aws_ebs_volume" "qdrant" {
 }
 
 resource "aws_volume_attachment" "qdrant" {
-  device_name = "/dev/sdf"
+  # /dev/sdf is the F007 data volume; next free letter for Qdrant (F10.5).
+  device_name = "/dev/sdg"
   volume_id   = aws_ebs_volume.qdrant.id
   instance_id = aws_instance.this.id
 }
