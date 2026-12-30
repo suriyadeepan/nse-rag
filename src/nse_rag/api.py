@@ -35,6 +35,17 @@ class FiltersIn(BaseModel):
     to_date: str | None = None
 
 
+class IngestPoint(BaseModel):
+    id: str
+    vector: list[float]
+    sparse: dict | None = None
+    payload: dict = {}
+
+
+class IngestRequest(BaseModel):
+    points: list[IngestPoint]
+
+
 class QueryRequest(BaseModel):
     question: str
     mode: QueryMode = "hybrid"
@@ -116,6 +127,62 @@ def _ref_out(ref: Any) -> ReferenceOut:
         page_number=ref.page_number,
         passage=ref.passage,
         source_url=getattr(ref, "source_url", None),
+    )
+
+
+
+def _manual_jobs_enabled() -> bool:
+    # Local demo page only (F10.6): never expose on the public EC2 app.
+    return os.environ.get("NSE_MANUAL_QUEUE_PAGE") == "1"
+
+
+def _read_manual_jobs(index_dir: Path) -> list[dict]:
+    manifest_path = index_dir / "manifest.sqlite3"
+    if not manifest_path.exists():
+        return []
+    from nse_rag.manual_queue import ManualQueue
+
+    with ManualQueue(manifest_path) as queue:
+        jobs = queue.list()
+    order = {"PENDING": 0, "RETRY": 1, "IN_PROGRESS": 2, "RESOLVED": 3, "COMPLETED": 4}
+    return sorted(jobs, key=lambda j: (order.get(j["status"], 9), j["created_at"], j["job_id"]))
+
+
+def _esc(value: Any) -> str:
+    import html as _html
+
+    return _html.escape(str(value or ""))
+
+
+def _manual_queue_html(jobs: list[dict]) -> str:
+    cards = []
+    for job in jobs:
+        steps = "".join("<li>" + _esc(s) + "</li>" for s in job.get("steps") or [])
+        url = str(job.get("source_url") or "")
+        link = ""
+        if url.startswith(("http://", "https://")):
+            link = '<p><a href="' + _esc(url) + '" target="_blank" rel="noopener noreferrer">Open the source page</a></p>'
+        cards.append(
+            '<section class="job"><h2>' + _esc(job.get("title")) + "</h2>"
+            + '<p class="meta">' + _esc(job.get("company")) + " - " + _esc(job.get("filing_date"))
+            + " - status: " + _esc(job.get("status")) + " - tries: " + _esc(job.get("retry_count")) + "</p>"
+            + "<p>" + _esc(job.get("reason")) + "</p>" + link
+            + "<ol>" + steps + "</ol>"
+            + '<p class="cmd"><code id="cmd-' + _esc(job["job_id"]) + '">' + _esc(job["retry_command"]) + "</code> "
+            + '<button type="button" onclick="copyCmd(this)">Copy</button></p></section>'
+        )
+    body = "".join(cards) if cards else "<p>No manual jobs waiting. Nothing for you to do.</p>"
+    return (
+        "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+        "<title>Manual jobs waiting</title>"
+        "<style>body{font-family:system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem}"
+        ".job{border:1px solid #999;border-radius:8px;padding:1rem;margin:1rem 0}"
+        ".cmd code{background:#eee;padding:.3rem .5rem;border-radius:4px}button{min-height:44px;min-width:44px}</style>"
+        "<script>function copyCmd(btn){var c=document.getElementById(btn.previousElementSibling.id);"
+        "navigator.clipboard.writeText(c.textContent);btn.textContent='Copied';}</script></head>"
+        "<body><h1>Manual jobs waiting for you</h1>"
+        "<p>Follow each card top to bottom, then run its command. Agent handles everything else.</p>"
+        + body + "</body></html>"
     )
 
 
@@ -241,6 +308,33 @@ def create_app(
             ],
             validation_note=answer.validation_note,
         )
+
+    @app.post("/api/ingest", dependencies=[Depends(require_auth)])
+    def ingest(req: IngestRequest) -> dict:
+        """F10.6: authenticated batch upload into private Qdrant (loopback only)."""
+        if state["indexes"] is None or not hasattr(state["indexes"], "store"):
+            raise HTTPException(status_code=503, detail="indexes unavailable")
+        store = state["indexes"].store
+        expected_dim = int(getattr(store, "dim", 768) or 768)
+        if any(len(pt.vector) != expected_dim for pt in req.points):
+            raise HTTPException(status_code=400, detail=f"all vectors must be {expected_dim}-dim")
+        try:
+            n = store.upsert_points([pt.model_dump() for pt in req.points])
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error))
+        return {"upserted": n, "collection": getattr(store, "collection", None)}
+
+    @app.get("/api/manual-jobs")
+    def manual_jobs() -> dict:
+        if not _manual_jobs_enabled():
+            raise HTTPException(status_code=404, detail="manual queue page is disabled (local demo only)")
+        return {"jobs": _read_manual_jobs(resolved_dir)}
+
+    @app.get("/man-job-queue", response_class=HTMLResponse)
+    def man_job_queue() -> str:
+        if not _manual_jobs_enabled():
+            raise HTTPException(status_code=404, detail="manual queue page is disabled (local demo only)")
+        return _manual_queue_html(_read_manual_jobs(resolved_dir))
 
     return app
 

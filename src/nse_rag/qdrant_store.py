@@ -178,6 +178,31 @@ class QdrantChunkStore:
             self.client.upsert(collection_name=self.collection, points=points[start:start + 256])
         return len(points)
 
+    def upsert_points(self, points: list[dict]) -> int:
+        """Upsert pre-embedded points {id, vector, sparse?, payload} (F10.6 /api/ingest).
+
+        Validates dimension, batches at 256 (F10.4 HTTP400 lesson). Idempotent:
+        deterministic UUIDv5 ids make re-upload safe.
+        """
+        if not points:
+            return 0
+        self.ensure_collection()
+        structs = []
+        for pt in points:
+            vector = pt.get("vector") or []
+            if len(vector) != self.dim:
+                raise ValueError(f"point {pt.get('id')}: dim {len(vector)} != {self.dim}")
+            vectors: dict = {DENSE_VECTOR: list(vector)}
+            sparse = pt.get("sparse")
+            if sparse:
+                vectors[SPARSE_VECTOR] = models.SparseVector(
+                    indices=list(sparse.get("indices") or []), values=list(sparse.get("values") or [])
+                )
+            structs.append(models.PointStruct(id=str(pt["id"]), payload=dict(pt.get("payload") or {}), vector=vectors))
+        for start in range(0, len(structs), 256):
+            self.client.upsert(collection_name=self.collection, points=structs[start:start + 256])
+        return len(structs)
+
     def delete_doc(self, doc_id: str) -> None:
         self.client.delete(
             collection_name=self.collection,

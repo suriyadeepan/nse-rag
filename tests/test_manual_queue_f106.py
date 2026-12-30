@@ -1,0 +1,120 @@
+import hashlib
+import sqlite3
+from types import SimpleNamespace
+
+from fastapi.testclient import TestClient
+
+from nse_rag.api import create_app
+from nse_rag.manual_queue import ManualQueue, category_for_reason
+
+TOKEN = "test-token"
+DIGEST = hashlib.sha256(TOKEN.encode()).hexdigest()
+
+
+def _manifest(tmp_path):
+    path = tmp_path / "manifest.sqlite3"
+    con = sqlite3.connect(path)
+    con.execute(
+        "CREATE TABLE documents (doc_id TEXT, title TEXT, company_name TEXT, "
+        "filing_date TEXT, source_url TEXT, source_system TEXT, error_message TEXT, "
+        "raw_meta_json TEXT, status TEXT)"
+    )
+    con.execute("INSERT INTO documents VALUES ('doc1','Tata rating','Tata','2026-12-15',"
+                "'https://example.com/a','crisil','html_error_page','{}','failed')")
+    con.commit(); con.close()
+    return path
+
+
+def test_create_idempotent_and_steps(tmp_path):
+    with ManualQueue(_manifest(tmp_path)) as q:
+        a = q.create(doc_id="doc1", category="crisil_browser_import", reason="html_error_page",
+                     source_url="https://example.com/a")
+        b = q.create(doc_id="doc1", category="crisil_browser_import", reason="again")
+        assert a["job_id"] == b["job_id"]
+        assert a["status"] == "PENDING"
+        assert a["steps"] and "Chrome" in " ".join(a["steps"])
+        assert a["retry_command"].endswith(a["job_id"])
+        assert q.retry(a["job_id"])["retry_count"] == 1
+        assert q.resolve(a["job_id"])["status"] == "RESOLVED"
+        assert [j["job_id"] for j in q.retry_ready()] == [a["job_id"]]
+        assert q.get(a["job_id"])["status"] == "RETRY"
+        assert q.complete(a["job_id"])["status"] == "COMPLETED"
+
+
+def test_category_mapping():
+    assert category_for_reason("html_error_page", "crisil") == "crisil_browser_import"
+    assert category_for_reason("http 403") == "http_blocked"
+    assert category_for_reason("html_thin_content") == "thin_or_empty_html"
+    assert category_for_reason("whatever") == "download_failed"
+
+
+class FakeStore:
+    collection = "f104_chunks_768"
+    dim = 768
+    def __init__(self): self.points = []
+    def upsert_points(self, points):
+        for p in points:
+            assert len(p["vector"]) == 768
+        self.points += points
+        return len(points)
+    def count(self, collection=None): return len(self.points)
+
+
+def _client(tmp_path, monkeypatch):
+    store = FakeStore()
+    idx = SimpleNamespace(store=store, embedder=None, collection="f104_chunks_768")
+    app = create_app(indexes=idx, api_key_sha256=DIGEST)
+    # point create_app at tmp manifest dir
+    app.state  # noqa
+    return TestClient(app, raise_server_exceptions=False), store
+
+
+def test_ingest_auth_and_dim(tmp_path):
+    client, _store = _client(tmp_path, None)
+    good = {"points": [{"id": "p1", "vector": [0.0] * 768, "payload": {"doc_id": "d1"}}]}
+    assert client.post("/api/ingest", json=good).status_code == 401
+    r = client.post("/api/ingest", json=good, headers={"Authorization": f"Bearer {TOKEN}"})
+    assert r.status_code == 200 and r.json()["upserted"] == 1
+    bad = {"points": [{"id": "p2", "vector": [0.0] * 12, "payload": {}}]}
+    r = client.post("/api/ingest", json=bad, headers={"Authorization": f"Bearer {TOKEN}"})
+    assert r.status_code == 400
+
+
+def test_man_job_queue_page_gated_and_rendered(tmp_path, monkeypatch):
+    manifest = _manifest(tmp_path)
+    with ManualQueue(manifest) as q:
+        q.create(doc_id="doc1", category="crisil_browser_import", reason="html_error_page",
+                 title="Filet", company="Tata", filing_date="2026-12-15",
+                 source_url="https://example.com/a")
+    store = FakeStore()
+    idx = SimpleNamespace(store=store, embedder=None, collection="f104_chunks_768")
+    app = create_app(index_dir=tmp_path, indexes=idx, api_key_sha256=DIGEST)
+    client = TestClient(app, raise_server_exceptions=False)
+    assert client.get("/man-job-queue").status_code == 404  # off by default
+    monkeypatch.setenv("NSE_MANUAL_QUEUE_PAGE", "1")
+    r = client.get("/man-job-queue")
+    assert r.status_code == 200
+    assert "Tata" in r.text and "Chrome" in r.text and "queue retry" in r.text
+    assert "https://example.com/a" in r.text
+    j = client.get("/api/manual-jobs").json()
+    assert j["jobs"][0]["doc_id"] == "doc1"
+
+
+def test_week_range():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ingest106", "scripts/ingest_range_f106.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    assert mod.week_range("2026-W51") == ("2026-12-14", "2026-12-20")
+
+
+def test_scan_failures_creates_jobs(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ingest106", "scripts/ingest_range_f106.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    manifest = _manifest(tmp_path)
+    jobs = mod.scan_failures(manifest, "2026-12-14", "2026-12-20")
+    assert len(jobs) == 1 and jobs[0]["category"] == "crisil_browser_import"
+    again = mod.scan_failures(manifest, "2026-12-14", "2026-12-20")  # open job reused, not duplicated
+    assert again[0]["job_id"] == jobs[0]["job_id"]
+    with ManualQueue(tmp_path / "manifest.sqlite3") as q:
+        assert len(q.list()) == 1
