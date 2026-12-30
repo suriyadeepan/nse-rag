@@ -27,10 +27,6 @@ output "availability_zone" {
   value = var.availability_zone
 }
 
-output "data_volume_id" {
-  value = aws_ebs_volume.data.id
-}
-
 output "data_mount_point" {
   value = var.data_mount_point
 }

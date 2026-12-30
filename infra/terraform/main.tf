@@ -118,20 +118,6 @@ resource "aws_security_group_rule" "peer_api" {
   description              = "F08.1 private API from verified peer SG only"
 }
 
-resource "aws_ebs_volume" "data" {
-  availability_zone = var.availability_zone
-  size              = var.data_volume_size_gib
-  type              = "gp3"
-  encrypted         = true
-
-  tags = {
-    Name = "nse-rag-f007-data"
-  }
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
 
 resource "aws_instance" "this" {
   ami                         = data.aws_ami.ubuntu.id
@@ -189,13 +175,6 @@ resource "aws_instance" "this" {
   }
 }
 
-resource "aws_volume_attachment" "data" {
-  device_name = "/dev/sdf"
-  volume_id   = aws_ebs_volume.data.id
-  instance_id = aws_instance.this.id
-  # Standalone aws_ebs_volume is not deleted with the instance (A004).
-  stop_instance_before_detaching = true
-}
 
 # --- R006/A011: Secrets Manager + read-only EC2 instance role ---------------
 # Terraform creates the empty secret containers only. Secret VALUES are
