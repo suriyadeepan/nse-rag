@@ -71,11 +71,11 @@ def _client(tmp_path, monkeypatch):
 
 def test_ingest_auth_and_dim(tmp_path):
     client, _store = _client(tmp_path, None)
-    good = {"points": [{"id": "p1", "vector": [0.0] * 768, "payload": {"doc_id": "d1"}}]}
+    good = {"points": [{"id": "11111111-1111-5111-8111-111111111111", "vector": [0.0] * 768, "payload": {"doc_id": "d1"}}]}
     assert client.post("/api/ingest", json=good).status_code == 401
     r = client.post("/api/ingest", json=good, headers={"Authorization": f"Bearer {TOKEN}"})
     assert r.status_code == 200 and r.json()["upserted"] == 1
-    bad = {"points": [{"id": "p2", "vector": [0.0] * 12, "payload": {}}]}
+    bad = {"points": [{"id": "p2", "vector": [0.0] * 768, "payload": {}}]}
     r = client.post("/api/ingest", json=bad, headers={"Authorization": f"Bearer {TOKEN}"})
     assert r.status_code == 400
 

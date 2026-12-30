@@ -186,6 +186,17 @@ def _manual_queue_html(jobs: list[dict]) -> str:
     )
 
 
+
+def _bad_uuid(value: str) -> bool:
+    import uuid
+
+    try:
+        uuid.UUID(str(value))
+        return False
+    except ValueError:
+        return True
+
+
 def create_app(
     index_dir: Path | str | None = None,
     *,
@@ -318,6 +329,10 @@ def create_app(
         expected_dim = int(getattr(store, "dim", 768) or 768)
         if any(len(pt.vector) != expected_dim for pt in req.points):
             raise HTTPException(status_code=400, detail=f"all vectors must be {expected_dim}-dim")
+        import uuid as _uuid
+
+        if any(_bad_uuid(pt.id) for pt in req.points):
+            raise HTTPException(status_code=400, detail="all point ids must be UUIDs")
         try:
             n = store.upsert_points([pt.model_dump() for pt in req.points])
         except ValueError as error:

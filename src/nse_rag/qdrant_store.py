@@ -189,6 +189,11 @@ class QdrantChunkStore:
         self.ensure_collection()
         structs = []
         for pt in points:
+            pid = str(pt.get("id") or "")
+            try:
+                uuid.UUID(pid)
+            except ValueError:
+                raise ValueError(f"point id {pid!r} is not a UUID (Qdrant requirement)")
             vector = pt.get("vector") or []
             if len(vector) != self.dim:
                 raise ValueError(f"point {pt.get('id')}: dim {len(vector)} != {self.dim}")
