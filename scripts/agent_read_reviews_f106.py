@@ -1,21 +1,28 @@
-"""F10.6: agent reads content-REVIEW middle-band docs and dispositions them.
+"""F10.6: automated agent disposition of content-REVIEW middle-band docs.
+
+Middle-band rows (100-999 words) are now read by an agentic workflow:
+OpenCode Go muse-ember-1.1 (via nse_rag.answer._default_llm, the permanent
+agent model) reads company/title/extracted text and returns a strict JSON
+keep/drop decision with a one-line reason, which this script records
+exactly like a human agent decision (previous disposition preserved,
+append-only classification row, model=muse-ember-1.1). Fail-closed:
+malformed model output or model failure leaves the row content_review
+(unchunked) -- never silently kept or dropped, never sent to a human.
 
 After filter_content_f103 + disposition_reviews_f103, rows with
 100..999 words stay content_review: too long to drop as shells, too short
 for the substantive-keep rule. Nobody ever read them. This stage closes
 that gap (AGENTS.md: the agent reviews uncertain files itself):
 
-  uv run python scripts/agent_read_reviews_f106.py            # dump texts to read
-  # agent reads, writes eval/agent-read-decisions.json:
-  #   {"<doc_id>": {"disposition": "content_keep", "reason": "contains dividend declaration with rate and date"}}
-  uv run python scripts/agent_read_reviews_f106.py --apply eval/agent-read-decisions.json
+  uv run python scripts/agent_read_reviews_f106.py --auto     # muse-ember-1.1 decides all middle-band rows
+  uv run python scripts/agent_read_reviews_f106.py            # dump texts (manual inspection only)
+  uv run python scripts/agent_read_reviews_f106.py --apply eval/agent-read-decisions.json  # manual override file
 
---apply records each decision exactly like disposition_reviews_f103
-(previous disposition preserved, append-only classification row with
-model=agent_review). Rows without a decision stay content_review and are
-simply not chunked yet -- they never go to a human. In the orchestrator
-this stage runs automatically: it applies the decisions file if present,
-otherwise prints the rows awaiting agent read (re-running resumes).
+Decisions are recorded exactly like disposition_reviews_f103 (previous
+disposition preserved, append-only classification row). Rows the model
+could not decide stay content_review and are simply not chunked yet --
+they never go to a human. The orchestrator runs --auto by default
+(after applying a manual decisions file if one exists).
 """
 from __future__ import annotations
 
@@ -60,7 +67,39 @@ def read_text(path: str | None, limit: int = 4000) -> str:
     return re.sub(r"\s+", " ", text).strip()[:limit]
 
 
-def apply_decisions(conn, decisions: dict) -> list[str]:
+AUTO_MODEL_LABEL = "muse-ember-1.1"
+
+
+def auto_decide(row: dict, llm) -> dict | None:
+    """Ask muse-ember-1.1 to judge one middle-band doc from its text.
+
+    Returns {"disposition": ..., "reason": ...} or None (fail closed:
+    caller leaves the row content_review). Pure apart from llm.complete.
+    """
+    prompt = (
+        "You are screening one Indian stock-exchange filing for a searchable document store. "
+        "Decide KEEP only if the extracted text below is usable filing content (real facts, "
+        "numbers, dates, decisions, terms) that someone could search and cite. "
+        "Decide DROP if the text is garbled/unreadable (broken font encoding), a thin shell, "
+        "navigation/boilerplate only, or contains no usable information. "
+        'Reply with ONLY one JSON object: {"disposition": "content_keep" or "content_drop", "reason": "<one short plain-English sentence>"}\n\n'
+        "Company: " + str(row.get("company_name") or "?") + "\n"
+        "Title: " + str(row.get("title") or "?") + "\n"
+        "Extracted text:\n" + read_text(row.get("local_path"))
+    )
+    try:
+        raw = str(llm.complete(prompt).text).strip()
+        start, end = raw.find("{"), raw.rfind("}")
+        data = json.loads(raw[start:end + 1])
+        if data.get("disposition") not in ("content_keep", "content_drop"):
+            return None
+        return {"disposition": data["disposition"],
+                "reason": str(data.get("reason", ""))[:200]}
+    except Exception:
+        return None
+
+
+def apply_decisions(conn, decisions: dict, model_label: str = "agent_review") -> list[str]:
     changed = []
     now = datetime.now(timezone.utc).isoformat()
     for doc_id in decisions:
@@ -86,7 +125,7 @@ def apply_decisions(conn, decisions: dict) -> list[str]:
             "INSERT INTO classifications (doc_id, decision, category, materiality, reason, confidence, model, input_sha256, evidence_fields, created_at)"
             " VALUES (?,?,?,?,?,?,?,?,?,?)",
             (doc_id, new, "content_filter_agent_read", None, f["reason"], None,
-             "agent_review", "agent", json.dumps({"prev_reason": f["agent_prev_reason"]})[:500], now))
+             model_label, "agent", json.dumps({"prev_reason": f["agent_prev_reason"]})[:500], now))
         changed.append(doc_id)
     conn.commit()
     return changed
@@ -95,7 +134,9 @@ def apply_decisions(conn, decisions: dict) -> list[str]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", type=Path, default=Path("data/index/manifest.sqlite3"))
-    ap.add_argument("--apply", default=None, help="decisions JSON file written by the agent after reading")
+    ap.add_argument("--apply", default=None, help="decisions JSON file (manual override)")
+    ap.add_argument("--auto", action="store_true",
+                    help="muse-ember-1.1 reads each middle-band text and decides keep/drop")
     ap.add_argument("--start", default=None)
     ap.add_argument("--end", default=None)
     args = ap.parse_args(argv)
@@ -107,6 +148,24 @@ def main(argv=None) -> int:
         print("agent-read decisions applied:", len(changed))
         for doc_id in changed:
             print(doc_id, decisions[doc_id]["disposition"])
+        return 0
+    if args.auto:
+        sys.path.insert(0, "src")
+        from nse_rag.answer import _default_llm  # permanent agent model (muse-ember-1.1)
+        llm = _default_llm()
+        rows = middle_band_rows(conn)
+        decisions, undecided = {}, 0
+        for row in rows:
+            dec = auto_decide(row, llm)
+            if dec is None:
+                undecided += 1
+                print("undecided (left content_review):", row["doc_id"])
+            else:
+                decisions[row["doc_id"]] = dec
+        changed = apply_decisions(conn, decisions, model_label=AUTO_MODEL_LABEL)
+        print(f"auto agent-read done: decided={len(changed)} undecided={undecided}")
+        for doc_id in changed:
+            print(doc_id, decisions[doc_id]["disposition"], "-", decisions[doc_id]["reason"])
         return 0
     rows = middle_band_rows(conn)
     if args.start and args.end:

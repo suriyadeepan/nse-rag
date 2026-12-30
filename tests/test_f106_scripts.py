@@ -89,3 +89,25 @@ def test_metadata_disposition_drops_company_only_titles():
     assert disposition("Windermere Research & Hospital Private Limited",
                        "agent_meta_keep:f101_gemma_review:generic_press_release",
                        "Windermere Research & Hospital Private Limited") == "drop"
+
+
+def test_auto_decide_parses_model_json_and_fails_closed(tmp_path):
+    sys.path.insert(0, "scripts")
+    from agent_read_reviews_f106 import auto_decide
+
+    class FakeResp:
+        def __init__(self, text): self.text = text
+
+    class FakeLLM:
+        def __init__(self, text): self._text = text
+        def complete(self, prompt): return FakeResp(self._text)
+
+    row = {"company_name": "Acme Ltd", "title": "Dividend declaration", "local_path": None}
+    ok = auto_decide(row, FakeLLM('{"disposition": "content_keep", "reason": "has dividend rate"}'))
+    assert ok == {"disposition": "content_keep", "reason": "has dividend rate"}
+    assert auto_decide(row, FakeLLM("not json at all")) is None
+    assert auto_decide(row, FakeLLM('{"disposition": "maybe", "reason": "x"}')) is None
+
+    class BoomLLM:
+        def complete(self, prompt): raise RuntimeError("down")
+    assert auto_decide(row, BoomLLM()) is None

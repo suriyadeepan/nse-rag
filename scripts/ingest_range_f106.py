@@ -96,16 +96,15 @@ def stage_commands(manifest: Path, start: str, end: str, ledger: Path) -> list[l
          "--start", start, "--end", end, "--ledger-out", str(ledger)],
     ]
     # Agent-read stage for content REVIEW middle-band rows (100-999 words,
-    # the ones Gemma/content rules could not settle): if the agent has
-    # written decisions after reading their texts, apply them; otherwise
-    # print the rows awaiting read. Undecided rows stay unchunked and are
-    # never sent to a human; re-running the pipeline resumes.
+    # the ones Gemma/content rules could not settle): fully automatic --
+    # muse-ember-1.1 (OpenCode Go) reads each text and decides keep/drop
+    # with a reason; fail-closed rows stay unchunked, never sent to a
+    # human. A manual decisions file, if present, is applied first.
     decisions = Path("eval/agent-read-decisions.json")
     if decisions.exists():
         cmds.insert(-1, [py, "scripts/agent_read_reviews_f106.py", "--manifest", str(manifest),
                          "--apply", str(decisions)])
-    else:
-        cmds.insert(-1, [py, "scripts/agent_read_reviews_f106.py", "--manifest", str(manifest)])
+    cmds.insert(-1, [py, "scripts/agent_read_reviews_f106.py", "--manifest", str(manifest), "--auto"])
     return cmds
 
 
