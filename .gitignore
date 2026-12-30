@@ -13,6 +13,9 @@ wheels/
 data/pdfs/*.pdf
 data/metadata/*.json
 data/index/
+# run logs (never commit)
+*.log
+
 # mac crap
 .DS_Store
 .current
