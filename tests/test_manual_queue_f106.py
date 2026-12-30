@@ -151,3 +151,31 @@ def test_crisil_title_parse():
     assert company is None
     text = mod.title_chunk_text("Samosaran Yarns Private Limited", "Title X", "2026-12-15")
     assert "2026-12-15" in text and "Samosaran" in text
+
+
+def test_crisil_dropped_rows_never_queued_for_download(tmp_path):
+    # Regression: dropped CRISIL titles kept queued_download status, so the
+    # downloader fetched non-public CRISIL URLs. Lane must mark skipped_noise,
+    # and legacy dropped-but-queued rows must be re-selected for repair.
+    import importlib.util
+    import json as _json
+    spec = importlib.util.spec_from_file_location("crisil106", "scripts/crisil_title_chunks_f106.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    path = tmp_path / "manifest.sqlite3"
+    con = sqlite3.connect(path)
+    con.execute(
+        "CREATE TABLE documents (doc_id TEXT, title TEXT, company_name TEXT, "
+        "filing_date TEXT, source_url TEXT, source_system TEXT, error_message TEXT, "
+        "raw_meta_json TEXT, status TEXT)")
+    legacy_raw = _json.dumps({"crisil_title": {"disposition": "dropped_no_company_or_rating"}})
+    con.execute("INSERT INTO documents VALUES (?,?,?,?,?,?,?,?,?)",
+                ("crisil:1", "NVA Asset 1 Trust:Update for NVA Asset 1 Trust", None,
+                 "2026-11-29", "https://www.crisilratings.com/x", "crisil", None, legacy_raw, "failed"))
+    con.execute("INSERT INTO documents VALUES (?,?,?,?,?,?,?,?,?)",
+                ("crisil:2", "Acme Ltd:Crisil BBB rating reaffirmed", None,
+                 "2026-11-29", "https://www.crisilratings.com/y", "crisil", None, "{}", "queued_download"))
+    con.commit(); con.close()
+    sel = {r["doc_id"] for r in mod.select_crisil_rows(path, "2026-11-01", "2026-11-30")}
+    assert sel == {"crisil:1", "crisil:2"}  # legacy dropped-but-failed row re-selected for repair
+    company, rating = mod.parse_title("NVA Asset 1 Trust:Update for NVA Asset 1 Trust (Originator: X)")
+    assert company and not rating  # no rating signal -> dropped by run(), status skipped_noise

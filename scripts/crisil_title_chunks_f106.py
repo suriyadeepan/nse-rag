@@ -59,8 +59,14 @@ def select_crisil_rows(manifest: Path, start: str, end: str) -> list[dict]:
     out = []
     for row in rows:
         raw = json.loads(row.get("raw_meta_json") or "{}")
-        if (raw.get("crisil_title") or {}).get("disposition"):
-            continue  # already handled (created or dropped) — idempotent
+        disp = (raw.get("crisil_title") or {}).get("disposition")
+        if disp and disp != "dropped_no_company_or_rating":
+            continue  # already handled (chunk created) — idempotent
+        # Legacy dropped rows may still be queued_download/failed (old bug:
+        # dropped disposition recorded but status never changed, so the
+        # downloader fetched the CRISIL URL). Re-include them so run()
+        # re-marks them skipped_noise below; safe after the fix because
+        # select only returns queued_download/failed rows.
         if row.get("status") == "indexed" and (raw.get("f104") or {}).get("disposition") == "indexed":
             continue
         out.append(row)
@@ -92,6 +98,11 @@ def run(manifest_path: Path, start: str, end: str, qdrant_url: str) -> dict:
         for row, company, _rating in dropped:
             manifest.append_raw_meta(row["doc_id"], {"crisil_title": {
                 "disposition": "dropped_no_company_or_rating", "recorded_at": now}})
+            # Must change status too, else download_queued fetches the
+            # (non-public) CRISIL URL next stage. Operator rule: no
+            # company+rating in title -> drop, never download.
+            manifest.mark_status(row["doc_id"], IngestStatus.SKIPPED_NOISE,
+                                 filter_reason="crisil_no_company_or_rating_title")
         for row, company in kept:
             text = title_chunk_text(company, row["title"] or "", row.get("filing_date"))
             node = TextNode(text=text, metadata={
