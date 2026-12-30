@@ -29,10 +29,12 @@ and the demo app are running, saves a fresh login token on your Mac
 bash scripts/f106_2_upload_week.sh --start 2026-12-07 --end 2026-12-13
 ```
 
-What it does, in order: backs up the manifest (list of all documents) →
-filters the week → makes CRISIL title chunks → downloads files → checks
-content → agent review → cuts chunks and vectors → uploads to the cloud →
-prints cloud counts before and after.
+What it does, in order: backs up the manifest → reads that week's rows
+from the manifest (metadata + URLs are already in there, Jan 2020 to
+Dec 2026 — nothing new to fetch) → filters the week → makes CRISIL title
+chunks → downloads files from their URLs → checks content → agent review
+→ cuts chunks and vectors → uploads to the cloud → prints cloud counts
+before and after.
 
 - It can take a while (Gemma filter is the slow part). Keep the Mac awake;
   the script caffeinates itself. Progress shows in the Terminal.
@@ -64,6 +66,8 @@ Say "happy" or tell the agent what looked wrong. Questions are also saved:
   plain steps. CRISIL never waits there — it goes in as title chunks.
 - **Change the week:** just change `--start`/`--end` in Steps 2 and 3.
   Step 1 stays the same.
+- **No fetching step needed:** the manifest already holds Jan 2020 to
+  Dec 2026 metadata with URLs. Any week inside that range is ready to go.
 - **Stop the server later:** ask the agent, or run in Terminal:
   `aws ec2 stop-instances --instance-ids i-0b93de5a61326db4b --region ap-south-1`
   Data stays on the EBS disks; next Step 1 boots it back with everything intact.

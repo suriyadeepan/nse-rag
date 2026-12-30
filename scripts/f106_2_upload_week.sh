@@ -17,10 +17,15 @@ done
 [ -f "$HOME/.f106-demo-token" ] || { echo "No token found. Run script 1 (spin-up) first."; exit 1; }
 export F106_API_TOKEN="$(cat "$HOME/.f106-demo-token")"
 
+cloud_points() {
+  # Public /health is the prod app; the Qdrant demo app is loopback-only.
+  ssh -n -i "$HOME/.ssh/id_ed25519_nse_aws" -o BatchMode=yes -o ConnectTimeout=10 \
+    "ubuntu@$HOST" "curl -s -m 10 http://127.0.0.1:18001/health" \
+    | python3 -c "import json,sys; print(json.load(sys.stdin).get('point_count','?'))" 2>/dev/null || echo "?"
+}
 echo "== Check cloud is up =="
-BEFORE_JSON="$(curl -s -H "Authorization: Bearer $F106_API_TOKEN" "https://$HOST/health")" \
-  || { echo "Cloud unreachable. Run script 1 first."; exit 1; }
-BEFORE="$(echo "$BEFORE_JSON" | python3 -c "import json,sys; print(json.load(sys.stdin).get('point_count','?'))")"
+BEFORE="$(cloud_points)"
+[ "$BEFORE" != "?" ] || { echo "Cloud demo app unreachable. Run script 1 first."; exit 1; }
 echo "Cloud points before: $BEFORE"
 
 echo "== Backup the manifest (safe copy, ~1-2 min) =="
@@ -43,8 +48,7 @@ else
 fi
 
 echo "== Verify cloud count =="
-AFTER_JSON="$(curl -s -H "Authorization: Bearer $F106_API_TOKEN" "https://$HOST/health")"
-AFTER="$(echo "$AFTER_JSON" | python3 -c "import json,sys; print(json.load(sys.stdin).get('point_count','?'))")"
+AFTER="$(cloud_points)"
 echo "Cloud points after:  $AFTER  (before: $BEFORE)"
 echo "Points added by the week report: eval/f106-ingest-audit.md"
 echo ""

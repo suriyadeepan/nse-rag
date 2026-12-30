@@ -72,11 +72,16 @@ def run_stage(cmd: list[str]) -> int:
 
 def stage_commands(manifest: Path, start: str, end: str, ledger: Path) -> list[list[str]]:
     py = sys.executable
-    return [
+    cmds = [
         [py, "scripts/filter_week_f101.py", "--manifest", str(manifest),
          "--start", start, "--end", end, "--apply"],
         # CRISIL title lane (F10.6): no public PDF exists; keep title+date as a
         # chunk when company+rating present, else drop. Never manual queue.
+        # Gemma REVIEW rows: agent disposition BY METADATA first
+        # (generic-titled noise dropped without downloading; material
+        # categories promoted into download -> content -> agent text review).
+        [py, "scripts/disposition_gemma_reviews_f106.py", "--manifest", str(manifest),
+         "--start", start, "--end", end],
         [py, "scripts/crisil_title_chunks_f106.py", "--manifest", str(manifest),
          "--start", start, "--end", end],
         [py, "scripts/download_queued.py", "--manifest", str(manifest),
@@ -90,6 +95,18 @@ def stage_commands(manifest: Path, start: str, end: str, ledger: Path) -> list[l
         [py, "scripts/chunk_embed_f104.py", "--manifest", str(manifest),
          "--start", start, "--end", end, "--ledger-out", str(ledger)],
     ]
+    # Agent-read stage for content REVIEW middle-band rows (100-999 words,
+    # the ones Gemma/content rules could not settle): if the agent has
+    # written decisions after reading their texts, apply them; otherwise
+    # print the rows awaiting read. Undecided rows stay unchunked and are
+    # never sent to a human; re-running the pipeline resumes.
+    decisions = Path("eval/agent-read-decisions.json")
+    if decisions.exists():
+        cmds.insert(-1, [py, "scripts/agent_read_reviews_f106.py", "--manifest", str(manifest),
+                         "--apply", str(decisions)])
+    else:
+        cmds.insert(-1, [py, "scripts/agent_read_reviews_f106.py", "--manifest", str(manifest)])
+    return cmds
 
 
 def upload_new_points(manifest_path: Path, start: str, end: str, aws_url: str,

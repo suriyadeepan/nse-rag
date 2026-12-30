@@ -44,3 +44,48 @@ def test_question_for_filing_uses_company_and_topic():
            "filing_date": "2026-12-08", "title": "Beta Industries: Board approves buyback of shares"}
     q = make_question(row)
     assert "Beta Industries" in q and "buyback" in q
+
+
+
+def test_metadata_disposition_drops_generic_titles_without_download():
+    sys.path.insert(0, "scripts")
+    from disposition_gemma_reviews_f106 import disposition
+    assert disposition("General Updates", "f101_gemma_review:generic_press_release:x") == "drop"
+    assert disposition("Updates", "f101_gemma_review:generic_press_release") == "drop"
+    assert disposition("Company wins major order worth Rs 500 crore",
+                       "f101_gemma_review:generic_press_release") == "promote"
+    assert disposition("Credit Rating", "f101_gemma_review:credit_rating_action") == "promote"
+    assert disposition("Outcome of Board Meeting", "f101_gemma_review:ballot_or_meeting") == "promote"
+    assert disposition("Change of director", "f101_gemma_review:routine_admin") == "drop"
+
+
+def test_agent_read_apply_dispositions_middle_band(tmp_path):
+    import json as _json
+    import sqlite3 as _sq
+    sys.path.insert(0, "scripts")
+    from agent_read_reviews_f106 import apply_decisions, middle_band_rows
+    db = tmp_path / "m.sqlite3"
+    con = _sq.connect(db); con.row_factory = _sq.Row
+    con.execute("CREATE TABLE documents (doc_id TEXT, company_name TEXT, title TEXT, local_path TEXT, raw_meta_json TEXT, updated_at TEXT)")
+    con.execute("CREATE TABLE classifications (doc_id TEXT, decision TEXT, category TEXT, materiality TEXT, reason TEXT, confidence TEXT, model TEXT, input_sha256 TEXT, evidence_fields TEXT, created_at TEXT)")
+    meta = {"f103": {"disposition": "content_review", "words": 450, "reason": "ambiguous"}}
+    con.execute("INSERT INTO documents VALUES ('x1','Acme','Results approval','',?,NULL)", (_json.dumps(meta),))
+    con.commit()
+    assert [r["doc_id"] for r in middle_band_rows(con)] == ["x1"]
+    changed = apply_decisions(con, {"x1": {"disposition": "content_keep", "reason": "has dividend rate and date"}})
+    assert changed == ["x1"]
+    assert middle_band_rows(con) == []
+    row = con.execute("SELECT decision, model FROM classifications").fetchone()
+    assert row["decision"] == "content_keep" and row["model"] == "agent_review"
+    con.close()
+
+
+def test_metadata_disposition_drops_company_only_titles():
+    sys.path.insert(0, "scripts")
+    from disposition_gemma_reviews_f106 import disposition
+    assert disposition("Windermere Research & Hospital Private Limited",
+                       "f101_gemma_review:generic_press_release:identity_unresolved",
+                       "Windermere Research & Hospital Private Limited") == "drop"
+    assert disposition("Windermere Research & Hospital Private Limited",
+                       "agent_meta_keep:f101_gemma_review:generic_press_release",
+                       "Windermere Research & Hospital Private Limited") == "drop"
