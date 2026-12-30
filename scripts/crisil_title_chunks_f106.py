@@ -88,7 +88,7 @@ def run(manifest_path: Path, start: str, end: str, qdrant_url: str) -> dict:
     verify_embedder_space(embedder, expected_model="qwen3-embedding-8b-q4_k_m", expected_dim=768)
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     with Manifest(manifest_path) as manifest:
-        for row, company in dropped:
+        for row, company, _rating in dropped:
             manifest.append_raw_meta(row["doc_id"], {"crisil_title": {
                 "disposition": "dropped_no_company_or_rating", "recorded_at": now}})
         for row, company in kept:
