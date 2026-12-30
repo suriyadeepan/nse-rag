@@ -5,4 +5,4 @@
 - [x] T004 Orchestrator script (run/status/queue) + audit + tests
 - [x] T005 Full offline tests (250 passed) + ruff (no new errors); copy-proof probe on manifest copy
 - [ ] T006 Live demo week 2026-12-14..20 (gates: EC2/IP check, Terraform/image deploy approval A05) + user demo Steps 1–5; merge only on user happy
-- [ ] T007 CRISIL title lane: kept title-chunks uploaded, manual queue crisil=0 (in progress)
+- [x] T007 CRISIL title lane: 182 title chunks uploaded (AWS 14,519), 11 dropped, manual queue pending=0
