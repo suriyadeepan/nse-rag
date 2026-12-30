@@ -53,7 +53,7 @@ scp -i "$SSH_KEY" -o BatchMode=yes scripts/f106_caddy_patch.py "ubuntu@$HOST:/tm
 scp -i "$SSH_KEY" -o BatchMode=yes scripts/f106_mkenv_ec2.py "ubuntu@$HOST:/tmp/f106_mkenv.py"
 ssh -i "$SSH_KEY" -o BatchMode=yes "ubuntu@$HOST" "APP_IMAGE_ECR=$APP_IMAGE_ECR bash -s" <<'REMOTE'
 set -euo pipefail
-for c in nse-qdrant-f105 nse-rag; do
+for c in nse-qdrant-f105; do
   sudo docker inspect "$c" >/dev/null 2>&1 || { echo "MISSING container $c"; exit 1; }
   sudo docker start "$c" >/dev/null || true
 done
@@ -64,8 +64,8 @@ import sys; sys.path.insert(0, '/tmp')
 from f106_caddy_patch import set_generic_proxy
 from pathlib import Path
 f = Path('/etc/caddy/Caddyfile')
-f.write_text(set_generic_proxy(f.read_text(), 8000))
-print('generic proxy -> prod :8000 (demo routing off)')
+f.write_text(set_generic_proxy(f.read_text(), 18001))
+print('generic proxy -> demo :18001 (only app left)')
 "
 if sudo caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
   sudo systemctl reload caddy || sudo systemctl restart caddy
