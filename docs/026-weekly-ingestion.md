@@ -84,3 +84,9 @@
 
 - Operator ran the /ui demo for the Dec-7 week and said it works well. Acceptance recorded by operator statement (no file-by-eye review by user, per standing rule).
 - Manual queue UI shown locally at `http://127.0.0.1:8000/man-job-queue` (tmux `manqueue`, caffeinated): 43 pending of 236 total (31 html_bad_encoding, 9 HTTP 404, 1 html_thin_content, 2 size_out_of_bounds); 193 completed. Pending items are download-block agent work, not user review.
+
+## 2026-12-30 — Old prod app and data removed from EC2 (operator decision)
+
+- Operator: remove old prod completely, free space. Removed container `nse-rag` (Chroma/F001 app, image `nse-rag:b96a93c`), pruned all unused Docker images (kept only demo image `d773d19` + `qdrant/qdrant:v1.21.0`), deleted old data `/mnt/nse-rag-data/work` (3.5 GB), removed its fstab line, detached and **deleted EBS volume `vol-0974af37315b240ea` (12 GB)**.
+- Verified after: RAM used 1.8 GiB -> 875 MiB; root disk 95% -> 48% (4.6 GB free); demo healthy, Qdrant `f104_chunks_768` = 20,866 points green; public `/ui` 200. Caddy had zero routes to prod :8000, so nothing broke.
+- Note: if Terraform state still lists the deleted 12 GB volume, the next `terraform plan` will show it missing — review plan before any apply; do not blindly recreate.
