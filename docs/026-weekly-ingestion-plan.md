@@ -13,3 +13,6 @@ Branch: `feat/f10.6-ingest` from main `31e6b02`. Spec decisions A01–A05 approv
 
 ## Rollback
 Upload endpoint additive only — disable by reverting image; remote points for a bad run deletable by doc_id filter (existing store `delete_doc`); snapshot before deploy (F10.5 S3 pattern).
+
+## Addendum 2026-12-30 — CRISIL title lane (operator decision)
+- P008 `scripts/crisil_title_chunks_f106.py` runs after metadata filter, before download: CRISIL rows (source/title match) with company+rating signal in title → 1 chunk each (company — title (date)), local PAIL embed 768+L2, local Qdrant, marked f104 indexed kind=crisil_title; others dropped with recorded reason. `scan_failures` excludes CRISIL; open crisil manual jobs completed by the lane. Orchestrator stage order: filter → crisil_title → download → content → agent-review → chunk/embed → upload.

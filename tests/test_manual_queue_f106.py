@@ -112,8 +112,13 @@ def test_scan_failures_creates_jobs(tmp_path):
     spec = importlib.util.spec_from_file_location("ingest106", "scripts/ingest_range_f106.py")
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     manifest = _manifest(tmp_path)
+    # CRISIL rows are handled by the title lane: never manual queue (F10.6 rule).
+    assert mod.scan_failures(manifest, "2026-12-14", "2026-12-20") == []
+    con = sqlite3.connect(manifest)
+    con.execute("UPDATE documents SET source_system='nse', error_message='html_thin_content'")
+    con.commit(); con.close()
     jobs = mod.scan_failures(manifest, "2026-12-14", "2026-12-20")
-    assert len(jobs) == 1 and jobs[0]["category"] == "crisil_browser_import"
+    assert len(jobs) == 1 and jobs[0]["category"] == "thin_or_empty_html"
     again = mod.scan_failures(manifest, "2026-12-14", "2026-12-20")  # open job reused, not duplicated
     assert again[0]["job_id"] == jobs[0]["job_id"]
     with ManualQueue(tmp_path / "manifest.sqlite3") as q:
@@ -129,3 +134,20 @@ def test_orchestrator_stages_include_agent_review():
     scripts = [Path(c).name for c in cmds]
     assert scripts.index("disposition_reviews_f103.py") > scripts.index("filter_content_f103.py")
     assert scripts.index("disposition_reviews_f103.py") < scripts.index("chunk_embed_f104.py")
+    assert scripts.index("crisil_title_chunks_f106.py") > scripts.index("filter_week_f101.py")
+    assert scripts.index("crisil_title_chunks_f106.py") < scripts.index("download_queued.py")
+
+
+def test_crisil_title_parse():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("crisil106", "scripts/crisil_title_chunks_f106.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    company, rating = mod.parse_title(
+        "Samosaran Yarns Private Limited:Ratings reaffirmed at 'Crisil BBB / Stable / Crisil A3+ '; Rated amount enhanced for Bank Debt")
+    assert company == "Samosaran Yarns Private Limited" and rating
+    company, rating = mod.parse_title("Rating Update : Seoyon E-HWA Summit Automotive Pune Private Limited")
+    assert company == "Seoyon E-HWA Summit Automotive Pune Private Limited"
+    company, rating = mod.parse_title("General Updates")
+    assert company is None
+    text = mod.title_chunk_text("Samosaran Yarns Private Limited", "Title X", "2026-12-15")
+    assert "2026-12-15" in text and "Samosaran" in text

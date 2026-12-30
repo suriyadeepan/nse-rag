@@ -45,6 +45,8 @@ def scan_failures(manifest_path: Path, start: str, end: str) -> list[dict]:
     with ManualQueue(manifest_path) as queue:
         for row in rows:
             reason, category = None, None
+            if "crisil" in (row.get("source_system") or "").lower():
+                continue  # handled by CRISIL title lane; never manual queue
             if row.get("status") == "failed":
                 reason = row.get("error_message") or "download_failed"
                 category = category_for_reason(reason, row.get("source_system"))
@@ -73,6 +75,10 @@ def stage_commands(manifest: Path, start: str, end: str, ledger: Path) -> list[l
     return [
         [py, "scripts/filter_week_f101.py", "--manifest", str(manifest),
          "--start", start, "--end", end, "--apply"],
+        # CRISIL title lane (F10.6): no public PDF exists; keep title+date as a
+        # chunk when company+rating present, else drop. Never manual queue.
+        [py, "scripts/crisil_title_chunks_f106.py", "--manifest", str(manifest),
+         "--start", start, "--end", end],
         [py, "scripts/download_queued.py", "--manifest", str(manifest),
          "--start", start, "--end", end],
         [py, "scripts/filter_content_f103.py", "--manifest", str(manifest),
@@ -92,6 +98,7 @@ def upload_new_points(manifest_path: Path, start: str, end: str, aws_url: str,
     # connection mid-send. Small batches + per-batch retries are the fix;
     # upserts are idempotent (UUIDv5 ids), so retrying a batch is safe.
     """Scroll local Qdrant for indexed-not-uploaded docs in range; POST batches."""
+    import urllib.error
     import urllib.request
 
     from qdrant_client import QdrantClient, models
@@ -145,7 +152,7 @@ def upload_new_points(manifest_path: Path, start: str, end: str, aws_url: str,
                     upserted += int(json.loads(resp.read()).get("upserted", 0))
                 last_error = None
                 break
-            except Exception as error:  # broken pipe / timeout: idempotent retry
+            except (urllib.error.URLError, TimeoutError, OSError) as error:  # broken pipe / timeout: idempotent retry
                 last_error = error
                 print(f"upload batch @{i} attempt {attempt + 1} failed: {error}", flush=True)
                 time.sleep(3 * (attempt + 1))
