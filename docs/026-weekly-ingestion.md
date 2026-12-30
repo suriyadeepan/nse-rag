@@ -90,3 +90,9 @@
 - Operator: remove old prod completely, free space. Removed container `nse-rag` (Chroma/F001 app, image `nse-rag:b96a93c`), pruned all unused Docker images (kept only demo image `d773d19` + `qdrant/qdrant:v1.21.0`), deleted old data `/mnt/nse-rag-data/work` (3.5 GB), removed its fstab line, detached and **deleted EBS volume `vol-0974af37315b240ea` (12 GB)**.
 - Verified after: RAM used 1.8 GiB -> 875 MiB; root disk 95% -> 48% (4.6 GB free); demo healthy, Qdrant `f104_chunks_768` = 20,866 points green; public `/ui` 200. Caddy had zero routes to prod :8000, so nothing broke.
 - Note: if Terraform state still lists the deleted 12 GB volume, the next `terraform plan` will show it missing — review plan before any apply; do not blindly recreate.
+
+## 2026-12-31 — PAIL embed failures were Mac system proxy, not PAIL (fixed)
+
+- Symptom: rerun of Nov 15-30 week failed at CRISIL lane `verify_embedder_space` (pail embed RuntimeError) even with PAIL machine up.
+- Evidence: curl and http.client to PAIL MCP returned 200; httpx default failed `RemoteProtocolError`. `getproxies()` = 127.0.0.1:8000 (GreenTunn); `httpx.Client(trust_env=False)` worked. paild :8090 healthy locally.
+- Fix: `PailReg30Classifier._post` uses `trust_env=False` (direct Tailscale, bypass system proxy). Live embed probe OK; tests 25 passed. Detail also appended to `~/repo/pail/docs/pail-bugs.md`.

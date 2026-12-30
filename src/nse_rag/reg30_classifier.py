@@ -327,7 +327,9 @@ class PailReg30Classifier:
         }
         if self._client is not None:
             return self._client.post(self.url, json=payload, headers=headers)
-        with httpx.Client(timeout=self.timeout) as client:
+        # trust_env=False: macOS system proxy (127.0.0.1:8000) drops Tailscale
+        # hosts; PAIL must connect direct (verified 2026-12-31).
+        with httpx.Client(timeout=self.timeout, trust_env=False) as client:
             return client.post(self.url, json=payload, headers=headers)
 
     def call_tool(self, name: str, arguments: dict) -> str:
