@@ -81,3 +81,13 @@ Say "happy" or tell the agent what looked wrong. Questions are also saved:
 | 1 | `scripts/f106_1_spin_up.sh` | Server up + token + checks |
 | 2 | `scripts/f106_2_upload_week.sh --start/--end` | Week in, cloud count verified |
 | 3 | `scripts/f106_3_demo.sh --start/--end` | 5 questions + open /ui |
+
+## Amendment 2026-12-30 — spin EC2 up LAST, not first
+
+Correct order (supersedes Steps 1–2 above):
+
+1. **Local pipeline first** (no EC2 needed): `bash scripts/f106_2_upload_week.sh --start YYYY-MM-DD --end YYYY-MM-DD` — filter → CRISIL titles → download → content check → agent reviews (metadata + automatic muse-ember-1.1 middle-band read) → chunk/embed, all on this Mac.
+2. Script 2 then **spins up EC2 automatically** (runs Script 1 for you), uploads, and verifies the cloud count.
+3. **Demo last** (optional): `bash scripts/f106_3_demo.sh --start YYYY-MM-DD --end YYYY-MM-DD`
+
+Why: EC2 costs money while idle and the local stages can take an hour+. Never pay for cloud time while Gemma/downloads crawl locally. Script 1 alone is still there if you only want spin-up (e.g. before a demo-only session).
