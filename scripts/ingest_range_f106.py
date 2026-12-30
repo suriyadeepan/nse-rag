@@ -77,6 +77,10 @@ def stage_commands(manifest: Path, start: str, end: str, ledger: Path) -> list[l
          "--start", start, "--end", end],
         [py, "scripts/filter_content_f103.py", "--manifest", str(manifest),
          "--start", start, "--end", end],
+        # Agent disposition of content REVIEW rows (F10.3 A001 pattern, script
+        # already read-verified: >=1000 words keep, <100 words drop). Runs on
+        # all content_review rows (only this range's are open normally).
+        [py, "scripts/disposition_reviews_f103.py", "--manifest", str(manifest)],
         [py, "scripts/chunk_embed_f104.py", "--manifest", str(manifest),
          "--start", start, "--end", end, "--ledger-out", str(ledger)],
     ]

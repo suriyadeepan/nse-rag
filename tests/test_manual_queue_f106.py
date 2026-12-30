@@ -118,3 +118,14 @@ def test_scan_failures_creates_jobs(tmp_path):
     assert again[0]["job_id"] == jobs[0]["job_id"]
     with ManualQueue(tmp_path / "manifest.sqlite3") as q:
         assert len(q.list()) == 1
+
+
+def test_orchestrator_stages_include_agent_review():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("ingest106", "scripts/ingest_range_f106.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    cmds = [c[1] for c in mod.stage_commands(Path("m.sqlite3"), "2026-12-14", "2026-12-20", Path("l.json"))]
+    scripts = [Path(c).name for c in cmds]
+    assert scripts.index("disposition_reviews_f103.py") > scripts.index("filter_content_f103.py")
+    assert scripts.index("disposition_reviews_f103.py") < scripts.index("chunk_embed_f104.py")
