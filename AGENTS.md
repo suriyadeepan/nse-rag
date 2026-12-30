@@ -63,6 +63,7 @@ Use installed AWS tools only when relevant to the task.
 These tools are optional engineering aids, not runtime dependencies of nseiq. Use them selectively based on the task.
 
 ## PAIL bugs
+- Mac httpx->PAIL: `trust_env=False` (system proxy `127.0.0.1:8000` drops `*.ts.net`; curl unaffected).
 - Any time a PAIL bug comes up (server, registry, models, MCP tools), add it to `~/repo/pail/docs/pail-bugs.md`: symptom, evidence, root cause, fix, status. Append new entries; never rewrite existing ones.
 
 ## Long-running processes
