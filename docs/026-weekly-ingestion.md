@@ -68,3 +68,11 @@
 - Previous week live run (2026-12-07..13) via script 2: eligible 1304 -> Gemma keep271/drop284/review480; downloads 321 ok; content+disposition; chunk/embed; uploads verified exact twice: cloud 14,519 -> 18,276 (+3,757) -> 18,304 (+28: CRISIL lane 9 + promoted keeps) -> resume re-run 18,304 -> 18,304 exact (idempotent). Week totals: indexed 374 docs / 3,785 chunks locally = cloud week points exact. Manual queue: 6 pending, all real download blocks (http_blocked x5, thin_html x1) — agent work, no user-review items; CRISIL none.
 - Manifest already contains 2020-2026 metadata+URLs (operator-confirmed): NO fetch/harvest step in the 3-script flow by design; any week in range works.
 - EC2 left RUNNING after this follow-up for the script-3 demo; re-run script 1 to restore prod routing, stop instance when demo accepted.
+
+## 2026-12-30 — Agent answer model switched to muse-ember-1.1 (operator decision, permanent)
+
+- Operator decision: replace `gpt-4.1-mini` with OpenCode Go's `muse-ember-1.1` FOREVER for agent work (grounded answers + claim validation in `src/nse_rag/answer.py`; same pattern as question generation/demo answering). Recorded as a standing rule in `AGENTS.md`.
+- Implementation: llama-index's OpenAI LLM rejects unknown model names, so answers now go through a small `_OpenCodeGoLLM` adapter (plain openai SDK, `complete(prompt) -> .text`, the only surface `answer_from_passages`/`_validate_claims` use). Endpoint `https://opencode.ai/inference/go/openai/v1`, key from `OPENCODE_API_KEY` (fallback `EMBEDDING_API_KEY` secret on EC2), base overridable via `ANSWER_BASE_URL`.
+- Live lesson: OpenCode Go chat models require an `x-opencode-session` header (400 "missing x-opencode-session" without it); adapter sets a per-client UUID session header. Verified end-to-end locally: `_default_llm().complete(...)` -> `OK`.
+- Tests: `tests/test_answer.py` updated (`ANSWER_MODEL == "muse-ember-1.1"`), 8 passed.
+- Deploy note: EC2 demo image (`nse-rag:d773d19`) still has the old gpt-4.1-mini code path; next image rebuild from main picks this up. Local/Mac answering uses the new model immediately.

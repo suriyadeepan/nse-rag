@@ -9,9 +9,13 @@ from enum import StrEnum
 from typing import Protocol
 
 from llama_index.core.schema import NodeWithScore
-from llama_index.llms.openai import OpenAI
 
-ANSWER_MODEL = "gpt-4.1-mini"
+# F10.6 follow-up (operator decision 2026-12-30): answers + claim checks run on
+# OpenCode Go's muse-ember-1.1 forever, replacing gpt-4.1-mini. Same pattern as
+# query embeddings (OpenCode Go qwen3-embedding-8b): OpenAI-compatible endpoint,
+# Go API key from OPENCODE_API_KEY (fallback EMBEDDING_API_KEY secret on EC2).
+ANSWER_MODEL = "muse-ember-1.1"
+ANSWER_BASE_URL = "https://opencode.ai/inference/go/openai/v1"
 INSUFFICIENT_EVIDENCE = "Insufficient evidence in the retrieved passages to answer this question."
 _SOURCE_TAG = re.compile(r"\[(S\d+)\]")
 _INSUFFICIENT_MARKER = "INSUFFICIENT_EVIDENCE"
@@ -53,6 +57,53 @@ class GroundedAnswer:
     validation_note: str = (
         "Automated claim checks are an aid, not a guarantee of correctness."
     )
+
+
+class _CompletionText:
+    """Minimal response object: answer_from_passages only reads .text."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+
+class _OpenCodeGoLLM:
+    """CompletionModel over OpenCode Go's OpenAI-compatible chat endpoint.
+
+    llama-index's OpenAI LLM rejects unknown (non-OpenAI) model names, so
+    agent work goes through the plain openai SDK client instead. Only
+    .complete(prompt) -> object with .text is needed by this module.
+    """
+
+    def __init__(self, model: str, api_key: str, base_url: str) -> None:
+        import uuid
+
+        from openai import OpenAI as _OpenAIClient
+
+        self._model = model
+        # OpenCode Go chat models require a session header to route.
+        session = uuid.uuid4().hex
+        headers = {"x-opencode-session": session}
+        self._client = _OpenAIClient(api_key=api_key, base_url=base_url, default_headers=headers)
+
+    def complete(self, prompt) -> _CompletionText:
+        resp = self._client.chat.completions.create(
+            model=self._model,
+            messages=[{"role": "user", "content": str(prompt)}],
+        )
+        return _CompletionText(resp.choices[0].message.content or "")
+
+
+def _default_llm() -> _OpenCodeGoLLM:
+    import os
+
+    api_key = (
+        os.environ.get("OPENCODE_API_KEY")
+        or os.environ.get("EMBEDDING_API_KEY")
+        or os.environ.get("OPENAI_API_KEY")
+        or ""
+    )
+    base_url = os.environ.get("ANSWER_BASE_URL") or ANSWER_BASE_URL
+    return _OpenCodeGoLLM(model=ANSWER_MODEL, api_key=api_key, base_url=base_url)
 
 
 class CompletionModel(Protocol):
@@ -206,7 +257,7 @@ def answer_from_passages(
     ]
     if not sources:
         return GroundedAnswer(INSUFFICIENT_EVIDENCE, [], True)
-    model = llm or OpenAI(model=ANSWER_MODEL)
+    model = llm or _default_llm()
     response = model.complete(_build_prompt(question, sources))
     response_text = str(response.text).strip()
     if _INSUFFICIENT_MARKER in response_text.upper():

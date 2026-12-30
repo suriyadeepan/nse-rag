@@ -40,7 +40,7 @@ def test_answers_only_from_retrieved_context_and_returns_actual_page_reference()
 
     result = answer_from_passages("Why was trading suspended?", [node], llm=llm)
 
-    assert ANSWER_MODEL == "gpt-4.1-mini"
+    assert ANSWER_MODEL == "muse-ember-1.1"
     answer_prompt, validation_prompt = llm.prompts
     assert "Trading is suspended after the stated event." in answer_prompt
     assert "Question:\nWhy was trading suspended?" in answer_prompt
