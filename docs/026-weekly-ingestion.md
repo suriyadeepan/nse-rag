@@ -29,3 +29,32 @@
 - CRISIL title-lane decision (operator, 2026-12-30): CRISIL PDFs are not public; title+company+rating+date is useful, so keep each qualifying CRISIL row as ONE chunk (text includes filing date), drop rows without company name or credit-rating signal. Added to earlier filter steps (lane runs after metadata filter, before download) in addition to content stage. CRISIL removed from manual queue (nothing to download). Implemented `scripts/crisil_title_chunks_f106.py` + orchestrator wiring + scan exclusion; 8 offline tests pass.
 - CRISIL title lane live run: first pass over-scoped (all crisil-ish rows incl. noise/review, 306 pts) — stopped, wrong-scope local points deleted + marks superseded (243 rows, verified vs pre-lane backup), lane scoped to status queued_download/failed only. Final: 182 title chunks created, 11 dropped (no company/rating), 193 crisil manual jobs completed → manual queue pending=0. Uploaded via orchestrator: AWS 14,337 → 14,519 exact. One crash fixed en route (dropped-tuple unpack, committed).
 - MERGE GATE PASSED (2026-12-30): operator ran /ui demo on new data, confirmed "demo works" multiple times and final "alright then. demo works; merge". Branch merging to main; demo teardown after (Caddy restore, demo container/network removed, EC2 stopped, EBS kept).
+
+## 2026-12-30 — What we learned (F10.6 close-out)
+
+### Pipeline — one command works end to end
+- One script now runs the whole week: filter -> CRISIL title lane -> download -> content filter -> agent review -> chunk/embed -> AWS upload -> audit. It skips done work, so a re-run after a crash is safe.
+- CRISIL title chunks are automatic: fresh weeks make them with no manual step. Only rows already waiting to download (or failed) qualify, and the title must have a company name plus a rating word. Bad titles are dropped and recorded, not queued for a person.
+- Agent review is automatic in the pipeline: long text (>=1000 words) kept, tiny text (<100 words) dropped. Only the middle band stays for the agent to read one by one. No file ever waits for the user to look at it.
+- Manual queue is only for real download problems, now that CRISIL left it. Demo week ended with 193 jobs total, 0 pending.
+
+### Upload to cloud — small batches, big lesson
+- Send 32 points at a time (~0.47 MB, 14.3 KB per point, ~0.32 s per batch). Bigger batches looked faster but broke more.
+- Hidden blocker: the web server (Caddy) had a 64 KiB body limit. Small test uploads passed, real ones died with "broken pipe". Fix: 16 MB limit only for the uploads path, 64 KiB stays for everything else. Teardown put the old Caddyfile back — this fix must be re-added before the next upload (or upload through a private tunnel).
+- Bad point IDs (not UUID format) gave a 500 error. Code now returns 400, but the live image on EC2 is older than that fix. Rebuild the image from main before the next deploy.
+- Local Mac also runs Qdrant (vector store) on the same port 6333. A test delete once hit the Mac copy by mistake. Always use a different tunnel port (16333) for the cloud copy.
+
+### Cloud demo — two traps
+- Query embedding defaults point at the home PAIL server (192.168.1.39). The cloud cannot reach it, so the demo page spun forever. Cloud containers must set the OpenCode embedding web address and model name at start.
+- Demo login token: make a throwaway token on the server, store it only on the Mac (file `~/.f106-demo-token`, never printed or committed), delete temp files on the server. The local `.env` key is NOT the OpenCode key — do not reuse it.
+
+### Safety habits that worked
+- Backup the manifest (SQLite file) and take a Qdrant snapshot to S3 before every live run. The CRISIL lane's first run grabbed too many rows; the backup let us undo it cleanly and prove nothing wrong reached the cloud.
+- Count points on the cloud after upload. Demo week: 12,208 (old) + 1,918 + 211 + 182 = 14,519 exact, zero old circulars mixed in.
+- Scope filters tight. The CRISIL lane bug was "all crisil-like rows" instead of "rows waiting to download". Narrow scope first, widen later.
+- Long runs (>20 min) run under `caffeinate` so the Mac does not sleep and freeze them.
+
+### For the next weekly run
+- Spin up EC2, check its public IP has not changed (update Terraform vars if it has, plan reviewed first), re-add the Caddy uploads limit (or tunnel), rebuild image from main, fresh demo token if needed, then one command:
+  `F106_API_TOKEN=$(cat ~/.f106-demo-token) uv run python scripts/ingest_range_f106.py --start YYYY-MM-DD --end YYYY-MM-DD --aws-url https://15.207.74.20`
+- Still open (small): 1 demo-week row in the middle band awaiting agent read; prod container cut-over decision not yet made (prod untouched).
