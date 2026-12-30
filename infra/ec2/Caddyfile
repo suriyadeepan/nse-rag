@@ -21,10 +21,6 @@ https://15.207.74.20 {
 		}
 	}
 
-	request_body {
-		max_size 64KiB
-	}
-
 	@ui path /ui /ui.html
 	handle @ui {
 		root * /var/www/nse-rag
@@ -32,7 +28,18 @@ https://15.207.74.20 {
 		file_server
 	}
 
+	@ingest path /api/ingest
+	handle @ingest {
+		request_body {
+			max_size 16MB
+		}
+		reverse_proxy 127.0.0.1:18001
+	}
+
 	handle {
+		request_body {
+			max_size 64KiB
+		}
 		reverse_proxy 127.0.0.1:8000
 	}
 
