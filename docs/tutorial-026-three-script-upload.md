@@ -1,29 +1,20 @@
 # Upload Any Week to the Cloud in 3 Scripts (F10.6)
 
 Simple-English, copy-paste only. You pick the dates; the scripts do the rest.
-You never check files by eye. Total work for you: run 3 commands, look at 5 answers.
+You never check files by eye. Total work for you: run 2 commands, look at 5 answers.
+Order matters: local work first (free), cloud spin-up only at upload time (costs money while idle).
 
 ## Before you start
 
 - Open Terminal in the repo: `cd ~/repo/nse-rag`
 - Pick your week (Monday to Sunday), for example `2026-12-07` to `2026-12-13`.
-- Use the **same dates** in Steps 2 and 3.
+- Use the **same dates** in Steps 1 and 2.
 
-## Step 1 — Spin up the cloud (run once per sitting)
+## Step 1 — Run the week locally, then upload and verify
 
-```bash
-bash scripts/f106_1_spin_up.sh
-```
-
-What it does: starts the EC2 server, makes sure the vector store (Qdrant)
-and the demo app are running, saves a fresh login token on your Mac
-(never shown), and checks everything answers. Safe to re-run any time.
-
-- If it stops saying "Your IP changed": read the small plan it printed,
-  then re-run with `CONFIRM_SG_APPLY=1 bash scripts/f106_1_spin_up.sh`.
-- Done looks like: `SPIN-UP DONE.`
-
-## Step 2 — Upload the week and verify
+(Script 2 does this whole step. It runs all local stages first, then
+spins up the cloud by itself at upload time — you never run Script 1
+by hand in the normal flow. Script 1 alone is only for demo-only days.)
 
 ```bash
 bash scripts/f106_2_upload_week.sh --start 2026-12-07 --end 2026-12-13
@@ -43,7 +34,7 @@ before and after.
 - Full report afterwards: `eval/f106-ingest-audit.md`
   (kept / dropped / waiting counts for the week).
 
-## Step 3 — Demo it (optional, but recommended)
+## Step 2 — Demo it (optional, but recommended)
 
 ```bash
 bash scripts/f106_3_demo.sh --start 2026-12-07 --end 2026-12-13
@@ -78,13 +69,13 @@ Say "happy" or tell the agent what looked wrong. Questions are also saved:
 
 | # | Script | One-line job |
 |---|--------|--------------|
-| 1 | `scripts/f106_1_spin_up.sh` | Server up + token + checks |
-| 2 | `scripts/f106_2_upload_week.sh --start/--end` | Week in, cloud count verified |
+| 2 | `scripts/f106_2_upload_week.sh --start/--end` | **Run this first:** local pipeline → spin-up (inside) → upload → verify |
 | 3 | `scripts/f106_3_demo.sh --start/--end` | 5 questions + open /ui |
+| 1 | `scripts/f106_1_spin_up.sh` | Standalone spin-up (Script 2 calls it for you; use alone only for demo-only days) |
 
 ## Amendment 2026-12-30 — spin EC2 up LAST, not first
 
-Correct order (supersedes Steps 1–2 above):
+Correct order (same as Steps 1–2 above):
 
 1. **Local pipeline first** (no EC2 needed): `bash scripts/f106_2_upload_week.sh --start YYYY-MM-DD --end YYYY-MM-DD` — filter → CRISIL titles → download → content check → agent reviews (metadata + automatic muse-ember-1.1 middle-band read) → chunk/embed, all on this Mac.
 2. Script 2 then **spins up EC2 automatically** (runs Script 1 for you), uploads, and verifies the cloud count.
