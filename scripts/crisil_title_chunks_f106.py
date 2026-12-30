@@ -52,6 +52,7 @@ def select_crisil_rows(manifest: Path, start: str, end: str) -> list[dict]:
     rows = [dict(r) for r in con.execute(
         "SELECT doc_id, title, company_name, filing_date, source_url, source_system, status, raw_meta_json "
         "FROM documents WHERE filing_date>=? AND filing_date<=? "
+        "AND status IN ('queued_download','failed') "
         "AND (lower(source_system) LIKE '%crisil%' OR lower(title) LIKE '%crisil%')",
         (start, end))]
     con.close()
