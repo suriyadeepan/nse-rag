@@ -83,7 +83,10 @@ def stage_commands(manifest: Path, start: str, end: str, ledger: Path) -> list[l
 
 
 def upload_new_points(manifest_path: Path, start: str, end: str, aws_url: str,
-                      token: str, *, batch: int = 256) -> dict:
+                      token: str, *, batch: int = 32) -> dict:
+    # Live lesson (2026-12-30): a 256-point JSON body (~5 MB) broke the HTTPS
+    # connection mid-send. Small batches + per-batch retries are the fix;
+    # upserts are idempotent (UUIDv5 ids), so retrying a batch is safe.
     """Scroll local Qdrant for indexed-not-uploaded docs in range; POST batches."""
     import urllib.request
 
@@ -127,12 +130,23 @@ def upload_new_points(manifest_path: Path, start: str, end: str, aws_url: str,
     upserted = 0
     for i in range(0, len(points), batch):
         body = json.dumps({"points": points[i:i + batch]}).encode()
-        req = urllib.request.Request(
-            aws_url.rstrip("/") + "/api/ingest", data=body, method="POST",
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}",
-                     "User-Agent": "curl/8.7.1"})
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            upserted += int(json.loads(resp.read()).get("upserted", 0))
+        last_error = None
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(
+                    aws_url.rstrip("/") + "/api/ingest", data=body, method="POST",
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}",
+                             "User-Agent": "curl/8.7.1"})
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    upserted += int(json.loads(resp.read()).get("upserted", 0))
+                last_error = None
+                break
+            except Exception as error:  # broken pipe / timeout: idempotent retry
+                last_error = error
+                print(f"upload batch @{i} attempt {attempt + 1} failed: {error}", flush=True)
+                time.sleep(3 * (attempt + 1))
+        if last_error is not None:
+            raise last_error
     if upserted != len(points):
         raise RuntimeError(f"upload count mismatch: sent {len(points)} upserted {upserted}")
     with Manifest(manifest_path) as manifest:
