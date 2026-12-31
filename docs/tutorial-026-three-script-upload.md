@@ -53,6 +53,15 @@ Say "happy" or tell the agent what looked wrong. Questions are also saved:
 
 ## Good to know
 
+- **Automatic retries (in Step 1 run):** after upload, Script 2 retries
+  waiting downloads (slow: 3.75s apart + jitter, browser cookies) and
+  waiting embeds (needs PAIL up), then uploads anything recovered.
+  Skip with `SKIP_RETRIES=1`. Run them by hand anytime:
+  `caffeinate -dimsu uv run python scripts/retry_download_queue_f106.py`
+  and `uv run python scripts/retry_embed_queue_f106.py`
+- **Queue left:** `uv run python scripts/ingest_range_f106.py queue stats`
+  prints counts by category + source. The queue page filters by
+  category, source (icra/nse/bse/crisil...) and keyword search.
 - **Blocked items:** if anything waits, open
   `http://127.0.0.1:8000/man-job-queue` (start it with
   `caffeinate -dimsu env NSE_MANUAL_QUEUE_PAGE=1 uv run python -m nse_rag.api`). Each card has

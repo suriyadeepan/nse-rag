@@ -154,9 +154,26 @@ def _esc(value: Any) -> str:
     return _html.escape(str(value or ""))
 
 
-def _manual_queue_html(jobs: list[dict]) -> str:
+def _filter_jobs(jobs: list[dict], category: str = "", status: str = "", source: str = "", q: str = "") -> list[dict]:
+    out = list(jobs)
+    if category:
+        out = [j for j in out if j.get("category") == category]
+    if status and status != "ALL":
+        out = [j for j in out if j.get("status") == status]
+    if source:
+        out = [j for j in out if j.get("source") == source]
+    if q:
+        needle = q.casefold()
+        out = [j for j in out if needle in " ".join(
+            str(j.get(k) or "") for k in ("doc_id", "title", "company", "reason", "source_url")).casefold()]
+    return out
+
+
+def _manual_queue_html(jobs: list[dict], category: str = "", status: str = "PENDING",
+                       source: str = "", q: str = "") -> str:
+    shown = _filter_jobs(jobs, category, status, source, q)
     cards = []
-    for job in jobs:
+    for job in shown:
         steps = "".join("<li>" + _esc(s) + "</li>" for s in job.get("steps") or [])
         url = str(job.get("source_url") or "")
         link = ""
@@ -165,26 +182,57 @@ def _manual_queue_html(jobs: list[dict]) -> str:
         cards.append(
             '<section class="job"><h2>' + _esc(job.get("title")) + "</h2>"
             + '<p class="meta">' + _esc(job.get("company")) + " - " + _esc(job.get("filing_date"))
-            + " - status: " + _esc(job.get("status")) + " - tries: " + _esc(job.get("retry_count")) + "</p>"
+            + " - status: " + _esc(job.get("status")) + " - tries: " + _esc(job.get("retry_count"))
+            + " - category: " + _esc(job.get("category")) + " - source: " + _esc(job.get("source"))
+            + " - doc: " + _esc(job.get("doc_id")) + "</p>"
             + "<p>" + _esc(job.get("reason")) + "</p>" + link
             + "<ol>" + steps + "</ol>"
             + '<p class="cmd"><code id="cmd-' + _esc(job["job_id"]) + '">' + _esc(job["retry_command"]) + "</code> "
             + '<button type="button" onclick="copyCmd(this)">Copy</button></p></section>'
         )
-    body = "".join(cards) if cards else "<p>No manual jobs waiting. Nothing for you to do.</p>"
+    body = "".join(cards) if cards else "<p>No jobs match these filters. Nothing for you to do.</p>"
+    counts: dict[str, int] = {}
+    for j in jobs:
+        if j.get("status") == "PENDING":
+            counts[j.get("category") or "?"] = counts.get(j.get("category") or "?", 0) + 1
+    count_line = ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())) or "none pending"
+
+    def _options(values, current):
+        return "".join(
+            '<option value="' + _esc(v) + '"' + (" selected" if v == current else "") + ">" + _esc(v) + "</option>"
+            for v in values)
+
+    cats = sorted({j.get("category") or "" for j in jobs})
+    srcs = sorted({j.get("source") or "" for j in jobs})
+    stats = sorted({j.get("status") or "" for j in jobs})
+    form = (
+        '<form method="get" action="/man-job-queue" class="filters">'
+        '<label>Category <select name="category"><option value="">(all)</option>'
+        + _options(cats, category) + '</select></label> '
+        '<label>Status <select name="status">'
+        + _options(["PENDING", "ALL"] + [s for s in stats if s not in ("PENDING",)], status)
+        + '</select></label> '
+        '<label>Source <select name="source"><option value="">(all)</option>'
+        + _options(srcs, source) + '</select></label> '
+        '<label>Search <input name="q" value="' + _esc(q) + '" placeholder="company, title, doc id..."></label> '
+        '<button type="submit">Filter</button> <a href="/man-job-queue">Clear</a></form>'
+    )
     return (
         "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
         "<title>Manual jobs waiting</title>"
         "<style>body{font-family:system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem}"
         ".job{border:1px solid #999;border-radius:8px;padding:1rem;margin:1rem 0}"
+        ".filters{border:1px solid #999;border-radius:8px;padding:1rem;margin:1rem 0}"
+        ".filters input{min-width:14rem}"
         ".cmd code{background:#eee;padding:.3rem .5rem;border-radius:4px}button{min-height:44px;min-width:44px}</style>"
         "<script>function copyCmd(btn){var c=document.getElementById(btn.previousElementSibling.id);"
         "navigator.clipboard.writeText(c.textContent);btn.textContent='Copied';}</script></head>"
         "<body><h1>Manual jobs waiting for you</h1>"
         "<p>Follow each card top to bottom, then run its command. Agent handles everything else.</p>"
+        "<p>Pending by category: " + _esc(count_line) + " &middot; showing " + _esc(len(shown))
+        + " of " + _esc(len(jobs)) + "</p>" + form
         + body + "</body></html>"
     )
-
 
 
 def _bad_uuid(value: str) -> bool:
@@ -346,10 +394,10 @@ def create_app(
         return {"jobs": _read_manual_jobs(resolved_dir)}
 
     @app.get("/man-job-queue", response_class=HTMLResponse)
-    def man_job_queue() -> str:
+    def man_job_queue(category: str = "", status: str = "PENDING", source: str = "", q: str = "") -> str:
         if not _manual_jobs_enabled():
             raise HTTPException(status_code=404, detail="manual queue page is disabled (local demo only)")
-        return _manual_queue_html(_read_manual_jobs(resolved_dir))
+        return _manual_queue_html(_read_manual_jobs(resolved_dir), category, status, source, q)
 
     return app
 

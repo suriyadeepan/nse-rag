@@ -242,6 +242,17 @@ def cmd_queue(args) -> int:
             print("retry-ready jobs:", [j["job_id"] for j in queue.retry_ready()])
         elif args.queue_cmd == "resolve":
             print(queue.resolve(args.job_id))
+        elif args.queue_cmd == "stats":
+            jobs = queue.list()
+            cats: dict[str, int] = {}
+            srcs: dict[str, int] = {}
+            for j in jobs:
+                if j["status"] == "PENDING":
+                    cats[j["category"]] = cats.get(j["category"], 0) + 1
+                    srcs[j.get("source") or "?"] = srcs.get(j.get("source") or "?", 0) + 1
+            print(f"total={len(jobs)} pending={sum(cats.values())}")
+            print("pending by category:", dict(sorted(cats.items())))
+            print("pending by source:", dict(sorted(srcs.items())))
     return 0
 
 
@@ -257,7 +268,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("status")
     q = sub.add_parser("queue")
-    q.add_argument("queue_cmd", choices=["list", "show", "retry", "retry-ready", "resolve"])
+    q.add_argument("queue_cmd", choices=["list", "show", "retry", "retry-ready", "resolve", "stats"])
     q.add_argument("job_id", nargs="?", default="")
     args = ap.parse_args(argv)
 
@@ -289,6 +300,9 @@ def main(argv=None) -> int:
     print(f"DONE {start}..{end} manual_pending={audit['manual_jobs_pending']} audit={args.audit_prefix}.md")
     if audit["manual_jobs_pending"]:
         print("Open http://127.0.0.1:8000/man-job-queue (server: NSE_MANUAL_QUEUE_PAGE=1 uv run python -m nse_rag.api)")
+        print("Retry downloads (slow, one by one): caffeinate -dimsu uv run python scripts/retry_download_queue_f106.py")
+        print("Retry embeds (needs PAIL up):       uv run python scripts/retry_embed_queue_f106.py")
+        print("Queue remaining counts:             uv run python scripts/ingest_range_f106.py queue stats")
     return 0
 
 

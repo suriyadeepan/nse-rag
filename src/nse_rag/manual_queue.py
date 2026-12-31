@@ -85,6 +85,18 @@ CATEGORIES: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
 }
 
+def job_source(doc_id: str | None, source_url: str | None = None) -> str:
+    """Website/source label for filtering: doc_id prefix, else URL host."""
+    prefix = (doc_id or "").split(":", 1)[0].strip().lower()
+    if prefix and prefix not in ("http", "https"):
+        return prefix
+    url = (source_url or "").lower()
+    for host in ("crisil", "icra", "care", "indiarating", "sebi", "bse", "nse"):
+        if host in url:
+            return host
+    return "other"
+
+
 Now = lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
@@ -194,6 +206,16 @@ class ManualQueue:
         self._con.commit()
         return self.get(job_id) if cur.rowcount else None
 
+    def retag(self, job_id: str, category: str, reason: str | None = None) -> dict | None:
+        """Move a job to its correct category (retry scripts re-tag before fetching)."""
+        cur = self._con.execute(
+            "UPDATE manual_jobs SET category=?, reason=COALESCE(?, reason),"
+            " steps_json=?, retry_count=retry_count+1, updated_at=? WHERE job_id=?",
+            (category, reason, json.dumps(steps_for(category, job_id, None)), Now(), job_id),
+        )
+        self._con.commit()
+        return self.get(job_id) if cur.rowcount else None
+
     def retry_ready(self) -> list[dict]:
         rows = self._con.execute("SELECT job_id FROM manual_jobs WHERE status='RESOLVED'").fetchall()
         return [r for r in [self.retry(r["job_id"]) for r in rows] if r]
@@ -208,6 +230,7 @@ class ManualQueue:
         except json.JSONDecodeError:
             d["steps"] = []
         d["retry_command"] = _retry_command(d["job_id"])
+        d["source"] = job_source(d.get("doc_id"), d.get("source_url"))
         return d
 
 

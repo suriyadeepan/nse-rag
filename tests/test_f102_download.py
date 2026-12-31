@@ -278,3 +278,18 @@ def test_extract_pdf_links_finds_sebi_iframe_embed():
     )
     links = dq.extract_pdf_links(page, "https://www.sebi.gov.in/filings/public-issues/dec-2026/x_106491.html")
     assert links == ["https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/12345.pdf"]
+
+
+def test_landing_url_serving_pdf_saved_as_pdf_not_html(tmp_path):
+    # ICRA GetRationalReportFilePdf URLs serve PDF bytes at a non-.pdf URL;
+    # old path saved them as HTML and failed html_bad_encoding on every retry.
+    record = make_rec(
+        doc_id="icra:147386", source_system=SourceSystem.ICRA,
+        title="Vodafone Idea Limited: Rating assigned", company_name="Vodafone Idea Limited",
+        source_url="https://www.icra.in/Rating/GetRationalReportFilePdf?Id=147386", url_kind="html")
+    client = FakeClient({record.source_url: PDF_BYTES})
+    manifest, status = run_one(tmp_path, record, client)
+    assert status == "downloaded"
+    saved = list((tmp_path / "raw").rglob("*.pdf"))
+    assert len(saved) == 1 and saved[0].read_bytes()[:5] == b"%PDF-"
+    manifest.close()

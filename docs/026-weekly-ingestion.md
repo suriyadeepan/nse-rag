@@ -96,3 +96,13 @@
 - Symptom: rerun of Nov 15-30 week failed at CRISIL lane `verify_embedder_space` (pail embed RuntimeError) even with PAIL machine up.
 - Evidence: curl and http.client to PAIL MCP returned 200; httpx default failed `RemoteProtocolError`. `getproxies()` = 127.0.0.1:8000 (GreenTunn); `httpx.Client(trust_env=False)` worked. paild :8090 healthy locally.
 - Fix: `PailReg30Classifier._post` uses `trust_env=False` (direct Tailscale, bypass system proxy). Live embed probe OK; tests 25 passed. Detail also appended to `~/repo/pail/docs/pail-bugs.md`.
+
+## 2026-12-31 — Queue retry scripts + ICRA PDF-at-landing-url fix + queue UI filters
+
+- EC2 torn down (stopped, EBS kept) per operator, in parallel with this work.
+- Root cause of 227 ICRA `html_bad_encoding` jobs: ICRA `GetRationalReportFilePdf` URLs serve PDF bytes directly, but downloader treated them as HTML landing pages and failed the encoding check. Fix in `download_queued.py`: PDF magic at landing URL -> finish as PDF (with identity check). Regression test added.
+- `scripts/retry_download_queue_f106.py`: PENDING download_failed/http_blocked only, one by one, pace 3.75s (1.5x) + 10% jitter, browser headers + per-host cookie seeding, CRISIL excluded, truncated URLs (nseindia.in/-) skipped, tags normalized from current doc error first (retagged + any crisil jobs closed), success completes jobs, failure re-tags. Live smoke (limit 1): BSE QIP 404 recovered, job completed.
+- `scripts/retry_embed_queue_f106.py`: probes PAIL first (exit 2 with clear message if down), runs chunk/embed over queued docs' filing span, completes jobs now indexed.
+- Automation: `f106_2_upload_week.sh` Stage D runs both retries after upload (sequential by design - same SQLite manifest; SKIP_RETRIES=1 to skip), Stage E re-runs pipeline+upload for recovered docs, end-of-script prints queue stats + manual retry commands + page instructions. `ingest_range_f106.py queue stats` prints pending by category/source.
+- Queue UI (`/man-job-queue`): default shows PENDING; filters for category, status, source (icra/nse/bse-qip/crisil... from doc_id prefix/URL host) and keyword search; pending-by-category counts on top; cards show category/source/doc_id. Live verified: source=icra&category=download_failed -> 227 of 309.
+- Tests: 268 passed.

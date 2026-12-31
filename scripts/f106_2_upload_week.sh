@@ -63,5 +63,31 @@ run_pipeline --start "$START" --end "$END" --aws-url "https://$HOST"
 AFTER="$(cloud_points)"
 echo "Cloud points after:  $AFTER  (before: $BEFORE)"
 echo "Points added by the week report: eval/f106-ingest-audit.md"
+
+# Stage D: automated queue retries (same run, right after upload).
+# Sequential on purpose: retries write the same manifest the upload
+# stage reads, so true parallel writes would corrupt-risk SQLite.
+# Set SKIP_RETRIES=1 to skip. Recovered docs upload in Stage E.
+if [ "${SKIP_RETRIES:-0}" != "1" ]; then
+  echo "== Stage D: retry download queue (slow, one by one, 1.5x pace) =="
+  caffeinate -dimsu uv run python scripts/retry_download_queue_f106.py || echo "download retry had failures (jobs re-tagged, see below)"
+  echo "== Stage D2: retry embed queue (needs PAIL up; skipped if down) =="
+  caffeinate -dimsu uv run python scripts/retry_embed_queue_f106.py || echo "embed retry skipped/failed (PAIL down? jobs stay pending)"
+  echo "== Stage E: pick up recovered docs (content -> chunk -> upload; done stages skip) =="
+  run_pipeline --start "$START" --end "$END" --aws-url "https://$HOST"
+  AFTER="$(cloud_points)"
+  echo "Cloud points after retries: $AFTER (before upload: $BEFORE)"
+fi
+
 echo ""
-echo "UPLOAD DONE for $START..$END. Optional demo: bash scripts/f106_3_demo.sh --start $START --end $END"
+echo "UPLOAD DONE for $START..$END. Optional demo: caffeinate -dimsu bash scripts/f106_3_demo.sh --start $START --end $END"
+echo ""
+echo "== Manual queue: what is left, and how to retry again =="
+uv run python scripts/ingest_range_f106.py queue stats || true
+echo "Page (filter by category/source/keyword): start server with"
+echo "  caffeinate -dimsu env NSE_MANUAL_QUEUE_PAGE=1 uv run python -m nse_rag.api"
+echo "  then open http://127.0.0.1:8000/man-job-queue"
+echo "Retry downloads yourself anytime (slow on purpose):"
+echo "  caffeinate -dimsu uv run python scripts/retry_download_queue_f106.py"
+echo "Retry embeds yourself (PAIL must be up):"
+echo "  uv run python scripts/retry_embed_queue_f106.py"

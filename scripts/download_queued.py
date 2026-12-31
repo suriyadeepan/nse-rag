@@ -384,6 +384,18 @@ def download_one(client, rec: DocumentMetadata, manifest: Manifest, root: Path, 
         page_tmp.unlink(missing_ok=True)
         manifest.mark_status(rec.doc_id, IngestStatus.FAILED, error=str(error)[:500])
         return IngestStatus.FAILED.value
+    # Some "landing" URLs actually serve the PDF directly (e.g. ICRA
+    # GetRationalReportFilePdf): PDF bytes saved as .html fail the HTML
+    # encoding check (html_bad_encoding) on every retry. Detect magic
+    # bytes and finish as PDF instead.
+    if page_tmp.exists() and page_tmp.read_bytes()[:5] == PDF_MAGIC:
+        if not pdf_identity_ok(page_tmp, rec):
+            page_tmp.unlink(missing_ok=True)
+            manifest.mark_status(rec.doc_id, IngestStatus.FAILED, error="pdf_wrong_document")
+            return IngestStatus.FAILED.value
+        pdf_tmp = dest_pdf.with_suffix(".pdf.part")
+        page_tmp.replace(pdf_tmp)
+        return _finish_pdf(pdf_tmp, dest_pdf, rec, manifest, config, {"direct_pdf_at_landing_url": True})
     page_text = page_tmp.read_bytes().decode("utf-8", errors="replace") if page_tmp.exists() else ""
     links = extract_pdf_links(page_text, rec.source_url)
     if len(links) == 1:
