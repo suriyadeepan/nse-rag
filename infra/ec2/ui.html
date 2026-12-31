@@ -1022,6 +1022,44 @@
       border-left: 2px solid var(--mineral-main);
     }
 
+    /* SOURCE LINK (ui.html only; template has no source links) */
+    .passage-source-link,
+    .passage-source-link:visited {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-decoration: none;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .passage-source-link:hover {
+      color: var(--ink-primary);
+      border-color: var(--mineral-main);
+      background: var(--mineral-mist);
+      text-decoration: none;
+    }
+
+    .passage-source-link:focus-visible {
+      outline: 2px solid var(--ivory-deep);
+      outline-offset: 2px;
+    }
+
+    .passage-source-link svg {
+      width: 12px;
+      height: 12px;
+      flex: none;
+    }
+    /* END SOURCE LINK */
+
     /* ==========================================================================
        TOAST NOTIFICATIONS
        ========================================================================== */
@@ -1714,7 +1752,27 @@
               src.href = p.source_url;
               src.target = '_blank';
               src.rel = 'noopener noreferrer';
-              src.textContent = 'Open source document';
+              const srcLabel = document.createElement('span');
+              srcLabel.textContent = 'Open source document';
+              src.appendChild(srcLabel);
+              const srcIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+              srcIcon.setAttribute('width', '12');
+              srcIcon.setAttribute('height', '12');
+              srcIcon.setAttribute('viewBox', '0 0 24 24');
+              srcIcon.setAttribute('fill', 'none');
+              srcIcon.setAttribute('stroke', 'currentColor');
+              srcIcon.setAttribute('stroke-width', '2');
+              srcIcon.setAttribute('stroke-linecap', 'round');
+              srcIcon.setAttribute('stroke-linejoin', 'round');
+              srcIcon.setAttribute('aria-hidden', 'true');
+              [['path', { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' }],
+               ['polyline', { points: '15 3 21 3 21 9' }],
+               ['line', { x1: '10', y1: '14', x2: '21', y2: '3' }]].forEach(([tag, attrs]) => {
+                const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+                Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+                srcIcon.appendChild(el);
+              });
+              src.appendChild(srcIcon);
               card.appendChild(src);
             }
             passagesList.appendChild(card);

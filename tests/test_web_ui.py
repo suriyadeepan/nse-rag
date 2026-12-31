@@ -9,12 +9,28 @@ CADDYFILE = (ROOT / "infra/ec2/Caddyfile").read_text()
 
 
 def test_ui_looks_exactly_like_template():
-    # Same CSS byte-for-byte; only JS wiring + chips/token text adapted.
+    # Same CSS byte-for-byte except the marked ui.html-only source-link
+    # block; only JS wiring + chips/token text adapted otherwise.
     def css(text):
         return text[text.find("<style>"):text.find("</style>")]
 
-    assert css(UI) == css(TEMPLATE)
+    import re
+
+    ui_css = re.sub(r"\n    /\* SOURCE LINK.*?    /\* END SOURCE LINK \*/\n", "", css(UI), flags=re.DOTALL)
+    assert ui_css == css(TEMPLATE)
     assert UI != TEMPLATE  # adapted copy, template preserved verbatim
+
+
+def test_ui_source_link_is_ghost_pill_with_icon():
+    assert ".passage-source-link:visited" in UI  # never purple/underlined
+    assert "text-decoration: none" in UI
+    assert "display: inline-flex" in UI
+    assert "margin-top: 10px" in UI
+    assert ".passage-source-link:hover" in UI
+    assert ".passage-source-link:focus-visible" in UI
+    assert "createElementNS('http://www.w3.org/2000/svg', 'svg')" in UI
+    assert "src.rel = 'noopener noreferrer'" in UI
+    assert "src.target = '_blank'" in UI
 
 
 def test_ui_has_sample_response():
