@@ -166,8 +166,10 @@ def _sync_manual_inbox(index_dir: Path) -> None:
                 mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
                 from nse_rag.triage import TriageConfig
 
-                mod.run(manifest_path, inbox, Path("data/raw"), TriageConfig.from_file(
+                summary = mod.run(manifest_path, inbox, Path("data/raw"), TriageConfig.from_file(
                     Path(__file__).resolve().parents[2] / "config" / "tier1_filters.json"), sweep=True)
+                for line in summary["imported"] + summary["failed"] + summary["removed_corrupt_url"]:
+                    print(f"manual-inbox: {line}", file=sys.stderr)
                 return
             with ManualQueue(manifest_path) as queue:
                 for job in queue.list():

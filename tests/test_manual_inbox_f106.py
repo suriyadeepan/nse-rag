@@ -207,3 +207,21 @@ def test_ui_file_picker_endpoint(tmp_path, monkeypatch):
                     json={"filename": "again.pdf",
                           "content_base64": base64.b64encode(PDF_BYTES).decode()})
     assert r.status_code == 409
+
+
+def test_garbled_text_pdf_imports_not_wrong_document(tmp_path):
+    # Browser-printed PDFs can have a garbled text layer (control chars).
+    # That is "cannot judge identity", not "wrong document".
+    mod = _load_module()
+    rec = make_rec(doc_id="nse:12", url_kind="pdf")
+    manifest_path, job = _setup(tmp_path, rec)
+    import fitz
+
+    doc = fitz.open(); page = doc.new_page()
+    garbage = " ".join(chr(i) * 3 for i in range(1, 32))
+    page.insert_text((72, 72), garbage * 40, fontsize=8)
+    data = doc.tobytes(); doc.close()
+    inbox = tmp_path / "manual-inbox"; inbox.mkdir()
+    (inbox / f"{job['job_id']}.pdf").write_bytes(data + b"%" + b"x" * 6000)
+    summary = mod.run(manifest_path, inbox, tmp_path / "raw", CONFIG)
+    assert len(summary["imported"]) == 1 and not summary["failed"]

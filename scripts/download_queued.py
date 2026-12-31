@@ -238,6 +238,9 @@ def pdf_identity_ok(pdf_path: Path, rec: DocumentMetadata) -> bool:
         return True
     if not text.strip():
         return True
+    readable = sum(c.isalnum() or c.isspace() for c in text) / max(len(text), 1)
+    if readable < 0.5:
+        return True  # garbled/scanned text layer: cannot judge identity
     norm_text = _norm_name(text)
     if any(name in norm_text for name in expected):
         return True
