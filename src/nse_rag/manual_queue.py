@@ -14,7 +14,7 @@ import uuid
 from pathlib import Path
 from typing import Self
 
-STATUSES = ("PENDING", "IN_PROGRESS", "RESOLVED", "RETRY", "COMPLETED")
+STATUSES = ("PENDING", "IN_PROGRESS", "RESOLVED", "RETRY", "COMPLETED", "REMOVED")
 
 # category -> (plain-English title, steps template)
 CATEGORIES: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -40,12 +40,14 @@ CATEGORIES: dict[str, tuple[str, tuple[str, ...]]] = {
         (
             "Open the source link below in your browser to check it opens.",
             "Wait a few minutes (sites unblock on their own), then run the retry command below.",
+            "Or download the file in your browser and save it as data/manual-inbox/{{job_id}}.pdf (use .html if the site gave a web page), then re-run the upload script - it loads the file for you.",
         ),
     ),
     "download_failed": (
         "Download failed. The saved copy is missing or unreadable.",
         (
             "Open the source link below in your browser to check it opens.",
+            "Or download the file in your browser and save it as data/manual-inbox/{{job_id}}.pdf (use .html if the site gave a web page), then re-run the upload script - it loads the file for you.",
             "Run the retry command below.",
         ),
     ),
@@ -54,12 +56,14 @@ CATEGORIES: dict[str, tuple[str, tuple[str, ...]]] = {
         (
             "Open the source link below in your browser and confirm it is the right document.",
             "Run the retry command below to fetch a fresh copy.",
+            "Or download the file in your browser and save it as data/manual-inbox/{{job_id}}.pdf (use .html if the site gave a web page), then re-run the upload script - it loads the file for you.",
         ),
     ),
     "thin_or_empty_html": (
         "The web page arrived almost empty (scripts only, no real text).",
         (
             "Open the source link below in Chrome and wait for the full text to load.",
+            "Or download the file in your browser and save it as data/manual-inbox/{{job_id}}.pdf (use .html if the site gave a web page), then re-run the upload script - it loads the file for you.",
             "Run the retry command below.",
         ),
     ),
@@ -154,6 +158,14 @@ class ManualQueue:
                company: str | None = None, filing_date: str | None = None,
                source_url: str | None = None) -> dict:
         """Idempotent: an open job for same doc+category is returned, not duplicated."""
+        # A REMOVED job (corrupt URL) settles the doc+category for good:
+        # return it instead of creating a fresh pending job every run.
+        row = self._con.execute(
+            "SELECT * FROM manual_jobs WHERE doc_id=? AND category=? AND status='REMOVED' ORDER BY created_at DESC LIMIT 1",
+            (doc_id, category),
+        ).fetchone()
+        if row is not None:
+            return self._to_dict(row)
         row = self._con.execute(
             "SELECT * FROM manual_jobs WHERE doc_id=? AND category=? AND status NOT IN ('COMPLETED') ORDER BY created_at DESC LIMIT 1",
             (doc_id, category),
@@ -223,15 +235,47 @@ class ManualQueue:
     def complete(self, job_id: str) -> dict | None:
         return self.set_status(job_id, "COMPLETED")
 
+    def remove(self, job_id: str, why: str = "removed") -> dict | None:
+        """Take a job out of the queue for good (e.g. corrupt source URL).
+
+        REMOVED jobs never reappear: create() treats them as settled, and
+        retry_ready() only resurrects RESOLVED jobs.
+        """
+        cur = self._con.execute(
+            "UPDATE manual_jobs SET status='REMOVED', reason=?, updated_at=? WHERE job_id=?",
+            (why, Now(), job_id),
+        )
+        self._con.commit()
+        return self.get(job_id) if cur.rowcount else None
+
     def _to_dict(self, row: sqlite3.Row) -> dict:
         d = dict(row)
-        try:
-            d["steps"] = json.loads(d.pop("steps_json") or "[]")
-        except json.JSONDecodeError:
-            d["steps"] = []
+        d.pop("steps_json", None)
+        # Steps recomputed live so improved wording reaches old jobs too.
+        d["steps"] = steps_for(d.get("category") or "", d["job_id"], d.get("source_url"))
         d["retry_command"] = _retry_command(d["job_id"])
         d["source"] = job_source(d.get("doc_id"), d.get("source_url"))
         return d
+
+
+# Categories whose jobs fetch a file from source_url (sweep/remove applies).
+DOWNLOAD_CATEGORIES_FOR_SWEEP = (
+    "download_failed", "http_blocked", "thin_or_empty_html",
+    "login_or_captcha", "corrupt_or_wrong_pdf", "unsupported_source",
+)
+
+
+def is_corrupt_url(url: str | None) -> bool:
+    """True when a source URL can never work (truncated harvest rows, e.g.
+    'https://www.nseindia.in/-' left by the old harvester)."""
+    if not url:
+        return True
+    from urllib.parse import urlparse
+
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        return True
+    return parts.path.strip("/") in ("", "-")
 
 
 def category_for_reason(reason: str | None, source_system: str | None = None) -> str:

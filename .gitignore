@@ -32,4 +32,5 @@ infra/terraform/terraform.tfvars
 
 scripts/spin_up_public.sh
 data/raw/
+data/manual-inbox/
 data/reference/

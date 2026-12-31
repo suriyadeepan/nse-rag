@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import sys
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -40,6 +41,11 @@ class IngestPoint(BaseModel):
     vector: list[float]
     sparse: dict | None = None
     payload: dict = {}
+
+
+class ManualUploadIn(BaseModel):
+    filename: str
+    content_base64: str
 
 
 class IngestRequest(BaseModel):
@@ -129,6 +135,47 @@ def _ref_out(ref: Any) -> ReferenceOut:
         source_url=getattr(ref, "source_url", None),
     )
 
+
+
+_MANUAL_SYNC_LOCK = threading.Lock()
+
+
+def _sync_manual_inbox(index_dir: Path) -> None:
+    """Auto-update the queue when the page/API is loaded: import any browser
+    downloads dropped into data/manual-inbox/ and remove pending download
+    jobs whose source URL is corrupt. Best-effort: never breaks page load."""
+    with _MANUAL_SYNC_LOCK:
+        try:
+            from nse_rag.manual_queue import (
+                DOWNLOAD_CATEGORIES_FOR_SWEEP,
+                ManualQueue,
+                is_corrupt_url,
+            )
+
+            manifest_path = index_dir / "manifest.sqlite3"
+            if not manifest_path.exists():
+                return
+            inbox = index_dir.parent / "manual-inbox"
+            has_files = inbox.is_dir() and any(
+                f.is_file() and f.suffix.lower() in (".pdf", ".html", ".htm") for f in inbox.iterdir())
+            if has_files:
+                import importlib.util
+
+                script = Path(__file__).resolve().parents[2] / "scripts" / "manual_inbox_import_f106.py"
+                spec = importlib.util.spec_from_file_location("manual_inbox_import_f106", script)
+                mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+                from nse_rag.triage import TriageConfig
+
+                mod.run(manifest_path, inbox, Path("data/raw"), TriageConfig.from_file(
+                    Path(__file__).resolve().parents[2] / "config" / "tier1_filters.json"), sweep=True)
+                return
+            with ManualQueue(manifest_path) as queue:
+                for job in queue.list():
+                    if job["status"] == "PENDING" and job.get("category") in DOWNLOAD_CATEGORIES_FOR_SWEEP \
+                            and is_corrupt_url(job.get("source_url")):
+                        queue.remove(job["job_id"], f"corrupt_url_removed: {job.get('source_url')}")
+        except Exception as error:  # noqa: BLE001 - page must still load
+            print(f"manual inbox sync skipped: {type(error).__name__}", file=sys.stderr)
 
 
 def _manual_jobs_enabled() -> bool:
@@ -410,12 +457,73 @@ def create_app(
     def manual_jobs() -> dict:
         if not _manual_jobs_enabled():
             raise HTTPException(status_code=404, detail="manual queue page is disabled (local demo only)")
+        _sync_manual_inbox(resolved_dir)
         return {"jobs": _read_manual_jobs(resolved_dir)}
+
+    @app.post("/api/manual-jobs/{job_id}/remove")
+    def manual_job_remove(job_id: str) -> dict:
+        """Remove one job from the queue for good (e.g. corrupt URL). Local page only."""
+        if not _manual_jobs_enabled():
+            raise HTTPException(status_code=404, detail="manual queue page is disabled (local demo only)")
+        from nse_rag.manual_queue import ManualQueue
+
+        manifest_path = resolved_dir / "manifest.sqlite3"
+        if not manifest_path.exists():
+            raise HTTPException(status_code=404, detail="no such job")
+        with ManualQueue(manifest_path) as queue:
+            job = queue.remove(job_id, "removed_from_ui: corrupt or useless source URL")
+        if job is None:
+            raise HTTPException(status_code=404, detail="no such job")
+        return {"job": job}
+
+    @app.post("/api/manual-jobs/{job_id}/upload-file")
+    def manual_job_upload(job_id: str, req: ManualUploadIn) -> dict:
+        """Last-resort per-job file picker: the user picks a downloaded file
+        for this one job. Saved into the manual inbox under the job id, then
+        the same checked import runs and completes the job if it passes."""
+        if not _manual_jobs_enabled():
+            raise HTTPException(status_code=404, detail="manual queue page is disabled (local demo only)")
+        ext = Path(req.filename).suffix.lower()
+        if ext not in (".pdf", ".html", ".htm"):
+            raise HTTPException(status_code=400, detail="only .pdf, .html or .htm files can be loaded")
+        if len(req.content_base64) > 75_000_000:
+            raise HTTPException(status_code=413, detail="file is over the 50 MB limit")
+        import base64
+
+        try:
+            raw = base64.b64decode(req.content_base64, validate=True)
+        except Exception:  # noqa: BLE001 - bad base64 from the picker
+            raise HTTPException(status_code=400, detail="could not read the uploaded file") from None
+        if len(raw) > 52_428_800:
+            raise HTTPException(status_code=413, detail="file is over the 50 MB limit")
+        from nse_rag.manual_queue import ManualQueue
+
+        manifest_path = resolved_dir / "manifest.sqlite3"
+        if not manifest_path.exists():
+            raise HTTPException(status_code=404, detail="no such job")
+        with ManualQueue(manifest_path) as queue:
+            job = queue.get(job_id)
+            if job is None:
+                raise HTTPException(status_code=404, detail="no such job")
+            if job["status"] in ("COMPLETED", "REMOVED"):
+                raise HTTPException(status_code=409, detail=f"job is already {job['status']}")
+        inbox = resolved_dir.parent / "manual-inbox"
+        inbox.mkdir(parents=True, exist_ok=True)
+        (inbox / f"{job_id}{ext}").write_bytes(raw)
+        _sync_manual_inbox(resolved_dir)
+        with ManualQueue(manifest_path) as queue:
+            job = queue.get(job_id)
+        if job is None or job["status"] != "COMPLETED":
+            raise HTTPException(status_code=400,
+                                detail="file was saved in data/manual-inbox/ but did not pass checks "
+                                       "(wrong file, too small, or not the right document)")
+        return {"job": job, "loaded": True}
 
     @app.get("/man-job-queue", response_class=HTMLResponse)
     def man_job_queue(category: str = "", status: str = "PENDING", source: str = "", q: str = "") -> str:
         if not _manual_jobs_enabled():
             raise HTTPException(status_code=404, detail="manual queue page is disabled (local demo only)")
+        _sync_manual_inbox(resolved_dir)
         return _manual_queue_html(_read_manual_jobs(resolved_dir), category, status, source, q)
 
     return app

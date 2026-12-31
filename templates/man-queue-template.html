@@ -1617,6 +1617,9 @@
                   </svg>
                   ${isDone ? 'Reopen' : 'Mark done'}
                 </button>
+                <button type="button" class="btn-done" data-remove-job="${job.id}">
+                  Remove
+                </button>
               </div>
             </div>
 
@@ -1673,6 +1676,11 @@
                 </button>
               </div>
             </div>
+            <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.75rem">
+              <span style="font-size:.85rem;color:#6b7280">Folder way did not work? Pick the file for this job only (last resort):</span>
+              <input type="file" accept=".pdf,.html,.htm" data-file-for="${job.id}" />
+              <button type="button" class="btn-done" data-upload-for="${job.id}">Load this file</button>
+            </div>
           </article>
         `;
       }).join('');
@@ -1725,6 +1733,54 @@
           if (job) {
             job.checkedSteps[stepIdx] = checkbox.checked;
             renderJobs();
+          }
+        });
+      });
+
+      jobsContainer.querySelectorAll('[data-upload-for]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const jobId = btn.getAttribute('data-upload-for');
+          const input = jobsContainer.querySelector(`[data-file-for="${jobId}"]`);
+          const file = input && input.files && input.files[0];
+          if (!file) {
+            showToast('Pick a file first, then click "Load this file"');
+            return;
+          }
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(new Error('read failed'));
+              reader.readAsDataURL(file);
+            });
+            const resp = await fetch('/api/manual-jobs/' + encodeURIComponent(jobId) + '/upload-file', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ filename: file.name, content_base64: String(dataUrl).split(',')[1] || '' })
+            });
+            const payload = await resp.json().catch(() => ({}));
+            if (!resp.ok) throw new Error(payload.detail || 'Load failed');
+            showToast('File loaded for this job. Re-run the upload script to search it.');
+            location.reload();
+          } catch (err) {
+            showToast(err.message || 'Could not load this file');
+          }
+        });
+      });
+
+      jobsContainer.querySelectorAll('[data-remove-job]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const jobId = btn.getAttribute('data-remove-job');
+          const job = state.jobs.find(j => j.id === jobId);
+          if (!job) return;
+          try {
+            const resp = await fetch('/api/manual-jobs/' + encodeURIComponent(jobId) + '/remove', { method: 'POST' });
+            if (!resp.ok) throw new Error('remove failed');
+            state.jobs = state.jobs.filter(j => j.id !== jobId);
+            render();
+            showToast(`Removed "${job.title}" from the queue`);
+          } catch (err) {
+            showToast('Could not remove this job - is the local queue server running?');
           }
         });
       });

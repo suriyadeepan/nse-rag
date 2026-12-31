@@ -85,6 +85,10 @@ def stage_commands(manifest: Path, start: str, end: str, ledger: Path) -> list[l
          "--start", start, "--end", end],
         [py, "scripts/crisil_title_chunks_f106.py", "--manifest", str(manifest),
          "--start", start, "--end", end],
+        # Manual inbox: browser downloads the user saved as
+        # data/manual-inbox/<job_id>.pdf|html load here (checked like the
+        # downloader); corrupt-URL pending jobs are removed for good.
+        [py, "scripts/manual_inbox_import_f106.py", "--manifest", str(manifest)],
         [py, "scripts/download_queued.py", "--manifest", str(manifest),
          "--start", start, "--end", end],
         [py, "scripts/filter_content_f103.py", "--manifest", str(manifest),
@@ -242,6 +246,9 @@ def cmd_queue(args) -> int:
             print("retry-ready jobs:", [j["job_id"] for j in queue.retry_ready()])
         elif args.queue_cmd == "resolve":
             print(queue.resolve(args.job_id))
+        elif args.queue_cmd == "remove":
+            job = queue.remove(args.job_id, "removed_by_user: corrupt or useless source URL")
+            print("removed (never comes back):", json.dumps(job, ensure_ascii=False) if job else None)
         elif args.queue_cmd == "stats":
             jobs = queue.list()
             cats: dict[str, int] = {}
@@ -268,7 +275,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("status")
     q = sub.add_parser("queue")
-    q.add_argument("queue_cmd", choices=["list", "show", "retry", "retry-ready", "resolve", "stats"])
+    q.add_argument("queue_cmd", choices=["list", "show", "retry", "retry-ready", "resolve", "stats", "remove"])
     q.add_argument("job_id", nargs="?", default="")
     args = ap.parse_args(argv)
 
@@ -303,6 +310,9 @@ def main(argv=None) -> int:
         print("Retry downloads (slow, one by one): caffeinate -dimsu uv run python scripts/retry_download_queue_f106.py")
         print("Retry embeds (needs PAIL up):       uv run python scripts/retry_embed_queue_f106.py")
         print("Queue remaining counts:             uv run python scripts/ingest_range_f106.py queue stats")
+        print("Manual download option: save the browser download as data/manual-inbox/<job_id>.pdf (or .html),")
+        print("  then re-run this upload script - it checks and loads the file, and removes broken-URL jobs.")
+        print("Remove a bad job by hand:           uv run python scripts/ingest_range_f106.py queue remove <job_id>")
     return 0
 
 
