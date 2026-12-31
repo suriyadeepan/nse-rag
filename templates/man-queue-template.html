@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual Jobs Queue — Ingestion Dashboard</title>
+
+  <!-- Optional Google Fonts (gracefully falls back to modern system sans/mono if offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       THEME 11 TOKENS: IVORY BUFF (#ebd3a2) & MINERAL GRAY (#a2b0ad)
+       100% Self-Contained CSS — No external CDN required
+       ========================================================= */
+    :root {
+      /* Ivory Buff Scale */
+      --ivory-50: #faf6ec;
+      --ivory-100: #f4ead2;
+      --ivory-200: #ebd3a2; /* Primary Warm Accent: Ivory Buff */
+      --ivory-300: #dec082;
+      --ivory-400: #c59f54;
+      --ivory-700: #75581e;
+      --ivory-800: #553f14;
+
+      /* Mineral Gray Scale */
+      --mineral-50: #f3f5f4;
+      --mineral-100: #e5ebe9;
+      --mineral-200: #ced8d5;
+      --mineral-300: #a2b0ad; /* Primary Cool Neutral: Mineral Gray */
+      --mineral-400: #7b8c88;
+      --mineral-500: #53625f;
+      --mineral-700: #2f3b39;
+      --mineral-800: #1d2524;
+      --mineral-900: #161d1c;
+
+      /* Surfaces & Elevation */
+      --canvas: #f6f3ec;
+      --surface: #ffffff;
+      --shadow-soft: 0 2px 10px -2px rgba(22, 29, 28, 0.05), 0 1px 3px -1px rgba(22, 29, 28, 0.04);
+      --shadow-card: 0 6px 22px -6px rgba(22, 29, 28, 0.08), 0 2px 6px -2px rgba(22, 29, 28, 0.04);
+      --shadow-elevated: 0 14px 32px -8px rgba(22, 29, 28, 0.16), 0 4px 10px -2px rgba(22, 29, 28, 0.06);
+
+      /* Typography */
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Radii */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--canvas);
+      color: var(--mineral-900);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: var(--ivory-200);
+      color: var(--mineral-900);
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Decorative Accent Bar */
+    .top-bar {
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--mineral-300) 0%, var(--ivory-200) 50%, var(--mineral-300) 100%);
+    }
+
+    /* Page Wrapper */
+    .page-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    /* ================= HEADER ================= */
+    .header {
+      margin-bottom: 28px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--mineral-200);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mineral-500);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 12px;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ivory-400);
+      box-shadow: 0 0 0 3px var(--ivory-100);
+    }
+
+    .page-title {
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--mineral-900);
+    }
+
+    .page-subtitle {
+      margin-top: 8px;
+      font-size: 15px;
+      color: var(--mineral-500);
+      max-width: 600px;
+    }
+
+    /* Queue Progress Pill */
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px 10px 18px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--mineral-200);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .progress-meta {
+      text-align: right;
+    }
+
+    .progress-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mineral-400);
+    }
+
+    .progress-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--mineral-900);
+      margin-top: 2px;
+    }
+
+    .progress-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--ivory-100);
+      border: 1px solid var(--ivory-200);
+      color: var(--ivory-800);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* ================= STAT CARDS ================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--mineral-200);
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--mineral-300);
+      background: #fcfcfb;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-card:active {
+      transform: scale(0.985);
+    }
+
+    .stat-card.is-active {
+      background: var(--ivory-50);
+      border-color: var(--ivory-400);
+      box-shadow: 0 0 0 3px rgba(235, 211, 162, 0.45), var(--shadow-card);
+    }
+
+    .stat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mineral-500);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-label.is-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .stat-active-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ivory-700);
+      flex-shrink: 0;
+    }
+
+    .stat-card-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .stat-count {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--mineral-900);
+      line-height: 1;
+    }
+
+    .stat-sublabel {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--mineral-400);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= FILTER TOOLBAR ================= */
+    .filter-panel {
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+      margin-bottom: 24px;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--mineral-200);
+      box-shadow: var(--shadow-card);
+    }
+
+    .filter-form {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1.65fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mineral-500);
+    }
+
+    .control-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .select-input,
+    .text-input {
+      width: 100%;
+      height: 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--mineral-200);
+      background: var(--mineral-50);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--mineral-900);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .select-input {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0 34px 0 12px;
+      cursor: pointer;
+    }
+
+    .text-input {
+      padding: 0 34px 0 36px;
+    }
+
+    .text-input::placeholder {
+      color: var(--mineral-400);
+    }
+
+    .select-input:focus,
+    .text-input:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--ivory-400);
+      box-shadow: 0 0 0 3px rgba(235, 211, 162, 0.45);
+    }
+
+    .control-icon-right {
+      position: absolute;
+      right: 11px;
+      pointer-events: none;
+      color: var(--mineral-400);
+      display: flex;
+      align-items: center;
+    }
+
+    .control-icon-left {
+      position: absolute;
+      left: 11px;
+      pointer-events: none;
+      color: var(--mineral-400);
+      display: flex;
+      align-items: center;
+    }
+
+    .kbd-hint {
+      position: absolute;
+      right: 9px;
+      pointer-events: none;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--mineral-200);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--mineral-400);
+    }
+
+    .filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      height: 40px;
+      padding: 0 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--mineral-900);
+      color: var(--ivory-100);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--mineral-700);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--mineral-200);
+      background: var(--surface);
+      color: var(--mineral-500);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--mineral-300);
+      background: var(--mineral-50);
+      color: var(--mineral-900);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .filter-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--mineral-100);
+      font-size: 12px;
+      color: var(--mineral-500);
+    }
+
+    .shortcut-tip {
+      color: var(--mineral-400);
+    }
+
+    .shortcut-tip kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--mineral-200);
+      background: var(--mineral-50);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--mineral-500);
+    }
+
+    /* ================= JOB CARDS ================= */
+    .jobs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--mineral-200);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-soft);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .job-card:hover {
+      border-color: var(--mineral-300);
+      box-shadow: var(--shadow-card);
+    }
+
+    .job-card.is-done {
+      opacity: 0.72;
+      background: #f9faf9;
+    }
+
+    .job-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .job-title-block {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .job-company {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--mineral-500);
+      margin-bottom: 4px;
+    }
+
+    .job-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--mineral-900);
+      line-height: 1.3;
+    }
+
+    .job-card.is-done .job-title {
+      text-decoration: line-through;
+      text-decoration-color: var(--mineral-400);
+    }
+
+    .job-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .status-badge.pending {
+      background: var(--ivory-100);
+      border: 1px solid var(--ivory-300);
+      color: var(--ivory-800);
+    }
+
+    .status-badge.completed {
+      background: var(--mineral-100);
+      border: 1px solid var(--mineral-200);
+      color: var(--mineral-700);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ivory-700);
+    }
+
+    .btn-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--mineral-200);
+      background: var(--mineral-50);
+      color: var(--mineral-700);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-done:hover {
+      border-color: var(--ivory-300);
+      background: var(--ivory-50);
+      color: var(--mineral-900);
+    }
+
+    .btn-done:active {
+      transform: scale(0.97);
+    }
+
+    /* Metadata Chips Row */
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--mineral-200);
+      background: var(--surface);
+      color: var(--mineral-500);
+    }
+
+    .chip-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .chip-error {
+      background: var(--ivory-50);
+      border-color: var(--ivory-300);
+      color: var(--ivory-800);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .chip-category {
+      background: var(--mineral-50);
+      border-color: var(--mineral-200);
+      color: var(--mineral-700);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .chip-tries {
+      background: var(--mineral-100);
+      border-color: transparent;
+      color: var(--mineral-500);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .chip-strong {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--mineral-900);
+    }
+
+    /* Workflow Box inside Card */
+    .workflow-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(246, 243, 236, 0.75);
+      border: 1px solid var(--mineral-100);
+    }
+
+    .workflow-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      background: var(--ivory-100);
+      border: 1px solid var(--ivory-300);
+      color: var(--mineral-900);
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(22, 29, 28, 0.05);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-source:hover {
+      background: var(--ivory-200);
+    }
+
+    .btn-source:active {
+      transform: scale(0.98);
+    }
+
+    .workflow-hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--mineral-400);
+    }
+
+    /* Checkable Steps */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .step-item:hover {
+      background: rgba(250, 246, 236, 0.9);
+    }
+
+    .step-checkbox {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      accent-color: var(--mineral-900);
+      cursor: pointer;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: var(--ivory-100);
+      color: var(--ivory-800);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .step-text {
+      font-size: 14px;
+      color: var(--mineral-800);
+      line-height: 1.5;
+    }
+
+    .step-item.is-checked .step-num {
+      background: var(--mineral-100);
+      color: var(--mineral-400);
+    }
+
+    .step-item.is-checked .step-text {
+      color: var(--mineral-400);
+      text-decoration: line-through;
+    }
+
+    /* Dark Mineral Terminal Bar */
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 10px 10px 10px 16px;
+      border-radius: var(--radius-md);
+      background: var(--mineral-800);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .terminal-code-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .terminal-code-wrap::-webkit-scrollbar {
+      height: 5px;
+    }
+    .terminal-code-wrap::-webkit-scrollbar-track {
+      background: var(--mineral-800);
+    }
+    .terminal-code-wrap::-webkit-scrollbar-thumb {
+      background: #3d4c49;
+      border-radius: 999px;
+    }
+
+    .terminal-prompt {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ivory-200);
+      user-select: none;
+    }
+
+    .terminal-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--mineral-50);
+      white-space: nowrap;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--ivory-200);
+      color: var(--mineral-900);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-copy:hover {
+      background: var(--ivory-300);
+    }
+
+    .btn-copy:active {
+      transform: scale(0.96);
+    }
+
+    .btn-copy.is-copied {
+      background: var(--mineral-200);
+      color: var(--mineral-900);
+    }
+
+    /* ================= EMPTY STATE ================= */
+    .empty-state {
+      display: none;
+      padding: 56px 24px;
+      text-align: center;
+      border-radius: var(--radius-xl);
+      border: 1.5px dashed var(--mineral-300);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .empty-state.is-visible {
+      display: block;
+    }
+
+    .empty-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-lg);
+      background: var(--ivory-100);
+      color: var(--ivory-800);
+      margin-bottom: 14px;
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--mineral-900);
+    }
+
+    .empty-desc {
+      margin: 6px auto 0;
+      max-width: 400px;
+      font-size: 14px;
+      color: var(--mineral-500);
+    }
+
+    .btn-reset-empty {
+      margin-top: 18px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--ivory-200);
+      color: var(--mineral-900);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-reset-empty:hover {
+      background: var(--ivory-300);
+    }
+
+    /* ================= FOOTER ================= */
+    .page-footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--mineral-200);
+      text-align: center;
+      font-size: 12px;
+      color: var(--mineral-400);
+    }
+
+    /* ================= TOAST NOTIFICATIONS ================= */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--mineral-800);
+      border: 1px solid var(--mineral-700);
+      color: var(--ivory-50);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-elevated);
+      animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .toast-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--ivory-200);
+      color: var(--mineral-900);
+      flex-shrink: 0;
+    }
+
+    .toast-undo {
+      margin-left: 4px;
+      padding: 4px 10px;
+      border: none;
+      border-radius: 7px;
+      background: rgba(235, 211, 162, 0.18);
+      color: var(--ivory-200);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast-undo:hover {
+      background: rgba(235, 211, 162, 0.3);
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ================= RESPONSIVE BREAKPOINTS ================= */
+    @media (max-width: 900px) {
+      .filter-form {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .field-search {
+        grid-column: span 2;
+      }
+      .filter-actions {
+        grid-column: span 2;
+      }
+      .filter-actions .btn-primary {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page-container {
+        padding: 20px 14px 48px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .filter-panel {
+        position: static;
+      }
+      .filter-form {
+        grid-template-columns: 1fr;
+      }
+      .field-search,
+      .filter-actions {
+        grid-column: span 1;
+      }
+      .job-card {
+        padding: 18px;
+      }
+      .terminal-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+      }
+      .btn-copy {
+        width: 100%;
+      }
+      .shortcut-tip,
+      .kbd-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Theme Accent Bar -->
+  <div class="top-bar"></div>
+
+  <div class="page-container">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <div class="eyebrow-pill">
+            <span class="eyebrow-dot"></span>
+            Ingestion Queue · Agent Handoff
+          </div>
+          <h1 class="page-title">Manual jobs waiting for you</h1>
+          <p class="page-subtitle">
+            Follow each card top to bottom, then run its command. Agent handles everything else.
+          </p>
+        </div>
+
+        <div class="progress-pill">
+          <div class="progress-meta">
+            <div class="progress-label">Queue Progress</div>
+            <div id="progressText" class="progress-value">11 pending of 309</div>
+          </div>
+          <div id="pendingBadgeCount" class="progress-badge">11</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE STAT CARDS -->
+      <div id="statCardsContainer" class="stats-grid"></div>
+    </header>
+
+    <!-- STICKY FILTER TOOLBAR -->
+    <section aria-label="Filter jobs" class="filter-panel">
+      <form id="filterForm" class="filter-form">
+        <div class="field-group">
+          <label for="categorySelect" class="field-label">Category</label>
+          <div class="control-wrap">
+            <select id="categorySelect" class="select-input">
+              <option value="all">(all categories)</option>
+              <option value="download_failed">download_failed</option>
+              <option value="http_blocked">http_blocked</option>
+              <option value="thin_or_empty_html">thin_or_empty_html</option>
+            </select>
+            <span class="control-icon-right">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="statusSelect" class="field-label">Status</label>
+          <div class="control-wrap">
+            <select id="statusSelect" class="select-input">
+              <option value="all">(all)</option>
+              <option value="PENDING" selected>PENDING</option>
+              <option value="COMPLETED">COMPLETED</option>
+            </select>
+            <span class="control-icon-right">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="sourceSelect" class="field-label">Source</label>
+          <div class="control-wrap">
+            <select id="sourceSelect" class="select-input">
+              <option value="all">(all)</option>
+              <option value="sebi-drhp">sebi-drhp</option>
+              <option value="nse">nse</option>
+              <option value="bse">bse</option>
+            </select>
+            <span class="control-icon-right">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="field-group field-search">
+          <label for="searchInput" class="field-label">Search</label>
+          <div class="control-wrap">
+            <span class="control-icon-left">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+            </span>
+            <input
+              id="searchInput"
+              type="text"
+              class="text-input"
+              placeholder="company, title, doc id..."
+              autocomplete="off"
+            />
+            <span class="kbd-hint">/</span>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn-primary">Filter</button>
+          <button type="button" id="clearBtn" class="btn-secondary">Clear</button>
+        </div>
+      </form>
+
+      <div class="filter-footer">
+        <span id="resultsSummary">Showing 11 jobs (11 pending in queue)</span>
+        <span class="shortcut-tip">Tip: Press <kbd>/</kbd> to search quickly</span>
+      </div>
+    </section>
+
+    <!-- JOB CARDS LIST -->
+    <main id="jobsContainer" class="jobs-list"></main>
+
+    <!-- EMPTY STATE -->
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">
+        <svg width="26" height="26" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="empty-title">No matching jobs found</h3>
+      <p class="empty-desc">
+        Try adjusting your category, status, source, or search query to see other items in the ingestion queue.
+      </p>
+      <button type="button" id="emptyResetBtn" class="btn-reset-empty">
+        Reset all filters
+      </button>
+    </div>
+
+    <footer class="page-footer">
+      Manual Ingestion Queue · Theme 11 (Ivory Buff &amp; Mineral Gray)
+    </footer>
+  </div>
+
+  <!-- FLOATING TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    const TOTAL_QUEUE_DOCS = 309;
+
+    const initialJobs = [
+      {
+        id: 'man-5d71499fe782',
+        title: 'OSWAL CABLES LIMITED - Addendum DRHP',
+        company: '',
+        date: '2026-12-11',
+        status: 'PENDING',
+        tries: 0,
+        category: 'thin_or_empty_html',
+        source: 'sebi-drhp',
+        docId: 'sebi-drhp:106389',
+        errorBadge: 'html_thin_content',
+        sourceUrl: 'https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-addendum-drhp_106389.html',
+        steps: [
+          'Open the source link below in Chrome and wait for the full text to load.',
+          'Run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-5d71499fe782',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-6f586674396b',
+        title: 'Clarification - Financial Results',
+        company: 'BF Utilities Limited',
+        date: '2026-12-09',
+        status: 'PENDING',
+        tries: 0,
+        category: 'http_blocked',
+        source: 'nse',
+        docId: 'nse:106882243',
+        errorBadge: 'HTTP 404',
+        sourceUrl: 'https://www.nseindia.com/corporate-filings/announcements/106882243',
+        steps: [
+          'Open the source link below in your browser to check it opens.',
+          'Wait a few minutes (sites unblock on their own), then run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-6f586674396b',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-8a3c9120e4f1',
+        title: 'Outcome of Board Meeting - Q2 Unaudited Results',
+        company: 'Tata Elxsi Limited',
+        date: '2026-12-10',
+        status: 'PENDING',
+        tries: 2,
+        category: 'http_blocked',
+        source: 'nse',
+        docId: 'nse:106891402',
+        errorBadge: 'HTTP 403 Forbidden',
+        sourceUrl: 'https://www.nseindia.com/corporate-filings/announcements/106891402',
+        steps: [
+          'Open the source link below in your browser to verify WAF challenge clears.',
+          'Wait a few minutes (sites unblock on their own), then run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-8a3c9120e4f1',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-2b91d44a7c03',
+        title: 'Investor Presentation - H1 FY27 Performance',
+        company: 'KPIT Technologies Limited',
+        date: '2026-12-08',
+        status: 'PENDING',
+        tries: 1,
+        category: 'download_failed',
+        source: 'bse',
+        docId: 'bse:542651-88412',
+        errorBadge: 'PDF Download Interrupted',
+        sourceUrl: 'https://www.bseindia.com/xml-data/corpfiling/AttachLive/542651-88412.pdf',
+        steps: [
+          'Open the source link below to confirm the PDF finishes downloading.',
+          'Run the retry command below to re-ingest the attachment.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-2b91d44a7c03',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-9c44e01b8d55',
+        title: 'Draft Red Herring Prospectus (DRHP)',
+        company: 'Ather Energy Limited',
+        date: '2026-12-07',
+        status: 'PENDING',
+        tries: 3,
+        category: 'download_failed',
+        source: 'sebi-drhp',
+        docId: 'sebi-drhp:106214',
+        errorBadge: 'Connection Timeout (30s)',
+        sourceUrl: 'https://www.sebi.gov.in/filings/public-issues/dec-2026/ather-energy-drhp_106214.html',
+        steps: [
+          'Open the source link below and verify the large PDF responds without timing out.',
+          'Run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-9c44e01b8d55',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-1f77a32c9e18',
+        title: 'Intimation of Schedule of Analyst / Institutional Investor Meet',
+        company: 'Persistent Systems Limited',
+        date: '2026-12-06',
+        status: 'PENDING',
+        tries: 1,
+        category: 'http_blocked',
+        source: 'nse',
+        docId: 'nse:106875910',
+        errorBadge: 'HTTP 429 Rate Limited',
+        sourceUrl: 'https://www.nseindia.com/corporate-filings/announcements/106875910',
+        steps: [
+          'Open the source link below in your browser to check it opens.',
+          'Wait a few minutes for rate limit reset, then run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-1f77a32c9e18',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-4d08b65f1a92',
+        title: 'Disclosure under Regulation 30 - Acquisition Update',
+        company: 'Tube Investments of India Limited',
+        date: '2026-12-05',
+        status: 'PENDING',
+        tries: 2,
+        category: 'download_failed',
+        source: 'bse',
+        docId: 'bse:540762-77309',
+        errorBadge: 'SSL Handshake Failed',
+        sourceUrl: 'https://www.bseindia.com/xml-data/corpfiling/AttachLive/540762-77309.pdf',
+        steps: [
+          'Open the source link below in Chrome to verify the certificate and PDF load.',
+          'Run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-4d08b65f1a92',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-7e52c90a3b64',
+        title: 'Transcript of Earnings Conference Call - Q2 FY27',
+        company: 'Dixon Technologies (India) Limited',
+        date: '2026-12-04',
+        status: 'PENDING',
+        tries: 1,
+        category: 'download_failed',
+        source: 'nse',
+        docId: 'nse:106861108',
+        errorBadge: 'Zero-Byte PDF Response',
+        sourceUrl: 'https://www.nseindia.com/corporate-filings/announcements/106861108',
+        steps: [
+          'Open the source link below to check if the filing attachment has been re-uploaded.',
+          'Run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-7e52c90a3b64',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-3a19f84d6c27',
+        title: 'Credit Rating Revision Intimation - ICRA',
+        company: 'Suzlon Energy Limited',
+        date: '2026-12-03',
+        status: 'PENDING',
+        tries: 2,
+        category: 'http_blocked',
+        source: 'bse',
+        docId: 'bse:532667-64918',
+        errorBadge: 'HTTP 403 Akamai Block',
+        sourceUrl: 'https://www.bseindia.com/xml-data/corpfiling/AttachLive/532667-64918.pdf',
+        steps: [
+          'Open the source link below in your browser to confirm it is accessible.',
+          'Wait a few minutes (sites unblock on their own), then run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-3a19f84d6c27',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-5c61e28b0f49',
+        title: 'Press Release - Strategic Partnership in EV Powertrains',
+        company: 'Sona BLW Precision Forgings Limited',
+        date: '2026-12-02',
+        status: 'PENDING',
+        tries: 1,
+        category: 'download_failed',
+        source: 'nse',
+        docId: 'nse:106849320',
+        errorBadge: 'Upstream 502 Bad Gateway',
+        sourceUrl: 'https://www.nseindia.com/corporate-filings/announcements/106849320',
+        steps: [
+          'Open the source link below to verify the exchange server is responding.',
+          'Run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-5c61e28b0f49',
+        checkedSteps: [false, false]
+      },
+      {
+        id: 'man-0e83a71d4b96',
+        title: 'Corrigendum to Notice of Postal Ballot',
+        company: 'Polycab India Limited',
+        date: '2026-12-01',
+        status: 'PENDING',
+        tries: 2,
+        category: 'download_failed',
+        source: 'bse',
+        docId: 'bse:542652-51204',
+        errorBadge: 'Connection Reset by Peer',
+        sourceUrl: 'https://www.bseindia.com/xml-data/corpfiling/AttachLive/542652-51204.pdf',
+        steps: [
+          'Open the source link below to confirm the PDF downloads cleanly.',
+          'Run the retry command below.'
+        ],
+        command: 'uv run python scripts/ingest_range_f106.py queue retry man-0e83a71d4b96',
+        checkedSteps: [false, false]
+      }
+    ];
+
+    const state = {
+      jobs: initialJobs,
+      filters: {
+        category: 'all',
+        status: 'PENDING',
+        source: 'all',
+        search: ''
+      }
+    };
+
+    const statCardsContainer = document.getElementById('statCardsContainer');
+    const jobsContainer = document.getElementById('jobsContainer');
+    const emptyState = document.getElementById('emptyState');
+    const resultsSummary = document.getElementById('resultsSummary');
+    const progressText = document.getElementById('progressText');
+    const pendingBadgeCount = document.getElementById('pendingBadgeCount');
+
+    const categorySelect = document.getElementById('categorySelect');
+    const statusSelect = document.getElementById('statusSelect');
+    const sourceSelect = document.getElementById('sourceSelect');
+    const searchInput = document.getElementById('searchInput');
+    const filterForm = document.getElementById('filterForm');
+    const clearBtn = document.getElementById('clearBtn');
+    const emptyResetBtn = document.getElementById('emptyResetBtn');
+    const toastContainer = document.getElementById('toastContainer');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (err) {
+        console.error('Copy failed:', err);
+        return false;
+      }
+    }
+
+    function showToast(message, options = {}) {
+      const { undoCallback = null, duration = 3500 } = options;
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `
+        <span class="toast-icon">
+          <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M5 13l4 4L19 7" />
+          </svg>
+        </span>
+        <span>${escapeHtml(message)}</span>
+        ${undoCallback ? `<button type="button" class="toast-undo">Undo</button>` : ''}
+      `;
+
+      toastContainer.appendChild(toast);
+      const timer = setTimeout(() => removeToast(toast), duration);
+
+      if (undoCallback) {
+        toast.querySelector('.toast-undo').addEventListener('click', () => {
+          clearTimeout(timer);
+          undoCallback();
+          removeToast(toast);
+        });
+      }
+    }
+
+    function removeToast(toast) {
+      toast.style.transition = 'opacity 0.18s ease, transform 0.18s ease';
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(8px)';
+      setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 180);
+    }
+
+    function renderStatCards() {
+      const pendingJobs = state.jobs.filter(j => j.status === 'PENDING');
+      const counts = {
+        all: pendingJobs.length,
+        download_failed: pendingJobs.filter(j => j.category === 'download_failed').length,
+        http_blocked: pendingJobs.filter(j => j.category === 'http_blocked').length,
+        thin_or_empty_html: pendingJobs.filter(j => j.category === 'thin_or_empty_html').length
+      };
+
+      progressText.textContent = `${counts.all} pending of ${TOTAL_QUEUE_DOCS}`;
+      pendingBadgeCount.textContent = counts.all;
+
+      const cards = [
+        { key: 'all', label: 'All Pending', sublabel: `of ${TOTAL_QUEUE_DOCS} total`, count: counts.all, dotColor: '#c59f54', isMono: false },
+        { key: 'download_failed', label: 'download_failed', sublabel: 'Network / PDF', count: counts.download_failed, dotColor: '#7b8c88', isMono: true },
+        { key: 'http_blocked', label: 'http_blocked', sublabel: '403 / 404 / 429', count: counts.http_blocked, dotColor: '#dec082', isMono: true },
+        { key: 'thin_or_empty_html', label: 'thin_or_empty_html', sublabel: 'Needs browser load', count: counts.thin_or_empty_html, dotColor: '#a2b0ad', isMono: true }
+      ];
+
+      statCardsContainer.innerHTML = cards.map(card => {
+        const isActive = state.filters.category === card.key;
+        return `
+          <button type="button" data-stat-category="${card.key}" class="stat-card ${isActive ? 'is-active' : ''}">
+            <div class="stat-card-top">
+              <span class="stat-label ${card.isMono ? 'is-mono' : ''}">
+                <span class="stat-dot" style="background:${card.dotColor}"></span>
+                <span>${card.label}</span>
+              </span>
+              ${isActive ? '<span class="stat-active-indicator"></span>' : ''}
+            </div>
+            <div class="stat-card-bottom">
+              <span class="stat-count">${card.count}</span>
+              <span class="stat-sublabel">${card.sublabel}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      statCardsContainer.querySelectorAll('[data-stat-category]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-stat-category');
+          state.filters.category = cat;
+          categorySelect.value = cat;
+          render();
+        });
+      });
+    }
+
+    function getFilteredJobs() {
+      const { category, status, source, search } = state.filters;
+      const q = search.trim().toLowerCase();
+
+      return state.jobs.filter(job => {
+        if (category !== 'all' && job.category !== category) return false;
+        if (status !== 'all' && job.status !== status) return false;
+        if (source !== 'all' && job.source !== source) return false;
+        if (q) {
+          const hay = `${job.title} ${job.company} ${job.docId} ${job.id} ${job.errorBadge} ${job.source}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderJobs() {
+      const filtered = getFilteredJobs();
+      const pendingCount = state.jobs.filter(j => j.status === 'PENDING').length;
+
+      resultsSummary.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'job' : 'jobs'} (${pendingCount} pending in queue)`;
+
+      if (filtered.length === 0) {
+        jobsContainer.innerHTML = '';
+        emptyState.classList.add('is-visible');
+        return;
+      }
+
+      emptyState.classList.remove('is-visible');
+
+      jobsContainer.innerHTML = filtered.map(job => {
+        const isDone = job.status === 'COMPLETED';
+        const statusBadge = isDone
+          ? `<span class="status-badge completed">
+               <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+               COMPLETED
+             </span>`
+          : `<span class="status-badge pending">
+               <span class="status-dot"></span>
+               PENDING
+             </span>`;
+
+        const stepsHtml = job.steps.map((stepText, idx) => {
+          const checked = job.checkedSteps[idx];
+          return `
+            <label class="step-item ${checked ? 'is-checked' : ''}">
+              <input type="checkbox" class="step-checkbox" data-step-job="${job.id}" data-step-idx="${idx}" ${checked ? 'checked' : ''} />
+              <span class="step-num">${idx + 1}</span>
+              <span class="step-text">${escapeHtml(stepText)}</span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <article class="job-card ${isDone ? 'is-done' : ''}" data-job-card="${job.id}">
+            <div class="job-header">
+              <div class="job-title-block">
+                ${job.company ? `<div class="job-company">${escapeHtml(job.company)}</div>` : ''}
+                <h2 class="job-title">${escapeHtml(job.title)}</h2>
+              </div>
+
+              <div class="job-header-actions">
+                ${statusBadge}
+                <button type="button" class="btn-done" data-toggle-done="${job.id}">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isDone ? 'M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6' : 'M5 13l4 4L19 7'}" />
+                  </svg>
+                  ${isDone ? 'Reopen' : 'Mark done'}
+                </button>
+              </div>
+            </div>
+
+            <div class="meta-row">
+              <span class="chip chip-error">
+                <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                ${escapeHtml(job.errorBadge)}
+              </span>
+
+              <span class="chip chip-category">${escapeHtml(job.category)}</span>
+
+              <span class="chip">
+                source: <span class="chip-strong">${escapeHtml(job.source)}</span>
+              </span>
+
+              <span class="chip chip-mono">
+                <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                ${escapeHtml(job.date)}
+              </span>
+
+              <span class="chip chip-mono">${escapeHtml(job.docId)}</span>
+              <span class="chip chip-tries">tries: ${job.tries}</span>
+            </div>
+
+            <div class="workflow-box">
+              <div class="workflow-top">
+                <a href="${escapeHtml(job.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn-source" data-open-source="${job.id}">
+                  <span>Open the source page</span>
+                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+                <span class="workflow-hint">Check off steps as you go</span>
+              </div>
+
+              <div class="steps-list">
+                ${stepsHtml}
+              </div>
+
+              <div class="terminal-bar">
+                <div class="terminal-code-wrap">
+                  <span class="terminal-prompt">$</span>
+                  <code class="terminal-code">${escapeHtml(job.command)}</code>
+                </div>
+                <button type="button" class="btn-copy" data-copy-cmd="${job.id}">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachCardListeners();
+    }
+
+    function attachCardListeners() {
+      jobsContainer.querySelectorAll('[data-copy-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const jobId = btn.getAttribute('data-copy-cmd');
+          const job = state.jobs.find(j => j.id === jobId);
+          if (!job) return;
+
+          if (copyTextToClipboard(job.command)) {
+            const originalHtml = btn.innerHTML;
+            btn.classList.add('is-copied');
+            btn.innerHTML = `
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Copied!</span>
+            `;
+            showToast(`Copied retry command for ${job.docId}`);
+
+            setTimeout(() => {
+              btn.classList.remove('is-copied');
+              btn.innerHTML = originalHtml;
+            }, 1800);
+          }
+        });
+      });
+
+      jobsContainer.querySelectorAll('[data-open-source]').forEach(link => {
+        link.addEventListener('click', () => {
+          const jobId = link.getAttribute('data-open-source');
+          const job = state.jobs.find(j => j.id === jobId);
+          if (job && !job.checkedSteps[0]) {
+            job.checkedSteps[0] = true;
+            renderJobs();
+          }
+        });
+      });
+
+      jobsContainer.querySelectorAll('[data-step-job]').forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+          const jobId = checkbox.getAttribute('data-step-job');
+          const stepIdx = Number(checkbox.getAttribute('data-step-idx'));
+          const job = state.jobs.find(j => j.id === jobId);
+          if (job) {
+            job.checkedSteps[stepIdx] = checkbox.checked;
+            renderJobs();
+          }
+        });
+      });
+
+      jobsContainer.querySelectorAll('[data-toggle-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const jobId = btn.getAttribute('data-toggle-done');
+          const job = state.jobs.find(j => j.id === jobId);
+          if (!job) return;
+
+          const prevStatus = job.status;
+          job.status = prevStatus === 'PENDING' ? 'COMPLETED' : 'PENDING';
+          if (job.status === 'COMPLETED') {
+            job.checkedSteps = job.checkedSteps.map(() => true);
+          }
+
+          render();
+
+          showToast(
+            job.status === 'COMPLETED'
+              ? `Marked "${job.title}" as done`
+              : `Reopened "${job.title}"`,
+            {
+              undoCallback: () => {
+                job.status = prevStatus;
+                render();
+              }
+            }
+          );
+        });
+      });
+    }
+
+    function render() {
+      renderStatCards();
+      renderJobs();
+    }
+
+    function resetFilters() {
+      state.filters = { category: 'all', status: 'PENDING', source: 'all', search: '' };
+      categorySelect.value = 'all';
+      statusSelect.value = 'PENDING';
+      sourceSelect.value = 'all';
+      searchInput.value = '';
+      render();
+    }
+
+    categorySelect.addEventListener('change', e => { state.filters.category = e.target.value; render(); });
+    statusSelect.addEventListener('change', e => { state.filters.status = e.target.value; render(); });
+    sourceSelect.addEventListener('change', e => { state.filters.source = e.target.value; render(); });
+    searchInput.addEventListener('input', e => { state.filters.search = e.target.value; render(); });
+    filterForm.addEventListener('submit', e => { e.preventDefault(); render(); });
+    clearBtn.addEventListener('click', resetFilters);
+    emptyResetBtn.addEventListener('click', resetFilters);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

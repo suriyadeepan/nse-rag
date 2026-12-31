@@ -97,6 +97,10 @@ def test_manual_queue_ui_filters():
     assert [j["job_id"] for j in _filter_jobs(jobs, source="icra", status="ALL")] == ["man-1"]
     assert [j["job_id"] for j in _filter_jobs(jobs, category="http_blocked", status="ALL")] == ["man-2"]
     assert [j["job_id"] for j in _filter_jobs(jobs, q="clarification", status="ALL")] == ["man-2"]
+    # Page = templates/man-queue-template.html verbatim + real jobs injected;
+    # the template JS applies the initial filter state (category/source here).
     html = _manual_queue_html(jobs, "download_failed", "PENDING", "icra", "")
-    assert "man-1" in html and "Results clarification" not in html
-    assert 'name="category"' in html and 'name="source"' in html and 'name="q"' in html
+    assert "man-1" in html and "man-2" in html  # all jobs present, JS filters
+    assert "Manual Jobs Queue" in html and 'id="jobsContainer"' in html
+    assert 'category: "download_failed"' in html and 'source: "icra"' in html
+    assert '"docId": "nse:2"' in html and "queue retry man-2" not in html
