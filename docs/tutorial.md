@@ -171,9 +171,17 @@ caffeinate -dimsu bash scripts/f106_3_demo.sh --start 2026-12-07 --end 2026-12-1
 
 It makes 5 questions from **that week's new documents** (each one
 test-asked first, so all 5 are known to get an answer), then opens
-`https://15.207.74.20/ui`. Paste the token once in the token box, paste
+`https://15.207.74.20/ui`. Paste the token once in the token box — the
+page remembers it on this device and hides the box when a token is
+saved (click the `Token Saved` pill to change or clear it). Then paste
 each question, read the answer, click a source link to confirm it opens
 the real document. Questions are saved in `eval/f106-demo-questions.md`.
+
+The page looks exactly like `templates/rag-ui-template.html`. Its
+**Try:** chips are real verified questions, and **Load Sample Response**
+shows a sample answer instantly (no token needed) so you can see the
+layout. Script 1 now also copies the page to the server every spin-up,
+so the server always serves the repo version.
 
 ---
 

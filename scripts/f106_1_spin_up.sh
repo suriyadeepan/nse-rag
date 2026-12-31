@@ -51,6 +51,10 @@ done
 
 scp -i "$SSH_KEY" -o BatchMode=yes scripts/f106_caddy_patch.py "ubuntu@$HOST:/tmp/f106_caddy_patch.py"
 scp -i "$SSH_KEY" -o BatchMode=yes scripts/f106_mkenv_ec2.py "ubuntu@$HOST:/tmp/f106_mkenv.py"
+echo "== Step 3b: update the /ui page on the server (from templates/rag-ui-template.html) =="
+ssh -i "$SSH_KEY" -o BatchMode=yes "ubuntu@$HOST" "sudo mkdir -p /var/www/nse-rag"
+scp -i "$SSH_KEY" -o BatchMode=yes infra/ec2/ui.html "ubuntu@$HOST:/tmp/f106-ui.html"
+ssh -i "$SSH_KEY" -o BatchMode=yes "ubuntu@$HOST" "sudo install -m 644 /tmp/f106-ui.html /var/www/nse-rag/ui.html"
 ssh -i "$SSH_KEY" -o BatchMode=yes "ubuntu@$HOST" "APP_IMAGE_ECR=$APP_IMAGE_ECR bash -s" <<'REMOTE'
 set -euo pipefail
 for c in nse-qdrant-f105; do

@@ -1,58 +1,82 @@
-"""F08.3 static UI safety + Caddy routing invariants (no browser needed)."""
+"""UI tests: /ui page from templates/rag-ui-template.html (no browser needed)."""
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = (ROOT / "infra/ec2/ui.html").read_text()
-TEMPLATE = (ROOT / "templates/template-01.html").read_text()
+TEMPLATE = (ROOT / "templates/rag-ui-template.html").read_text()
 CADDYFILE = (ROOT / "infra/ec2/Caddyfile").read_text()
 
 
-def test_ui_derived_from_template_with_api_adaptations():
+def test_ui_looks_exactly_like_template():
+    # Same CSS byte-for-byte; only JS wiring + chips/token text adapted.
+    def css(text):
+        return text[text.find("<style>"):text.find("</style>")]
+
+    assert css(UI) == css(TEMPLATE)
     assert UI != TEMPLATE  # adapted copy, template preserved verbatim
-    assert "question: query" in UI  # matches QueryRequest.question
-    assert "data.references" in UI  # matches QueryResponse.references
-    assert "entry.circular_id" in UI
 
 
-def test_ui_never_persists_token_or_history():
-    for forbidden in ("localStorage", "sessionStorage", "document.cookie", "indexedDB"):
-        assert forbidden not in UI, forbidden
+def test_ui_has_sample_response():
+    assert "Load Sample Response" in UI
+    assert "const SAMPLE_RESPONSE" in UI
+    assert "Sample Preview" in UI
 
 
-def test_ui_token_only_in_memory_and_bearer_header():
-    assert 'type="password"' in UI
-    assert '"Authorization": "Bearer " + token' in UI
-    # token never placed in URL/body: fetch target is bare same-origin path
-    assert 'fetch("/api/query"' in UI
+def test_ui_try_chips_are_real_questions():
+    # Verified against the cloud (eval/f106-demo-questions.md), not filler.
+    assert "Mastek Limited about Action(s) taken or orders passed" in UI
+    assert "AU Small Finance Bank Limited about Credit Rating" in UI
+    assert "Summarize Q3 FY26 revenue guidance" not in UI
 
 
-def test_ui_safe_rendering_no_inner_html():
-    assert "innerHTML" not in UI
-    assert "textContent" in UI
+def test_ui_remembers_token_and_hides_it_when_saved():
+    assert "localStorage.setItem(TOKEN_KEY" in UI
+    assert "localStorage.getItem(TOKEN_KEY)" in UI
+    assert "setTokenRowVisible(false)" in UI  # hidden on load when already saved
+    assert "Token Saved" in UI
+    assert "document.cookie" not in UI  # never in a cookie
+
+
+def test_ui_matches_real_api_shape():
+    assert "question: query" in UI  # QueryRequest.question
+    assert "data.references" in UI  # QueryResponse.references -> passages
+    assert "entry.circular_id" not in UI  # old page field names are gone
+    assert "Authorization': `Bearer ${bearerToken.trim()}`" in UI or 'Authorization": `Bearer ${bearerToken.trim()}`' in UI
+    assert 'fetch(\'/api/query\'' in UI or 'fetch("/api/query"' in UI
+
+
+def test_ui_safe_rendering_and_source_links():
+    # innerHTML only in a comment; API data rendered via textContent.
+    assert UI.count("innerHTML") == UI.count("Never uses innerHTML")
+    assert "Open source document" in UI
+    assert 'src.rel = \'noopener noreferrer\'' in UI or 'src.rel = "noopener noreferrer"' in UI
+    assert 'src.startsWith("https://")' in UI or "p.source_url.startsWith('https://')" in UI
 
 
 def test_ui_no_third_party_assets():
-    # No externally loaded assets. Scheme literals for the runtime
-    # source_url safety check (startsWith https://) are code, not assets.
-    for forbidden in ('src="http', "src='http", 'href="http', "<script src", "<link", "@import", "url(http"):
+    for forbidden in ('src="http', "src='http", "<script src", "<link", "@import", "url(http"):
         assert forbidden not in UI, forbidden
 
 
-def test_ui_renders_source_url_as_safe_link():
-    # F10.5 T008 demo bug: citations showed doc id/page but no source URL.
-    assert "entry.source_url" in UI
-    assert 'createEl("a", "passage-source-link"' in UI
-    assert 'sourceLink.rel = "noopener noreferrer"' in UI
-    assert 'sourceLink.target = "_blank"' in UI
-    # only http(s) links allowed (blocks javascript:/data: hrefs)
-    assert 'startsWith("https://")' in UI and 'startsWith("http://")' in UI
-
-
-def test_ui_has_all_three_modes_and_recovers_form():
-    for mode in ('value="dense"', 'value="hybrid"', 'value="hybrid-rerank"'):
+def test_ui_has_all_three_modes():
+    for mode in ('data-mode="dense"', 'data-mode="hybrid"', 'data-mode="hybrid-rerank"'):
         assert mode in UI
-    assert "setFormDisabled(false)" in UI  # restored in finally
+
+
+def test_fastapi_serves_ui_without_token():
+    from types import SimpleNamespace
+
+    from fastapi.testclient import TestClient
+
+    from nse_rag.api import create_app
+
+    app = create_app(indexes=SimpleNamespace(node_count=1),
+                     open_indexes=lambda _p: SimpleNamespace(node_count=1))
+    with TestClient(app, raise_server_exceptions=False) as client:
+        page = client.get("/ui")  # public shell; token lives in browser
+        assert page.status_code == 200
+        assert "Load Sample Response" in page.text
 
 
 def test_caddyfile_ui_handle_precedes_proxy_and_8000_stays_loopback():
@@ -60,7 +84,6 @@ def test_caddyfile_ui_handle_precedes_proxy_and_8000_stays_loopback():
     assert CADDYFILE.index("@ui path") < CADDYFILE.index("reverse_proxy 127.0.0.1:8000")
     assert "127.0.0.1:8000" in CADDYFILE
     assert ":8000" not in CADDYFILE.replace("127.0.0.1:8000", "")
-    # F08.2 safeguards preserved
     assert "default_sni 15.207.74.20" in CADDYFILE
     assert "profile shortlived" in CADDYFILE
     assert "request>headers>Authorization delete" in CADDYFILE

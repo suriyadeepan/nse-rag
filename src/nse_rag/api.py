@@ -389,6 +389,14 @@ def create_app(
     def index() -> str:
         return INDEX_HTML
 
+    @app.get("/ui", response_class=HTMLResponse)
+    def ui() -> str:
+        # Same page Caddy serves at /ui (infra/ec2/ui.html, from
+        # templates/rag-ui-template.html). Public shell: the token is typed
+        # in the page, remembered by the browser, sent only as Bearer header.
+        ui_path = Path(__file__).resolve().parents[2] / "infra" / "ec2" / "ui.html"
+        return ui_path.read_text()
+
     @app.post("/api/query", response_model=QueryResponse, dependencies=[Depends(require_auth)])
     def query(req: QueryRequest) -> QueryResponse:
         if state["indexes"] is None:

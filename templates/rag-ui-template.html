@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE RAG — Retrieval-Augmented Query Interface</title>
+  <style>
+    /* ==========================================================================
+       THEME TOKENS: IVORY BUFF (#ebd3a2) & MINERAL GRAY (#a2b0ad)
+       100% Self-Contained CSS — Zero external CDNs or frameworks
+       ========================================================================== */
+    :root {
+      /* Ivory Buff Scale */
+      --ivory-tint: #f6ecd6;
+      --ivory-main: #ebd3a2;
+      --ivory-deep: #d9bc82;
+      --ivory-ink: #6b4e16;
+
+      /* Mineral Gray Scale */
+      --mineral-mist: #e3e8e7;
+      --mineral-main: #a2b0ad;
+      --mineral-muted: #7a8b88;
+
+      /* Surfaces & Canvas */
+      --canvas: #f8f5ee;
+      --surface: #fffdf9;
+      --surface-subtle: #f4f1ea;
+      --border-subtle: #dde3e1;
+      --border-strong: #c5cfcc;
+
+      /* Deep Ink & Text */
+      --ink-primary: #1d2826;
+      --ink-secondary: #4e5e5b;
+      --ink-muted: #72827f;
+
+      /* Semantic Statuses (Earthy Harmonized) */
+      --verified-fg: #2d6a4f;
+      --verified-bg: #e6f2ec;
+      --verified-border: #bddbc9;
+
+      --partial-fg: #9a6700;
+      --partial-bg: #fcf2d9;
+      --partial-border: #ebd49b;
+
+      --error-fg: #a63a2b;
+      --error-bg: #fae9e6;
+      --error-border: #ecc1ba;
+
+      /* Elevation & Radii */
+      --shadow-xs: 0 1px 2px rgba(29, 40, 38, 0.04);
+      --shadow-sm: 0 3px 10px -2px rgba(29, 40, 38, 0.06), 0 1px 3px -1px rgba(29, 40, 38, 0.04);
+      --shadow-md: 0 10px 26px -8px rgba(29, 40, 38, 0.09), 0 3px 8px -3px rgba(29, 40, 38, 0.05);
+      --shadow-toast: 0 14px 32px -8px rgba(29, 40, 38, 0.24), 0 4px 10px -2px rgba(29, 40, 38, 0.08);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 9999px;
+
+      /* Typography */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--canvas);
+      background-image: radial-gradient(rgba(162, 176, 173, 0.22) 1px, transparent 1px);
+      background-size: 22px 22px;
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: var(--ivory-main);
+      color: var(--ink-primary);
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    svg {
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Top Decorative Theme Bar */
+    .top-accent-bar {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--mineral-main) 0%, var(--ivory-main) 50%, var(--mineral-main) 100%);
+    }
+
+    /* Main Layout Wrapper */
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* ==========================================================================
+       1. TOP HEADER BAR
+       ========================================================================== */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ivory-deep);
+      box-shadow: 0 0 0 4px var(--ivory-tint), 0 0 10px rgba(217, 188, 130, 0.7);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      font-weight: 450;
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .endpoint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--ink-primary);
+      color: var(--ivory-main);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .endpoint-pill svg {
+      width: 14px;
+      height: 14px;
+      color: var(--ivory-main);
+    }
+
+    .token-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--mineral-mist);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .token-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mineral-muted);
+      transition: background-color 0.2s ease;
+    }
+
+    .token-status-pill.is-active {
+      background: var(--verified-bg);
+      border-color: var(--verified-border);
+      color: var(--verified-fg);
+    }
+
+    .token-status-pill.is-active .token-status-dot {
+      background: var(--verified-fg);
+      box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.18);
+    }
+
+    /* ==========================================================================
+       2. MAIN QUERY WORKBENCH CARD
+       ========================================================================== */
+    .workbench-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .field-helper {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* Token Input Group */
+    .token-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 40px 0 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .text-input:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--ivory-deep);
+      box-shadow: 0 0 0 3px rgba(235, 211, 162, 0.45);
+    }
+
+    .btn-eye {
+      position: absolute;
+      right: 6px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-eye:hover {
+      color: var(--ink-primary);
+      background: var(--mineral-mist);
+    }
+
+    .btn-eye svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-clear {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-clear:hover {
+      border-color: var(--mineral-main);
+      background: var(--mineral-mist);
+      color: var(--ink-primary);
+    }
+
+    .btn-clear:active {
+      transform: scale(0.97);
+    }
+
+    /* Segmented Control for Retrieval Mode */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--mineral-mist);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+
+    .mode-btn:hover:not(.is-active) {
+      color: var(--ink-primary);
+      background: rgba(255, 253, 249, 0.55);
+    }
+
+    .mode-btn.is-active {
+      background: var(--ink-primary);
+      color: var(--ivory-main);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Query Textarea & Sample Chips */
+    .char-counter {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .query-textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--ink-primary);
+      resize: vertical;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .query-textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .query-textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--ivory-deep);
+      box-shadow: 0 0 0 3px rgba(235, 211, 162, 0.48);
+    }
+
+    .sample-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sample-chips-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .prompt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--ivory-tint);
+      color: var(--ink-primary);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .prompt-chip:hover {
+      background: var(--ivory-main);
+      border-color: var(--ivory-deep);
+      transform: translateY(-1px);
+    }
+
+    .prompt-chip:active {
+      transform: scale(0.98);
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--mineral-mist);
+    }
+
+    .shortcut-hint {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .shortcut-hint kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      box-shadow: 0 1px 0 var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .btn-run {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 44px;
+      padding: 0 22px;
+      border: 1px solid var(--ink-primary);
+      border-radius: var(--radius-md);
+      background: var(--ink-primary);
+      color: var(--ivory-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+
+    .btn-run:hover:not(:disabled) {
+      background: #283633;
+      box-shadow: 0 6px 18px -4px rgba(29, 40, 38, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .btn-run:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-run:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-run svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(235, 211, 162, 0.3);
+      border-top-color: var(--ivory-main);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ==========================================================================
+       3. RESULTS / OUTPUT WORKSPACE
+       ========================================================================== */
+    .workspace-section {
+      min-height: 220px;
+    }
+
+    /* Error Callout */
+    .error-callout {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-lg);
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-fg);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .error-callout.is-visible {
+      display: flex;
+    }
+
+    .error-callout svg {
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+    }
+
+    .error-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .error-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .error-detail {
+      font-size: 0.83rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .btn-dismiss-error {
+      border: none;
+      background: transparent;
+      color: var(--error-fg);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      opacity: 0.75;
+    }
+
+    .btn-dismiss-error:hover {
+      opacity: 1;
+      background: rgba(166, 58, 43, 0.08);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 52px 24px;
+      border-radius: var(--radius-xl);
+      border: 1.5px dashed var(--mineral-main);
+      background: rgba(255, 253, 249, 0.72);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .empty-state.is-hidden {
+      display: none;
+    }
+
+    .empty-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-lg);
+      background: var(--ivory-tint);
+      border: 1px solid var(--ivory-main);
+      color: var(--ivory-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .empty-icon-wrap svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .empty-title {
+      font-size: 1.08rem;
+      font-weight: 750;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      max-width: 500px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+    }
+
+    .btn-sample {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--ivory-deep);
+      background: var(--ivory-tint);
+      color: var(--ink-primary);
+      font-size: 0.84rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-sample:hover {
+      background: var(--ivory-main);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-sample svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Full Results Container */
+    .results-view {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeUp 0.24s ease forwards;
+    }
+
+    .results-view.is-visible {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Metadata Strip */
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--mineral-mist);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .meta-pill.is-mode {
+      background: var(--ink-primary);
+      color: var(--ivory-main);
+    }
+
+    .meta-pill.is-sample {
+      background: var(--ivory-tint);
+      color: var(--ivory-ink);
+      border: 1px solid var(--ivory-main);
+    }
+
+    .btn-reset-results {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-reset-results:hover {
+      color: var(--ink-primary);
+      background: var(--mineral-mist);
+    }
+
+    /* Generated Answer Card */
+    .answer-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--ivory-deep);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 750;
+      color: var(--ink-primary);
+    }
+
+    .section-heading svg {
+      width: 17px;
+      height: 17px;
+      color: var(--ivory-ink);
+    }
+
+    .btn-copy-answer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-copy-answer:hover {
+      border-color: var(--ivory-deep);
+      background: var(--ivory-tint);
+      color: var(--ink-primary);
+    }
+
+    .btn-copy-answer svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .answer-body {
+      font-size: 0.94rem;
+      line-height: 1.68;
+      color: var(--ink-primary);
+      white-space: pre-wrap;
+    }
+
+    .citations-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--mineral-mist);
+    }
+
+    .citations-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .citation-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--ivory-tint);
+      border: 1px solid var(--ivory-main);
+      color: var(--ivory-ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    /* Claim Validation Section */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .claims-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .claim-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .claim-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .claim-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    .claim-note {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-pill.verified {
+      background: var(--verified-bg);
+      color: var(--verified-fg);
+      border: 1px solid var(--verified-border);
+    }
+
+    .status-pill.partial {
+      background: var(--partial-bg);
+      color: var(--partial-fg);
+      border: 1px solid var(--partial-border);
+    }
+
+    .status-pill.unsupported {
+      background: var(--error-bg);
+      color: var(--error-fg);
+      border: 1px solid var(--error-border);
+    }
+
+    /* Supporting Passages Section */
+    .passages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .passage-card {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease;
+    }
+
+    .passage-card:hover {
+      border-color: var(--mineral-main);
+    }
+
+    .passage-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .passage-id-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .passage-doc-id {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .passage-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--mineral-mist);
+      color: var(--ink-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .passage-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .passage-chunk {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .score-pill {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--ivory-main);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .passage-excerpt {
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      padding-left: 12px;
+      border-left: 2px solid var(--mineral-main);
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATIONS
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      background: var(--ink-primary);
+      color: var(--ivory-tint);
+      font-size: 0.83rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-toast);
+      animation: toastIn 0.2s ease forwards;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ivory-main);
+      flex-shrink: 0;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 780px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .workbench-card {
+        padding: 20px 18px;
+      }
+      .claim-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .app-shell {
+        padding: 20px 14px 48px;
+      }
+      .action-bar {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .btn-run {
+        width: 100%;
+      }
+      .shortcut-hint {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Theme Accent Bar -->
+  <div class="top-accent-bar"></div>
+
+  <div class="app-shell">
+    <!-- 1. TOP HEADER BAR -->
+    <header class="header">
+      <div class="brand-lockup">
+        <div class="brand-title-row">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1 class="brand-title">NSE RAG</h1>
+        </div>
+        <p class="brand-subtitle">National Stock Exchange Retrieval-Augmented Query Interface</p>
+      </div>
+
+      <div class="header-badges">
+        <div id="tokenStatusPill" class="token-status-pill" aria-live="polite">
+          <span class="token-status-dot" aria-hidden="true"></span>
+          <span id="tokenStatusText">No Token</span>
+        </div>
+        <div class="endpoint-pill" title="Target RAG API Endpoint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>POST /api/query</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MAIN QUERY WORKBENCH CARD -->
+    <section class="workbench-card" aria-label="Query Workbench">
+      <form id="queryForm" novalidate>
+        <div class="controls-grid">
+          <!-- Bearer API Token -->
+          <div class="field-block">
+            <label for="tokenInput" class="field-label">Bearer API Token</label>
+            <div class="token-input-row">
+              <div class="input-wrap">
+                <input
+                  id="tokenInput"
+                  type="password"
+                  class="text-input"
+                  placeholder="Enter authorized API token"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button type="button" id="toggleTokenBtn" class="btn-eye" aria-label="Show token" title="Show or hide token">
+                  <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+              <button type="button" id="clearTokenBtn" class="btn-clear">Clear</button>
+            </div>
+            <span class="field-helper">Held in page memory only; cleared on reload or close.</span>
+          </div>
+
+          <!-- Retrieval Mode -->
+          <div class="field-block">
+            <span id="modeLabel" class="field-label">Retrieval Mode</span>
+            <div class="segmented-control" role="radiogroup" aria-labelledby="modeLabel">
+              <button type="button" class="mode-btn" data-mode="dense" role="radio" aria-checked="false">dense</button>
+              <button type="button" class="mode-btn" data-mode="hybrid" role="radio" aria-checked="false">hybrid</button>
+              <button type="button" class="mode-btn is-active" data-mode="hybrid-rerank" role="radio" aria-checked="true">hybrid-rerank</button>
+            </div>
+            <span class="field-helper">Select dense, hybrid, or hybrid-rerank retrieval.</span>
+          </div>
+        </div>
+
+        <!-- Query Input -->
+        <div class="field-block">
+          <div class="field-header">
+            <label for="queryInput" class="field-label">Query</label>
+            <span id="charCounter" class="char-counter">0 chars</span>
+          </div>
+          <textarea
+            id="queryInput"
+            class="query-textarea"
+            placeholder="Ask about NSE filings, disclosures, or market circulars..."
+          ></textarea>
+
+          <!-- Quick Sample Prompt Chips -->
+          <div class="sample-chips-row">
+            <span class="sample-chips-label">Try:</span>
+            <button type="button" class="prompt-chip" data-prompt="Summarize Q3 FY26 revenue guidance & capex disclosures">
+              Q3 FY26 revenue guidance &amp; capex
+            </button>
+            <button type="button" class="prompt-chip" data-prompt="List recent board meeting outcomes for dividend announcements">
+              Board meeting dividend outcomes
+            </button>
+            <button type="button" class="prompt-chip" data-prompt="Check SEBI circular updates on T+0 settlement eligibility">
+              SEBI T+0 settlement circular
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="action-bar">
+          <div class="shortcut-hint">
+            <span>Press</span>
+            <kbd>Ctrl</kbd>
+            <span>/</span>
+            <kbd>Cmd</kbd>
+            <span>+</span>
+            <kbd>Enter</kbd>
+            <span>to submit</span>
+          </div>
+
+          <button type="submit" id="runQueryBtn" class="btn-run">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Run Query</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. RESULTS / OUTPUT WORKSPACE -->
+    <main class="workspace-section" aria-live="polite">
+      <!-- Error Callout -->
+      <div id="errorCallout" class="error-callout" role="alert">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <div class="error-content">
+          <div id="errorTitle" class="error-title"></div>
+          <div id="errorDetail" class="error-detail"></div>
+        </div>
+        <button type="button" id="dismissErrorBtn" class="btn-dismiss-error" aria-label="Dismiss error">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Default Empty State -->
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon-wrap" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </div>
+        <h2 class="empty-title">Ready for NSE RAG Queries</h2>
+        <p class="empty-desc">
+          Provide your Bearer token, choose a retrieval mode, and submit a question to inspect the generated answer, claim validation statuses, and supporting passages.
+        </p>
+        <button type="button" id="loadSampleBtn" class="btn-sample">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Load Sample Response</span>
+        </button>
+      </div>
+
+      <!-- Full Results View -->
+      <div id="resultsView" class="results-view">
+        <!-- Metadata Strip -->
+        <div class="meta-strip">
+          <div id="metaPills" class="meta-pills"></div>
+          <button type="button" id="clearResultsBtn" class="btn-reset-results">Clear output</button>
+        </div>
+
+        <!-- Generated Answer Card -->
+        <article class="answer-card">
+          <div class="card-header-row">
+            <h2 class="section-heading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>Generated Answer</span>
+            </h2>
+            <button type="button" id="copyAnswerBtn" class="btn-copy-answer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy Answer</span>
+            </button>
+          </div>
+          <div id="answerBody" class="answer-body"></div>
+          <div id="citationsRow" class="citations-row"></div>
+        </article>
+
+        <!-- Claim Validation Section -->
+        <section class="panel-card" aria-label="Claim Validation">
+          <div class="card-header-row">
+            <h2 class="section-heading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <span>Claim Validation</span>
+            </h2>
+          </div>
+          <div id="claimsList" class="claims-list"></div>
+        </section>
+
+        <!-- Supporting Passages Section -->
+        <section class="panel-card" aria-label="Supporting Passages">
+          <div class="card-header-row">
+            <h2 class="section-heading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span>Supporting Passages</span>
+            </h2>
+          </div>
+          <div id="passagesList" class="passages-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Strictly in-memory token store (never persisted to localStorage/sessionStorage)
+      let bearerToken = '';
+      let activeMode = 'hybrid-rerank';
+      let isSubmitting = false;
+      let latestAnswerText = '';
+
+      // DOM References
+      const tokenInput = document.getElementById('tokenInput');
+      const toggleTokenBtn = document.getElementById('toggleTokenBtn');
+      const clearTokenBtn = document.getElementById('clearTokenBtn');
+      const tokenStatusPill = document.getElementById('tokenStatusPill');
+      const tokenStatusText = document.getElementById('tokenStatusText');
+
+      const modeButtons = document.querySelectorAll('.mode-btn');
+      const queryInput = document.getElementById('queryInput');
+      const charCounter = document.getElementById('charCounter');
+      const promptChips = document.querySelectorAll('.prompt-chip');
+      const queryForm = document.getElementById('queryForm');
+      const runQueryBtn = document.getElementById('runQueryBtn');
+
+      const errorCallout = document.getElementById('errorCallout');
+      const errorTitle = document.getElementById('errorTitle');
+      const errorDetail = document.getElementById('errorDetail');
+      const dismissErrorBtn = document.getElementById('dismissErrorBtn');
+
+      const emptyState = document.getElementById('emptyState');
+      const loadSampleBtn = document.getElementById('loadSampleBtn');
+      const resultsView = document.getElementById('resultsView');
+      const clearResultsBtn = document.getElementById('clearResultsBtn');
+
+      const metaPills = document.getElementById('metaPills');
+      const answerBody = document.getElementById('answerBody');
+      const citationsRow = document.getElementById('citationsRow');
+      const copyAnswerBtn = document.getElementById('copyAnswerBtn');
+      const claimsList = document.getElementById('claimsList');
+      const passagesList = document.getElementById('passagesList');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // Sample Response Data for instant preview
+      const SAMPLE_RESPONSE = {
+        isSample: true,
+        mode: 'hybrid-rerank',
+        latency_ms: 412,
+        model: 'nse-rag-v2.4',
+        answer:
+          'Based on recent NSE corporate filings and SEBI market circulars, the optional T+0 rolling settlement cycle has been expanded in phases to cover the top 500 scrips by market capitalization [NSE:CIR-64218]. Eligible trades executed between 09:15 IST and 13:30 IST settle on the same day by 16:30 IST, with continuous netting supported across clearing corporations [SEBI:HO-MRD-2026-04].\n\nAdditionally, participating brokers must maintain segregated client collateral pools for T+0 obligations and publish clear fee disclosures prior to enabling instant settlement for retail accounts [NSE:CIR-64218].',
+        citations: ['NSE:CIR-64218', 'SEBI:HO-MRD-2026-04', 'NSE:REG30-108942'],
+        claims: [
+          {
+            claim: 'Optional T+0 settlement covers the top 500 scrips by market capitalization.',
+            status: 'VERIFIED',
+            note: 'Directly supported by NSE Circular CIR-64218, Section 2.1 (Eligibility Criteria).'
+          },
+          {
+            claim: 'Trading window for T+0 runs from 09:15 IST to 13:30 IST with settlement by 16:30 IST.',
+            status: 'VERIFIED',
+            note: 'Confirmed in SEBI Master Circular HO-MRD-2026-04, Annexure A.'
+          },
+          {
+            claim: 'All retail investors are automatically opted into T+0 settlement by default.',
+            status: 'UNSUPPORTED',
+            note: 'Filings specify explicit opt-in and broker-level collateral readiness are required.'
+          },
+          {
+            claim: 'Block deal windows are fully integrated into T+0 settlement.',
+            status: 'PARTIAL',
+            note: 'Only standard continuous market orders are currently enabled; block deals remain under review.'
+          }
+        ],
+        passages: [
+          {
+            doc_id: 'NSE:CIR-64218',
+            tag: 'Market Circular',
+            score: 0.964,
+            chunk: 'p. 2 · chunk 4',
+            text: 'In continuation of Exchange Circulars on the Beta version of T+0 rolling settlement, eligibility is extended in monthly tranches to the top 500 equity scrips ranked by market capitalization. Members must ensure segregated collateral allocation prior to client onboarding.'
+          },
+          {
+            doc_id: 'SEBI:HO-MRD-2026-04',
+            tag: 'SEBI Circular',
+            score: 0.931,
+            chunk: 'p. 5 · chunk 11',
+            text: 'The trading session for the optional T+0 settlement cycle shall operate continuously from 09:15 AM to 01:30 PM IST. Clearing Corporations shall complete funds and securities pay-in/pay-out by 04:30 PM IST on the same trading day.'
+          },
+          {
+            doc_id: 'NSE:REG30-108942',
+            tag: 'Clearing Notice',
+            score: 0.847,
+            chunk: 'p. 1 · chunk 2',
+            text: 'Standard market orders in eligible ISINs qualify for T+0 settlement. Separate guidelines for institutional block deal windows and custodian-settled trades will be issued following Phase-2 review.'
+          }
+        ]
+      };
+
+      // ========================================================================
+      // HELPERS
+      // ========================================================================
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+
+        const dot = document.createElement('span');
+        dot.className = 'toast-dot';
+
+        const text = document.createElement('span');
+        text.textContent = message;
+
+        toast.appendChild(dot);
+        toast.appendChild(text);
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.transition = 'opacity 0.18s ease, transform 0.18s ease';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 190);
+        }, 2800);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function updateTokenStatus() {
+        const hasToken = bearerToken.trim().length > 0;
+        tokenStatusPill.classList.toggle('is-active', hasToken);
+        tokenStatusText.textContent = hasToken ? 'Token in Memory' : 'No Token';
+      }
+
+      function showError(title, detail) {
+        errorTitle.textContent = title;
+        errorDetail.textContent = detail;
+        errorCallout.classList.add('is-visible');
+      }
+
+      function hideError() {
+        errorCallout.classList.remove('is-visible');
+      }
+
+      function setLoadingState(loading) {
+        isSubmitting = loading;
+        runQueryBtn.disabled = loading;
+        runQueryBtn.textContent = '';
+
+        if (loading) {
+          const spinner = document.createElement('span');
+          spinner.className = 'spinner';
+          const label = document.createElement('span');
+          label.textContent = 'Running Query...';
+          runQueryBtn.appendChild(spinner);
+          runQueryBtn.appendChild(label);
+        } else {
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('width', '16');
+          svg.setAttribute('height', '16');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2.2');
+          svg.setAttribute('stroke-linecap', 'round');
+          svg.setAttribute('stroke-linejoin', 'round');
+          const poly = document.createElementNS(svgNS, 'polygon');
+          poly.setAttribute('points', '5 3 19 12 5 21 5 3');
+          svg.appendChild(poly);
+
+          const label = document.createElement('span');
+          label.textContent = 'Run Query';
+          runQueryBtn.appendChild(svg);
+          runQueryBtn.appendChild(label);
+        }
+      }
+
+      // ========================================================================
+      // SAFE DOM RENDERING FOR RESULTS (Never uses innerHTML on response data)
+      // ========================================================================
+      function renderResults(data) {
+        hideError();
+        emptyState.classList.add('is-hidden');
+        resultsView.classList.add('is-visible');
+
+        // 1. Metadata Strip
+        metaPills.textContent = '';
+        const modePill = document.createElement('span');
+        modePill.className = 'meta-pill is-mode';
+        modePill.textContent = `mode: ${data.mode || activeMode}`;
+        metaPills.appendChild(modePill);
+
+        if (data.latency_ms !== undefined && data.latency_ms !== null) {
+          const latPill = document.createElement('span');
+          latPill.className = 'meta-pill';
+          latPill.textContent = `${data.latency_ms} ms`;
+          metaPills.appendChild(latPill);
+        }
+
+        if (data.model) {
+          const modelPill = document.createElement('span');
+          modelPill.className = 'meta-pill';
+          modelPill.textContent = data.model;
+          metaPills.appendChild(modelPill);
+        }
+
+        const passages = Array.isArray(data.passages) ? data.passages : [];
+        const countPill = document.createElement('span');
+        countPill.className = 'meta-pill';
+        countPill.textContent = `${passages.length} ${passages.length === 1 ? 'passage' : 'passages'}`;
+        metaPills.appendChild(countPill);
+
+        if (data.isSample) {
+          const samplePill = document.createElement('span');
+          samplePill.className = 'meta-pill is-sample';
+          samplePill.textContent = 'Sample Preview';
+          metaPills.appendChild(samplePill);
+        }
+
+        // 2. Generated Answer
+        latestAnswerText = typeof data.answer === 'string' ? data.answer : 'No answer returned.';
+        answerBody.textContent = latestAnswerText;
+
+        citationsRow.textContent = '';
+        const citations = Array.isArray(data.citations) ? data.citations : [];
+        if (citations.length > 0) {
+          citationsRow.style.display = 'flex';
+          const label = document.createElement('span');
+          label.className = 'citations-label';
+          label.textContent = 'Citations:';
+          citationsRow.appendChild(label);
+
+          citations.forEach(cit => {
+            const chip = document.createElement('span');
+            chip.className = 'citation-chip';
+            chip.textContent = String(cit);
+            citationsRow.appendChild(chip);
+          });
+        } else {
+          citationsRow.style.display = 'none';
+        }
+
+        // 3. Claim Validation
+        claimsList.textContent = '';
+        const claims = Array.isArray(data.claims) ? data.claims : [];
+        if (claims.length === 0) {
+          const emptyClaim = document.createElement('div');
+          emptyClaim.className = 'claim-note';
+          emptyClaim.textContent = 'No individual claims were returned for this response.';
+          claimsList.appendChild(emptyClaim);
+        } else {
+          claims.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'claim-item';
+
+            const main = document.createElement('div');
+            main.className = 'claim-main';
+
+            const claimText = document.createElement('div');
+            claimText.className = 'claim-text';
+            claimText.textContent = item.claim || item.text || '';
+
+            const claimNote = document.createElement('div');
+            claimNote.className = 'claim-note';
+            claimNote.textContent = item.note || item.evidence || '';
+
+            main.appendChild(claimText);
+            if (claimNote.textContent) main.appendChild(claimNote);
+
+            const rawStatus = String(item.status || 'PARTIAL').toUpperCase();
+            const badge = document.createElement('span');
+            const statusClass =
+              rawStatus === 'VERIFIED' ? 'verified' :
+              rawStatus === 'UNSUPPORTED' ? 'unsupported' : 'partial';
+            badge.className = `status-pill ${statusClass}`;
+            badge.textContent = rawStatus;
+
+            row.appendChild(main);
+            row.appendChild(badge);
+            claimsList.appendChild(row);
+          });
+        }
+
+        // 4. Supporting Passages
+        passagesList.textContent = '';
+        if (passages.length === 0) {
+          const emptyP = document.createElement('div');
+          emptyP.className = 'claim-note';
+          emptyP.textContent = 'No supporting passages were returned.';
+          passagesList.appendChild(emptyP);
+        } else {
+          passages.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'passage-card';
+
+            const top = document.createElement('div');
+            top.className = 'passage-top';
+
+            const idGroup = document.createElement('div');
+            idGroup.className = 'passage-id-group';
+
+            const docId = document.createElement('span');
+            docId.className = 'passage-doc-id';
+            docId.textContent = p.doc_id || p.source || 'NSE Document';
+            idGroup.appendChild(docId);
+
+            if (p.tag || p.category) {
+              const tag = document.createElement('span');
+              tag.className = 'passage-tag';
+              tag.textContent = p.tag || p.category;
+              idGroup.appendChild(tag);
+            }
+
+            const rightMeta = document.createElement('div');
+            rightMeta.className = 'passage-meta-right';
+
+            if (p.chunk || p.page) {
+              const chunk = document.createElement('span');
+              chunk.className = 'passage-chunk';
+              chunk.textContent = p.chunk || `p. ${p.page}`;
+              rightMeta.appendChild(chunk);
+            }
+
+            if (p.score !== undefined && p.score !== null) {
+              const score = document.createElement('span');
+              score.className = 'score-pill';
+              const num = Number(p.score);
+              score.textContent = `score ${Number.isFinite(num) ? num.toFixed(3) : p.score}`;
+              rightMeta.appendChild(score);
+            }
+
+            top.appendChild(idGroup);
+            top.appendChild(rightMeta);
+
+            const excerpt = document.createElement('p');
+            excerpt.className = 'passage-excerpt';
+            excerpt.textContent = p.text || p.content || '';
+
+            card.appendChild(top);
+            card.appendChild(excerpt);
+            passagesList.appendChild(card);
+          });
+        }
+      }
+
+      // ========================================================================
+      // LIVE API SUBMISSION (POST /api/query)
+      // ========================================================================
+      async function submitQuery() {
+        if (isSubmitting) return;
+        hideError();
+
+        const query = queryInput.value.trim();
+        if (!bearerToken.trim()) {
+          showError('Missing Bearer API Token', 'Enter your authorized Bearer API token before submitting a query to POST /api/query.');
+          tokenInput.focus();
+          return;
+        }
+        if (!query) {
+          showError('Empty Query', 'Please enter a question about NSE filings, disclosures, or market circulars.');
+          queryInput.focus();
+          return;
+        }
+
+        setLoadingState(true);
+        const startTime = performance.now();
+
+        try {
+          const response = await fetch('/api/query', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${bearerToken.trim()}`
+            },
+            body: JSON.stringify({ query, mode: activeMode })
+          });
+
+          const elapsed = Math.round(performance.now() - startTime);
+
+          if (!response.ok) {
+            let detail = `Server responded with HTTP ${response.status} ${response.statusText}.`;
+            try {
+              const errJson = await response.json();
+              if (errJson && (errJson.detail || errJson.error || errJson.message)) {
+                detail = String(errJson.detail || errJson.error || errJson.message);
+              }
+            } catch (_) {
+              // Keep default HTTP status message
+            }
+
+            if (response.status === 401 || response.status === 403) {
+              showError(`Authentication Error (${response.status})`, `${detail} Please verify your Bearer API token.`);
+            } else {
+              showError(`API Error (${response.status})`, detail);
+            }
+            return;
+          }
+
+          const data = await response.json();
+          if (data.latency_ms === undefined) data.latency_ms = elapsed;
+          if (!data.mode) data.mode = activeMode;
+          renderResults(data);
+        } catch (err) {
+          showError(
+            'Network Error',
+            'Unable to reach POST /api/query. Check that the backend server is running and accessible, or click "Load Sample Response" to preview the interface.'
+          );
+        } finally {
+          setLoadingState(false);
+        }
+      }
+
+      // ========================================================================
+      // EVENT LISTENERS
+      // ========================================================================
+      tokenInput.addEventListener('input', (e) => {
+        bearerToken = e.target.value;
+        updateTokenStatus();
+      });
+
+      toggleTokenBtn.addEventListener('click', () => {
+        const isPassword = tokenInput.type === 'password';
+        tokenInput.type = isPassword ? 'text' : 'password';
+        toggleTokenBtn.setAttribute('aria-label', isPassword ? 'Hide token' : 'Show token');
+      });
+
+      clearTokenBtn.addEventListener('click', () => {
+        bearerToken = '';
+        tokenInput.value = '';
+        tokenInput.type = 'password';
+        updateTokenStatus();
+        showToast('Bearer token cleared from memory');
+      });
+
+      modeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.getAttribute('data-mode');
+          modeButtons.forEach(b => {
+            const selected = b === btn;
+            b.classList.toggle('is-active', selected);
+            b.setAttribute('aria-checked', String(selected));
+          });
+        });
+      });
+
+      queryInput.addEventListener('input', () => {
+        charCounter.textContent = `${queryInput.value.length} chars`;
+      });
+
+      promptChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          queryInput.value = chip.getAttribute('data-prompt') || '';
+          charCounter.textContent = `${queryInput.value.length} chars`;
+          queryInput.focus();
+        });
+      });
+
+      queryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitQuery();
+      });
+
+      queryInput.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          submitQuery();
+        }
+      });
+
+      dismissErrorBtn.addEventListener('click', hideError);
+
+      loadSampleBtn.addEventListener('click', () => {
+        if (!queryInput.value.trim()) {
+          queryInput.value = 'Check SEBI circular updates on T+0 settlement eligibility';
+          charCounter.textContent = `${queryInput.value.length} chars`;
+        }
+        renderResults({ ...SAMPLE_RESPONSE, mode: activeMode });
+        showToast('Loaded sample NSE RAG response');
+      });
+
+      clearResultsBtn.addEventListener('click', () => {
+        resultsView.classList.remove('is-visible');
+        emptyState.classList.remove('is-hidden');
+        hideError();
+      });
+
+      copyAnswerBtn.addEventListener('click', () => {
+        if (latestAnswerText && copyToClipboard(latestAnswerText)) {
+          showToast('Generated answer copied to clipboard');
+        }
+      });
+
+      updateTokenStatus();
+    })();
+  </script>
+</body>
+</html>

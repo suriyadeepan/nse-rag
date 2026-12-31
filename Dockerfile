@@ -15,7 +15,7 @@ COPY --from=builder /app/.venv /app/.venv
 # Serving only: no PDF parsing on AWS, so drop PyMuPDF from the runtime image.
 RUN rm -rf /app/.venv/lib/python3*/site-packages/pymupdf* /app/.venv/lib/python3*/site-packages/fitz* 2>/dev/null || true
 COPY src ./src
-COPY infra/ec2/load_secrets.py infra/ec2/container_entrypoint.py ./infra/ec2/
+COPY infra/ec2/load_secrets.py infra/ec2/container_entrypoint.py infra/ec2/ui.html ./infra/ec2/
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH="/app/src" VIRTUAL_ENV="/app/.venv"
 USER app
 EXPOSE 8000

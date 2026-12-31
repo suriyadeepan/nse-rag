@@ -31,3 +31,12 @@
 
 ## 2026-12-21 — Retheme deployed + demo respun
 - Started instance, deployed rethemed `ui.html` to `/var/www/nse-rag/` (md5 verified local==EC2==served over HTTPS). `/health` 200 after index load (36,853 nodes). Operator confirmed demo working in browser with new light theme. Instance stopped again afterward per operator instruction.
+
+## 2026-12-31 — New /ui look from templates/rag-ui-template.html
+- Operator asked: remote `/ui` must look exactly like `templates/rag-ui-template.html`, keep its Sample Response, use real Try questions, remember the bearer token, and hide it when already saved.
+- `infra/ec2/ui.html` rebuilt from that template: CSS byte-identical (test-asserted); only JS wiring adapted — request field `question`, real `references` mapped to passages/citations, real claim statuses (Supported/Unsupported/Needs review) mapped to badge classes, `validation_note` + insufficient-evidence pill shown, http(s) source links per passage.
+- Try chips replaced with 3 questions verified against the cloud (`eval/f106-demo-questions.md`: Mastek, Acme Solar, AU Small Finance, 2026-11-30).
+- Token: remembered in browser `localStorage` (`nse-rag-bearer-token`, operator decision overrides the old never-persist rule); on load a saved token fills the box and hides the token row; clicking the `Token Saved` pill reveals it again; Clear forgets it. Still sent only as a Bearer header to same-origin `/api/query`; never in URL/body/cookie.
+- Sample Response kept as in the template (fake preview data, labelled "Sample Preview").
+- FastAPI now also serves the same page at `GET /ui` (public shell, no token needed to load); Dockerfile copies `ui.html`; `scripts/f106_1_spin_up.sh` copies it to `/var/www/nse-rag/ui.html` on every spin-up.
+- Verified: headless-Chrome smoke (saved token hidden, Sample Response renders answer/claims/passages); `tests/test_web_ui.py` + `tests/test_api.py` pass. Remote deploy: see below.
