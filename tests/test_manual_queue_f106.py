@@ -179,3 +179,17 @@ def test_crisil_dropped_rows_never_queued_for_download(tmp_path):
     assert sel == {"crisil:1", "crisil:2"}  # legacy dropped-but-failed row re-selected for repair
     company, rating = mod.parse_title("NVA Asset 1 Trust:Update for NVA Asset 1 Trust (Originator: X)")
     assert company and not rating  # no rating signal -> dropped by run(), status skipped_noise
+
+
+def test_scan_failures_never_crissil_by_docid(tmp_path):
+    # Even if source_system differs, a crisil:* doc must never enter the queue.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ingest106", "scripts/ingest_range_f106.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    manifest = _manifest(tmp_path)
+    con = sqlite3.connect(manifest)
+    con.execute("UPDATE documents SET doc_id='crisil:99', source_system='tier2', error_message='html_error_page'")
+    con.commit(); con.close()
+    assert mod.scan_failures(manifest, "2026-12-14", "2026-12-20") == []
+    with ManualQueue(manifest) as q:
+        assert q.list() == []

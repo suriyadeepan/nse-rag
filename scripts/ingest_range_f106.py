@@ -45,8 +45,9 @@ def scan_failures(manifest_path: Path, start: str, end: str) -> list[dict]:
     with ManualQueue(manifest_path) as queue:
         for row in rows:
             reason, category = None, None
-            if "crisil" in (row.get("source_system") or "").lower():
-                continue  # handled by CRISIL title lane; never manual queue
+            if "crisil" in (row.get("source_system") or "").lower() \
+                    or (row.get("doc_id") or "").lower().startswith("crisil:"):
+                continue  # handled by CRISIL title lane; never manual queue (any failure kind)
             if row.get("status") == "failed":
                 reason = row.get("error_message") or "download_failed"
                 category = category_for_reason(reason, row.get("source_system"))
