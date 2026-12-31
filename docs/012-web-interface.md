@@ -40,3 +40,4 @@
 - Sample Response kept as in the template (fake preview data, labelled "Sample Preview").
 - FastAPI now also serves the same page at `GET /ui` (public shell, no token needed to load); Dockerfile copies `ui.html`; `scripts/f106_1_spin_up.sh` copies it to `/var/www/nse-rag/ui.html` on every spin-up.
 - Verified: headless-Chrome smoke (saved token hidden, Sample Response renders answer/claims/passages); `tests/test_web_ui.py` + `tests/test_api.py` pass. Remote deploy: see below.
+- Remote deploy verified 2026-12-31: EC2 started, `ui.html` copied to `/var/www/nse-rag/` (md5 local==server==served `https://15.207.74.20/ui`), `/health` ok (35,033 points), real Try question (Mastek 2026-11-30) returned HTTP 200 with 3 references + 6 claims in ~9s. Instance stopped again (EBS kept).
