@@ -44,6 +44,8 @@ def test_select_jobs_excludes_crisil_invalid_and_other_categories():
             _job("nse:3", url="https://www.nseindia.in/-"),
             _job("nse:4", category="embed_failed"), _job("nse:5", status="COMPLETED"),
             _job("bse-qip:6", category="http_blocked", url="https://beta.bseindia.com/a.pdf")]
+    jobs.append(_job("bse-qip:7", url="https://beta.bseindia.com/big.pdf", title="Big"))
+    jobs[-1]["reason"] = "size_out_of_bounds: actual size 200000000 out of bounds"
     got = [j["doc_id"] for j in m.select_jobs(jobs)]
     assert got == ["icra:1", "bse-qip:6"]
     assert [j["doc_id"] for j in m.select_jobs(jobs, limit=1)] == ["icra:1"]

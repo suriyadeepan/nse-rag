@@ -55,7 +55,8 @@ def is_crisil(job: dict) -> bool:
 
 def select_jobs(jobs: list[dict], categories=RETRY_CATEGORIES, limit: int = 0) -> list[dict]:
     out = [j for j in jobs if j["status"] == "PENDING" and j["category"] in categories
-           and not is_crisil(j) and usable_url(j.get("source_url"))]
+           and not is_crisil(j) and usable_url(j.get("source_url"))
+           and not (j.get("reason") or "").startswith("size_out_of_bounds")]
     return out[:limit] if limit else out
 
 
