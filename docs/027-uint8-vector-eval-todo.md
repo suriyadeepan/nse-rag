@@ -9,8 +9,8 @@ Long runs always under `caffeinate -dimsu` in tmux.
       all 116 ground-truth links resolve. Unit tests.
 - [x] T003 uint8 quantizer (global affine scale, clip, round) + query-side map. Unit tests
       for bounds/determinism; record chosen quantile and scale in the journal.
-- [ ] T004 Embed corpus once via PAIL (caffeinated tmux, resumable), cache vectors to disk
-      with counts verified (38,937 × 768).
+- [x] T004 Corpus vectors cached (38,937 × 768): reused existing `f104_chunks_768` PAIL
+      vectors (22,498/22,771 unique; cosine 0.9999 verified), embedded only 273 missing via PAIL.
 - [ ] T005 Build `f107_fp32` and `f107_uint8` collections from the cached vectors; wait for
       optimizer green; record per-collection disk bytes.
 - [ ] T006 Retrieval eval: Recall@1/3/5/10, MRR@10, nDCG@10, multi-hop all-gold, per-category,

@@ -19,3 +19,12 @@ evidence. Task status lives in `docs/027-uint8-vector-eval-todo.md`, not here.
 
 - Per operator instruction the spec now lives at `docs/feat/F10.7-uint8-vector-evaluation.md` (approved decisions included: dense-only two arms, fixed muse-ember-1.1 judge). The `docs/027-*` files remain as companions.
 - T002/T003 implemented in `scripts/f107_eval_common.py` + `tests/test_f107_eval_common.py` (4 tests pass): corpus loads 38,937 instances; all 116 ground-truth links resolve by (file, index, sha16); quantizer bounds/determinism/clip tested; Recall/MRR/nDCG hand-checked.
+
+## T004 revision (2027-01-01, operator flag: "do we not already have embeddings?")
+- Corpus texts already live in `f104_chunks_768` with PAIL trunc768 vectors.
+- Verified: 22,498/22,771 unique corpus texts matched by sha16 there; fresh PAIL
+  re-embed cosine vs retrieved vector = 0.9999 (same space).
+- Full re-embed stopped at 1,064/22,771. Reused retrieved vectors; embedded only
+  the 273 missing unique texts via PAIL (64.9s).
+- Result: `data/f107_cache/corpus_vectors.npy` 38937x768; quantizer scale
+  (q0.999 of |components|) = 0.13926655299961638. Script: `scripts/f107_reuse_vectors.py`.
