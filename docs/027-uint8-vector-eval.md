@@ -28,3 +28,9 @@ evidence. Task status lives in `docs/027-uint8-vector-eval-todo.md`, not here.
   the 273 missing unique texts via PAIL (64.9s).
 - Result: `data/f107_cache/corpus_vectors.npy` 38937x768; quantizer scale
   (q0.999 of |components|) = 0.13926655299961638. Script: `scripts/f107_reuse_vectors.py`.
+
+## T005 done (2027-01-01)
+- Built `f107_fp32` and `f107_uint8`: 38,937 points each, optimizer ok.
+- Settled disk (re-measured after optimizer green): FP32 201 MB vs uint8 117 MB
+  => 41.8% total saving (84 MB); dense-only saving ~90 MB as expected (119.6->29.9 MB raw).
+- First disk reading (936 MB FP32) was mid-merge with old+new segments; discarded.

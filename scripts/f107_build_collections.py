@@ -35,7 +35,7 @@ for name, datatype, arr in [("f107_fp32", models.Datatype.FLOAT32, vecs), ("f107
     # wait optimizer green
     for _ in range(120):
         info = client.get_collection(name)
-        st = str(info.optimizer_status.status) if info.optimizer_status else "?"
+        st = str(getattr(info.optimizer_status, "status", info.optimizer_status))
         if "ok" in st.lower() and "error" not in st.lower(): break
         time.sleep(5)
     cnt = client.count(name).count

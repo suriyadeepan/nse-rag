@@ -11,8 +11,8 @@ Long runs always under `caffeinate -dimsu` in tmux.
       for bounds/determinism; record chosen quantile and scale in the journal.
 - [x] T004 Corpus vectors cached (38,937 × 768): reused existing `f104_chunks_768` PAIL
       vectors (22,498/22,771 unique; cosine 0.9999 verified), embedded only 273 missing via PAIL.
-- [ ] T005 Build `f107_fp32` and `f107_uint8` collections from the cached vectors; wait for
-      optimizer green; record per-collection disk bytes.
+- [x] T005 Both collections built (38,937 pts, optimizer ok). Settled disk: FP32 201 MB
+      vs uint8 117 MB (41.8% saving).
 - [ ] T006 Retrieval eval: Recall@1/3/5/10, MRR@10, nDCG@10, multi-hop all-gold, per-category,
       A-vs-B Kendall tau; warm latency p50/p95 per arm. Raw JSONL to `eval/`.
 - [ ] T007 Answer eval phase 1: granite 4.1 (PAIL) on both arms, resumable per-question JSONL.
