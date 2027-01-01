@@ -51,6 +51,14 @@ def _settings():
     return RetrievalSettings(candidate_top_k=10, top_k=5)
 
 
+def test_default_collection_uses_int8():
+    store = QdrantChunkStore.in_memory(collection="int8default", dim=DIM)
+    assert store.int8_quantization is True
+    store.ensure_collection()
+    qc = store.client.get_collection("int8default").config.params.vectors["dense"].quantization_config
+    assert qc is not None and qc.scalar.type.value == "int8"
+
+
 def test_byte_identical_docs_keep_distinct_points():
     idx = _indexes()
     idx.store.upsert_nodes([

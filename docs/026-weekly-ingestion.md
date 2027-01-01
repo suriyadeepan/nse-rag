@@ -106,3 +106,11 @@
 - Automation: `f106_2_upload_week.sh` Stage D runs both retries after upload (sequential by design - same SQLite manifest; SKIP_RETRIES=1 to skip), Stage E re-runs pipeline+upload for recovered docs, end-of-script prints queue stats + manual retry commands + page instructions. `ingest_range_f106.py queue stats` prints pending by category/source.
 - Queue UI (`/man-job-queue`): default shows PENDING; filters for category, status, source (icra/nse/bse-qip/crisil... from doc_id prefix/URL host) and keyword search; pending-by-category counts on top; cards show category/source/doc_id. Live verified: source=icra&category=download_failed -> 227 of 309.
 - Tests: 268 passed.
+
+## 2027-01-01 — INT8 quantization made the default everywhere (operator-requested)
+
+- Root cause found: F10.4 added `int8_quantization` defaulting to **False** (`dc4a2fc`); only one-off F10.4 scripts passed `True`. The main path `open_qdrant_indexes` never passed it, and `ensure_collection` applied quantization only at creation — so the default `nse_equity_chunks` collection was built unquantized while `f104_chunks_768` (built by the F10.4 script) had INT8.
+- Fix: default flipped to `True` in `QdrantChunkStore.__init__`/`from_url`/`in_memory`, explicit `int8_quantization=True` in `open_qdrant_indexes`, and `ensure_collection` now heals an existing unquantized collection via `update_collection` with `VectorParamsDiff` (probe-verified on the real server; the plain `quantization_config=` form silently no-ops, and Qdrant local/in-memory mode returns False for updates).
+- Local verified: legacy `nse_equity_chunks` (1536-dim, 37,299 pts) went `quant=None` → int8 (quantile 0.99), status green. Disk 384 → 437 MB right after (optimizer keeps old + new segments during the merge; not a shrink claim). `f104_chunks_768` already int8.
+- Remote verified (operator-approved): home IP had changed (59.93.8.155 → 120.56.210.235), so SSH was blocked; Terraform plan showed exactly 1 change (SSH SG rule) and was applied. EC2 Qdrant has only `f104_chunks_768` (35,033 pts), already int8/green — heal call is a no-op there. Tunnel used: `ssh -L 16333:127.0.0.1:6333` (Qdrant port is loopback-only on EC2).
+- Tests: `uv run pytest` 281 passed (incl. new `test_default_collection_uses_int8`). `ruff` not installed in this env (`Failed to spawn: ruff`), so lint not run.

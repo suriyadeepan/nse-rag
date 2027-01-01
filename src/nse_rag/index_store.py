@@ -61,6 +61,7 @@ def open_qdrant_indexes(
         collection=collection_name or _os.environ.get("QDRANT_COLLECTION") or DEFAULT_COLLECTION,
         dim=dim,
         api_key=_os.environ.get("QDRANT_API_KEY") or None,
+        int8_quantization=True,
     )
     resolved_store.ensure_collection()
     return QdrantIndexes(store=resolved_store, embedder=resolved_embedder, collection=resolved_store.collection)

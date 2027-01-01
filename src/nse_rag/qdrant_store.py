@@ -94,7 +94,7 @@ class QdrantIndexes:
 
 
 class QdrantChunkStore:
-    def __init__(self, client: QdrantClient, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, int8_quantization: bool = False, quantization_quantile: float = 0.99) -> None:
+    def __init__(self, client: QdrantClient, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, int8_quantization: bool = True, quantization_quantile: float = 0.99) -> None:
         self.client = client
         self.collection = collection
         self.dim = dim
@@ -102,12 +102,21 @@ class QdrantChunkStore:
         self.quantization_quantile = quantization_quantile
 
     @classmethod
-    def from_url(cls, url: str, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, api_key: str | None = None, int8_quantization: bool = False) -> "QdrantChunkStore":
+    def from_url(cls, url: str, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, api_key: str | None = None, int8_quantization: bool = True) -> "QdrantChunkStore":
         return cls(QdrantClient(url=url, api_key=api_key or None), collection=collection, dim=dim, int8_quantization=int8_quantization)
 
     @classmethod
-    def in_memory(cls, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, int8_quantization: bool = False) -> "QdrantChunkStore":
+    def in_memory(cls, *, collection: str = DEFAULT_COLLECTION, dim: int = EMBEDDING_DIM, int8_quantization: bool = True) -> "QdrantChunkStore":
         return cls(QdrantClient(location=":memory:"), collection=collection, dim=dim, int8_quantization=int8_quantization)
+
+    def _scalar_quantization(self) -> models.ScalarQuantization:
+        return models.ScalarQuantization(
+            scalar=models.ScalarQuantizationConfig(
+                type=models.ScalarType.INT8,
+                quantile=self.quantization_quantile,
+                always_ram=False,
+            ),
+        )
 
     def ensure_collection(self) -> None:
         names = {c.name for c in self.client.get_collections().collections}
@@ -117,16 +126,14 @@ class QdrantChunkStore:
             size = vectors[DENSE_VECTOR].size if isinstance(vectors, dict) else getattr(vectors, "size", None)
             if size not in (None, self.dim):
                 raise ValueError(f"Qdrant collection {self.collection} dim {size} != expected {self.dim}; refusing to mix spaces")
+            dense = vectors.get(DENSE_VECTOR) if isinstance(vectors, dict) else None
+            if self.int8_quantization and dense is not None and dense.quantization_config is None:
+                self.client.update_collection(
+                    collection_name=self.collection,
+                    vectors_config={DENSE_VECTOR: models.VectorParamsDiff(quantization_config=self._scalar_quantization())},
+                )
             return
-        quantization_config = None
-        if self.int8_quantization:
-            quantization_config = models.ScalarQuantization(
-                scalar=models.ScalarQuantizationConfig(
-                    type=models.ScalarType.INT8,
-                    quantile=self.quantization_quantile,
-                    always_ram=False,
-                ),
-            )
+        quantization_config = self._scalar_quantization() if self.int8_quantization else None
         self.client.create_collection(
             collection_name=self.collection,
             vectors_config={
