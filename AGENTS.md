@@ -65,6 +65,7 @@ These tools are optional engineering aids, not runtime dependencies of nseiq. Us
 ## PAIL bugs
 - Mac httpx->PAIL: `trust_env=False` (system proxy `127.0.0.1:8000` drops `*.ts.net`; curl unaffected).
 - Any time a PAIL bug comes up (server, registry, models, MCP tools), add it to `~/repo/pail/docs/pail-bugs.md`: symptom, evidence, root cause, fix, status. Append new entries; never rewrite existing ones.
+- Use PAIL (amd64) for building Docker images; never build amd64 images on this Mac (Apple Silicon emulation is slow/stuck).
 
 ## Long-running processes
 - Any process expected to run >20 minutes (crawls, harvests, bulk jobs) MUST be caffeinated on macOS (idle sleep freezes background work): run `caffeinate -dimsu` for the duration, e.g. in a dedicated tmux session (`tmux new-session -d -s caffeinate "caffeinate -dimsu"`), and kill it when the job finishes. Verify with `pmset -g assertions` if unsure.
