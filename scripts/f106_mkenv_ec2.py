@@ -36,7 +36,7 @@ def main() -> int:
     env["EMBEDDING_DIMENSIONS"] = "768"
     env["NSE_INDEX_BACKEND"] = "qdrant"
     env["QDRANT_URL"] = "http://nse-qdrant-f105:6333"
-    env["QDRANT_COLLECTION"] = "f104_chunks_768"
+    env["QDRANT_COLLECTION"] = "f104_chunks_768_u8"  # F10.7a
     env["NSE_MANUAL_QUEUE_PAGE"] = "0"
     with open(ENV_PATH, "w") as fh:
         for key in sorted(env):
