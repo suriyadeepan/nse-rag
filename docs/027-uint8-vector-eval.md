@@ -34,3 +34,10 @@ evidence. Task status lives in `docs/027-uint8-vector-eval-todo.md`, not here.
 - Settled disk (re-measured after optimizer green): FP32 201 MB vs uint8 117 MB
   => 41.8% total saving (84 MB); dense-only saving ~90 MB as expected (119.6->29.9 MB raw).
 - First disk reading (936 MB FP32) was mid-merge with old+new segments; discarded.
+
+## T006 done (2027-01-01)
+- Recall@10: FP32 0.8784 vs uint8 0.8988 (+2.0 pts uint8); MRR@10 0.7926 vs 0.8027.
+- Kendall tau top-10 mean 0.9561. Per-category: no category drops under uint8.
+- Warm latency p50/p95: FP32 4.59/6.25 ms vs uint8 7.23/9.34 ms (300 searches/arm).
+- nDCG can exceed 1 (duplicate chunks with same sha counted per hit); same for both arms.
+- Raw: eval/f107-retrieval.jsonl, summary eval/f107-retrieval-summary.json.

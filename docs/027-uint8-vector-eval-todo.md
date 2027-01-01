@@ -13,8 +13,8 @@ Long runs always under `caffeinate -dimsu` in tmux.
       vectors (22,498/22,771 unique; cosine 0.9999 verified), embedded only 273 missing via PAIL.
 - [x] T005 Both collections built (38,937 pts, optimizer ok). Settled disk: FP32 201 MB
       vs uint8 117 MB (41.8% saving).
-- [ ] T006 Retrieval eval: Recall@1/3/5/10, MRR@10, nDCG@10, multi-hop all-gold, per-category,
-      A-vs-B Kendall tau; warm latency p50/p95 per arm. Raw JSONL to `eval/`.
+- [x] T006 Retrieval eval done: Recall@10 FP32 0.8784 vs uint8 0.8988; tau 0.9561;
+      latency p50 4.59 vs 7.23 ms. Raw JSONL in `eval/`.
 - [ ] T007 Answer eval phase 1: granite 4.1 (PAIL) on both arms, resumable per-question JSONL.
 - [ ] T008 Answer eval phase 2: muse-ember-1.1 (OpenCode Go) on both arms, same passages.
 - [ ] T009 Judge + score: atomic-fact recall, correctness, faithfulness, numeric exact match,
