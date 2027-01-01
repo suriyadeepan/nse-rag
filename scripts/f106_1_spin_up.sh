@@ -12,7 +12,7 @@ REGION="ap-south-1"
 SSH_KEY="$HOME/.ssh/id_ed25519_nse_aws"
 TOKEN_FILE="$HOME/.f106-demo-token"
 HOST="15.207.74.20"
-APP_IMAGE_ECR="025232685609.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:d773d19"
+APP_IMAGE_ECR="025232685609.dkr.ecr.ap-south-1.amazonaws.com/nse-rag:80165c1"
 TFVARS="infra/terraform/terraform.tfvars"
 
 echo "== Step 1: check your home IP still matches the firewall =="
