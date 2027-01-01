@@ -3,7 +3,7 @@
 Status source for F10.7. One task at a time; check `git status` before each top-level task.
 Long runs always under `caffeinate -dimsu` in tmux.
 
-- [ ] T001 Probe PAIL: confirm qwen3-embedding-8b embed path and the exact granite 4.1 model
+- [x] T001 Probe PAIL: confirm qwen3-embedding-8b embed path and the exact granite 4.1 model
       id for `llm_infer`; record both in the journal. Fail closed if either is missing.
 - [ ] T002 Corpus loader + sha map: load the 5 sample files, verify 38,937 instances and that
       all 116 ground-truth links resolve. Unit tests.

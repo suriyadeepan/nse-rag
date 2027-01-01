@@ -86,11 +86,9 @@ actually discards the originals. This feature evaluates that version properly.
 - Moving chunk *text* out of Qdrant (separate idea, not this feature).
 - Re-embedding with any model other than PAIL qwen3-8B.
 
-## Open decisions (needs operator approval)
+## Decisions (operator-approved 2027-01-01)
 
-1. Arms: A/B only, or also Arm C (scalar INT8 quantization, current production config) as a
-   reference? Context only — it never saves disk.
-2. Retrieval mode for the headline comparison: dense-only (recommended — isolates the
-   vector-storage effect) or production hybrid (dense+sparse BM25, which dilutes the effect)?
-3. Answer judge: one fixed judge for both LLM phases (recommended: muse-ember-1.1) vs each
-   answering model judging itself vs no LLM judge (atomic-fact checks only)?
+1. Arms: **A/B only** (FP32 vs uint8-storage), dense-only headline retrieval. No scalar-INT8
+   reference arm, no hybrid runs.
+2. Judge: **one fixed judge for both LLM phases — muse-ember-1.1** via OpenCode Go.
+3. Spec approved as written with the decisions above.
