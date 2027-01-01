@@ -41,3 +41,12 @@ evidence. Task status lives in `docs/027-uint8-vector-eval-todo.md`, not here.
 - Warm latency p50/p95: FP32 4.59/6.25 ms vs uint8 7.23/9.34 ms (300 searches/arm).
 - nDCG can exceed 1 (duplicate chunks with same sha counted per hit); same for both arms.
 - Raw: eval/f107-retrieval.jsonl, summary eval/f107-retrieval-summary.json.
+
+## Smoke test (2027-01-01, operator-requested pause)
+- Full granite run stopped after 14 answers (kept, resumable in eval/f107-answers-granite.jsonl).
+- Smoke: Q001-Q005 (exact_fact_numeric), FP32 top-5 passages, granite vs muse-ember-1.1,
+  same prompt/protocol; judged by muse (atomic-fact recall, correctness, faithfulness, numeric).
+- Granite: mean fact recall 0.50, Supported 1/5, Partial 3/5, Unsupported 1/5 (abstained Q002;
+  muse also abstained Q002 - gold not in top-5). Faithfulness Supported 5/5.
+- Muse: mean fact recall 0.69, Supported 2/5 (computed on 4/5 at first read; see log).
+- Granite mean latency ~13s/answer (incl. claim check). No errors, citations present.
