@@ -1,0 +1,42 @@
+{
+  "f107_fp32": {
+    "n": 100,
+    "atomic_fact_recall": 0.5742,
+    "numeric_match_exact_fact": 0.7912,
+    "abstention_recall": 0.75,
+    "abstention_precision": 1.0,
+    "false_abstain_rate": 0.1522,
+    "mean_latency_s": 7.2759,
+    "errors": 0,
+    "per_category_fact_recall": {
+      "abstention_hallucination_trap": 0.1875,
+      "dense_neighbor_disambiguation": 0.6354,
+      "exact_fact_numeric": 0.7,
+      "identifier_code_regulatory": 0.625,
+      "multi_hop_synthesis": 0.0,
+      "ocr_noisy_multilingual": 0.5417,
+      "paraphrased_semantic": 0.7321,
+      "tabular_financial_reasoning": 0.7798
+    }
+  },
+  "f107_uint8": {
+    "n": 100,
+    "atomic_fact_recall": 0.5725,
+    "numeric_match_exact_fact": 0.7771,
+    "abstention_recall": 0.75,
+    "abstention_precision": 1.0,
+    "false_abstain_rate": 0.1413,
+    "mean_latency_s": 7.3304,
+    "errors": 0,
+    "per_category_fact_recall": {
+      "abstention_hallucination_trap": 0.2083,
+      "dense_neighbor_disambiguation": 0.599,
+      "exact_fact_numeric": 0.7,
+      "identifier_code_regulatory": 0.625,
+      "multi_hop_synthesis": 0.0,
+      "ocr_noisy_multilingual": 0.625,
+      "paraphrased_semantic": 0.7202,
+      "tabular_financial_reasoning": 0.7619
+    }
+  }
+}

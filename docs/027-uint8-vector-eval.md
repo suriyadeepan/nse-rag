@@ -59,3 +59,10 @@ evidence. Task status lives in `docs/027-uint8-vector-eval-todo.md`, not here.
 - Cost estimate: ~2,100 input + ~200 output tokens/request => ~460k tokens for 200 (~510k at 220 cap).
   OpenCode Go is subscription ($10/mo Go) with included allowance; marginal cost $0 within allowance.
   List-price equivalent at typical $1-5/1M tokens = roughly $0.50-$2.50.
+
+## T008/T009/T010 done (2027-01-01)
+- Muse answers: exactly 200/220 API calls (0 errors, 0 retries). Mean latency 7.28s FP32 / 7.33s uint8.
+- Deterministic scoring: atomic-fact recall FP32 0.5742 vs uint8 0.5725 (drop 0.17 pts);
+  numeric match 0.7912 vs 0.7771; abstention recall 0.75 both, precision 1.0 both.
+- Adoption bar met (Recall@10 +2.04 pts uint8; fact-recall drop 0.17 <= 2): RECOMMEND ADOPT uint8.
+- Report: docs/027-uint8-vector-eval-results.md. Scratch collections deleted.

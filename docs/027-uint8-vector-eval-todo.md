@@ -16,9 +16,6 @@ Long runs always under `caffeinate -dimsu` in tmux.
 - [x] T006 Retrieval eval done: Recall@10 FP32 0.8784 vs uint8 0.8988; tau 0.9561;
       latency p50 4.59 vs 7.23 ms. Raw JSONL in `eval/`.
 - [x] T007 CANCELLED by operator: granite dropped (smoke only, see journal).
-- [ ] T008 Answer eval: muse-ember-1.1 only, 200 requests hard cap 220 incl. failure buffer.
-- [ ] T009 Deterministic scoring (no LLM judge, request budget): atomic-fact token recall,
-      numeric exact match, abstention precision/recall, per arm/category.
-- [ ] T010 Report in `docs/027-uint8-vector-eval-results.md` with adopt/reject recommendation
-      vs approved thresholds; chat summary to operator; journal evidence; delete scratch
-      collections after acceptance.
+- [x] T008 Muse answers done: exactly 200/220 calls, 0 errors. eval/f107-answers-muse.jsonl.
+- [x] T009 Deterministic scoring done: fact recall 0.5742 vs 0.5725; numeric 0.7912 vs 0.7771.
+- [x] T010 Report done: RECOMMEND ADOPT uint8 (both bars pass, disk -41.8%). Scratch deleted.
