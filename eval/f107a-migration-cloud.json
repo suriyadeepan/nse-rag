@@ -1,0 +1,34 @@
+{
+  "source": "f104_chunks_768",
+  "target": "f104_chunks_768_u8",
+  "scale": 0.13938669198000023,
+  "source_count": 35033,
+  "target_count": 35033,
+  "copied": 35033,
+  "skipped_existing": 0,
+  "probes_top1": [
+    {
+      "point_id": "00039f7c-242e-5934-87bf-0f5cb846a71d",
+      "top1_matches": true
+    },
+    {
+      "point_id": "0003fb73-815c-5f46-b488-369acc78881b",
+      "top1_matches": true
+    },
+    {
+      "point_id": "00068c01-6759-5f64-ae24-2a92c18887bf",
+      "top1_matches": true
+    },
+    {
+      "point_id": "0006de39-6212-56c7-9e4d-7b85768804e2",
+      "top1_matches": true
+    },
+    {
+      "point_id": "0007a385-c975-5e85-a5d0-2ee8c5baa133",
+      "top1_matches": true
+    }
+  ],
+  "seconds": 152.4,
+  "counts_match": true,
+  "probes_pass": true
+}

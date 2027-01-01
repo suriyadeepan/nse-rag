@@ -18,5 +18,18 @@
   uint8 datatype assertions, FP32-rejection test.
 - Measurements: `docs/028-uint8-integration-report.md`
   (disk 284 → 191 MB; speed flat; RAM caveat noted).
-- STOPPED at spec §7 gates: merge approval, local FP32 deletion
-  approval, then cloud (§5) + demo (§6), then cloud FP32 deletion.
+- Operator approved all gates 2027-01-01. Committed `0fa4bf7` +
+  `2418594` (demo env), pushed. Local FP32 deleted (snapshot kept).
+- Cloud: snapshot first, migration via SSH tunnel (deviation from
+  snapshot-transfer route; same data, identical scale 0.13938669198,
+  35,033/35,033, probes 5/5, disk 284 -> 191 MB).
+- Image `nse-rag:u8-2418594` built on PAIL (amd64), pushed to ECR,
+  demo container redeployed; note: `aws ecr get-authorization-token
+  --query authorizationToken` with text output returned null here —
+  JSON output path used instead.
+- Demo: 4/5 passed (Q001/Q003/Q004/Q005 correct + cited; Q002
+  abstained). Evidence `eval/f107a-demo-answers.json`,
+  `eval/f107a-migration-cloud.json`. Cloud FP32 deleted after demo.
+- Token hiccup: first regenerated token was mis-read (container ID
+  matched the hex regex); regenerated again and saved to
+  `~/.f106-demo-token`. EC2 temp env/token files removed.

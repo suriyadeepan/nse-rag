@@ -41,6 +41,31 @@ there until you approve.
 
 ## Gate
 
-Per spec §7: merge, local FP32 deletion, cloud migration/demo and cloud
-FP32 deletion each need explicit approval. Implementation committed:
-not yet (waiting at this gate).
+Operator approved 2027-01-01: commit, local FP32 deletion, cloud
+migration + demo, cloud FP32 deletion. All executed; see cloud section.
+
+## Cloud (EC2, appended after demo)
+
+Same migration run on EC2 via SSH tunnel: scale identical
+(0.13938669198), 35,033/35,033 points, probes 5/5
+(`eval/f107a-migration-cloud.json`). Cloud FP32 snapshot taken first;
+deleted only after the demo passed.
+
+| Measure | FP32 (before) | uint8 (after) |
+|---|---|---|
+| Disk settled `du -sm` | 284 MB | **191 MB (−32.7%)** |
+| Container RAM idle (only uint8 resident*) | 123.6 MiB | 172.3 MiB |
+
+*RAM right after deletion still includes page cache / recently touched
+segments; both arms use `on_disk=True`, so RAM is mostly cache, not
+vector storage. Treat as indicative only.
+
+Demo (`https://15.207.74.20/ui.html`, 5 questions, verbatim in
+`eval/f107a-demo-answers.json`): **4/5 passed** — Q001, Q003, Q004,
+Q005 answered correctly with citations matching the reference answers;
+Q002 abstained ("insufficient evidence"). Pass bar (≥4/5) met.
+Answer latency 3.9–12.5 s per question.
+
+New image `nse-rag:u8-2418594` (PAIL-built amd64, pushed to ECR);
+demo container redeployed on `f104_chunks_768_u8`. Rollback (old image
+`80165c1` + cloud FP32 snapshot) kept until demo passed, per spec.
