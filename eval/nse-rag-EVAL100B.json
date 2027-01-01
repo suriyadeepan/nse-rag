@@ -1,0 +1,2740 @@
+{
+  "metadata": {
+    "dataset_name": "FP32 Full-Vector vs 8-Bit Quantized (INT8) RAG Evaluation Benchmark",
+    "version": "1.0",
+    "total_queries": 100,
+    "total_ground_truth_chunk_links": 116,
+    "unique_ground_truth_chunks": 116,
+    "multi_hop_queries": 10,
+    "expected_abstention_queries": 8,
+    "corpus_files": [
+      "chunks_sample_1.txt",
+      "chunks_sample_2.txt",
+      "chunks_sample_3.txt",
+      "chunks_sample_4.txt",
+      "chunks_sample_5.txt"
+    ],
+    "corpus_total_chunks": 38937,
+    "chunk_delimiter": "<<<CHUNK-DELIMITER-9f3a7c>>>",
+    "indexing_convention": "chunk_index is 0-based after splitting each file on chunk_delimiter and stripping whitespace; chunk_sha256 is the first 16 hex characters of SHA-256 of the stripped chunk text.",
+    "recommended_evaluation_metrics": {
+      "retrieval_metrics": [
+        "Recall@1",
+        "Recall@3",
+        "Recall@5",
+        "Recall@10",
+        "MRR@10",
+        "nDCG@10",
+        "Kendall_Tau_Rank_Correlation_FP32_vs_INT8",
+        "Multi_Hop_All_Gold_Recall@K"
+      ],
+      "generation_metrics": [
+        "LLM_Judge_Answer_Correctness",
+        "Atomic_Fact_Recall",
+        "Faithfulness_Groundedness",
+        "Numeric_Exact_Match",
+        "Abstention_Precision_Recall"
+      ]
+    },
+    "category_distribution": {
+      "exact_fact_numeric": 20,
+      "dense_neighbor_disambiguation": 16,
+      "tabular_financial_reasoning": 14,
+      "paraphrased_semantic": 14,
+      "identifier_code_regulatory": 10,
+      "multi_hop_synthesis": 10,
+      "ocr_noisy_multilingual": 8,
+      "abstention_hallucination_trap": 8
+    },
+    "difficulty_distribution": {
+      "easy": 17,
+      "medium": 19,
+      "hard": 64
+    },
+    "quantization_stress_factor_distribution": {
+      "baseline_numeric_precision": 20,
+      "dense_neighbor_crowding_gst_orders": 8,
+      "dense_neighbor_crowding_credit_ratings": 5,
+      "dense_neighbor_crowding_buybacks": 3,
+      "tabular_multi_column_disambiguation": 7,
+      "tabular_multi_period_disambiguation": 7,
+      "low_lexical_overlap_semantic_precision": 14,
+      "alphanumeric_identifier_collision": 10,
+      "multi_hop_secondary_chunk_drop": 10,
+      "ocr_noise_geometric_drift": 6,
+      "multilingual_ocr_geometric_drift": 2,
+      "false_positive_distractor_abstention": 6,
+      "out_of_corpus_false_positive_abstention": 2
+    },
+    "ground_truth_chunk_links_by_file": {
+      "chunks_sample_1.txt": 17,
+      "chunks_sample_2.txt": 17,
+      "chunks_sample_3.txt": 14,
+      "chunks_sample_4.txt": 24,
+      "chunks_sample_5.txt": 44
+    }
+  },
+  "evaluation_set": [
+    {
+      "id": "Q001",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Devi Prasad Pande",
+      "query": "What is the tenure and effective period of Mr. Devi Prasad Pande's appointment as Non-Executive Independent Director, and what was his last government role?",
+      "reference_answer": "Mr. Devi Prasad Pande (DIN: 00960974) was appointed as an Additional Director (Non-Executive Independent Director) for a term of 3 consecutive years effective from November 20, 2026 to November 19, 2029 (both days inclusive), subject to shareholder approval. A former Indian Railway Traffic Service (IRTS) officer with over 36 years of experience, he last served as Member Traffic, Railway Board and Ex-officio Secretary to the Government of India.",
+      "atomic_facts": [
+        "Appointed as Additional Director in the category of Non-Executive Independent Director",
+        "Term is 3 consecutive years from 20 November 2026 to 19 November 2029 (both days inclusive)",
+        "DIN is 00960974",
+        "Last served as Member Traffic, Railway Board and Ex-officio Secretary to the Government of India"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 1,
+          "chunk_sha256": "ab7e0e15cd92980e",
+          "chunk_char_length": 1871,
+          "excerpt": "Annexure A Disclosure pursuant to Regulation 30 read with Schedule III of the Listing Regulations read with SEBI Master Circular No. HO/49/14/14(7)2025-CFD-POD2/I/3762/2026 dated 30th January, 2026 Sr. No. Particulars Mr. Devi Prasad Pande "
+        }
+      ]
+    },
+    {
+      "id": "Q002",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "NCL Industries Limited",
+      "query": "Why did NCL Industries Limited recognize Rs. 486.29 lakhs as Exceptional Income for the quarter and half year ended September 30, 2026?",
+      "reference_answer": "Pursuant to the Mines and Minerals (Development and Regulation) Amendment Act, 2026 (effective August 22, 2026), NCL Industries' outstanding Mineral Bearing Lands (MBL) Cess of Rs. 486.29 lakhs relating to the Mattapally, Gundlapally, and Sulthanpur limestone mines became no longer payable under Section 9D(2) because it had not been deposited with or recovered by the State Government before the Act commenced. Consequently, the earlier provision was reversed and recognized as Exceptional Income.",
+      "atomic_facts": [
+        "Amount reversed and recognized as Exceptional Income is Rs. 486.29 lakhs",
+        "Triggered by Mines and Minerals (Development and Regulation) Amendment Act, 2026 effective August 22, 2026 (Section 9D(2))",
+        "Relates to Mineral Bearing Lands (MBL) Cess for Mattapally, Gundlapally, and Sulthanpur limestone mines",
+        "No longer payable because it had not been deposited with or recovered by the State Government prior to commencement"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 5,
+          "chunk_sha256": "52645edaed77dd4d",
+          "chunk_char_length": 1637,
+          "excerpt": "Notes: 1. The above standalone and consolidated financial results were reviewed by the Audit Committee and approved by the Board of Directors at their meeting held on 12th November 2026. The Statutory Auditors have carried out limited revie"
+        }
+      ]
+    },
+    {
+      "id": "Q003",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Lokesh Machines Limited",
+      "query": "What is the value, customer, and product scope of the order disclosed by Lokesh Machines Limited on December 3, 2026?",
+      "reference_answer": "Lokesh Machines Limited received an order worth Rs. 36,50,82,538/- (inclusive of taxes) from the Assam Rifles Provisioning Branch, Ministry of Home Affairs, Government of India, for supplying 9x19 mm Machine Pistol ASMI along with accessories, essential spares, and gauges. The event occurred on December 2, 2026 at 02:07 P.M. IST.",
+      "atomic_facts": [
+        "Order value is Rs. 36,50,82,538/- (with taxes)",
+        "Awarded by Assam Rifles Provisioning Branch, Ministry of Home Affairs, Government of India",
+        "Product is 9*19 MM Machine Pistol ASMI with accessories, essential spares, and gauges",
+        "Date and time of occurrence is December 2, 2026 at 02:07 P.M. IST"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 203,
+          "chunk_sha256": "d70786115c52b819",
+          "chunk_char_length": 1529,
+          "excerpt": "Regd. Office: B-29, EEIE Stage II, Balanagar, Hyderabad - 500 037, Telangana, INDIA Phone: +91-40-23079310,11,12,13, Email: info@lokeshmachines.com Website: www.lokeshmachines.com, CIN: L29219TG1983PLC004319 Units: Balanagar, Bonthapally, M"
+        }
+      ]
+    },
+    {
+      "id": "Q004",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Eternal Limited / Mygate",
+      "query": "What securities did Eternal Limited sell and acquire in the Adonmo–Mygate transaction completed on December 3, 2026?",
+      "reference_answer": "Eternal Limited (formerly Zomato Limited) completed the sale of 11,214 Series B compulsorily convertible preference shares (CCPS) and 10 equity shares in Adonmo Private Limited to Vivish Technologies Private Limited (Mygate), and acquired 1,84,091 Series C1 CCPS and 164 equity shares in Mygate on December 3, 2026.",
+      "atomic_facts": [
+        "Sold 11,214 Series B CCPS and 10 equity shares in Adonmo Private Limited",
+        "Counterparty is Vivish Technologies Private Limited (Mygate)",
+        "Acquired 1,84,091 Series C1 CCPS and 164 equity shares in Mygate",
+        "Transaction completed on December 3, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 96,
+          "chunk_sha256": "383a9e15ba97e79a",
+          "chunk_char_length": 1542,
+          "excerpt": "ETERNAL LIMITED (Formerly known as Zomato Limited) Registered Address: Ground Floor 12A, 94 Meghdoot, Nehru Place, New Delhi - 110019, India CIN: L93030DL2010PLC198141, Telephone Number: 011 - 40592373 Department of Corporate Services, BSE "
+        }
+      ]
+    },
+    {
+      "id": "Q005",
+      "category": "exact_fact_numeric",
+      "difficulty": "medium",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Zetwerk / Kadet",
+      "query": "How much did Zetwerk pay in its latest tranche to acquire shares in Kadet, what is its aggregate fully diluted stake, and what does Kadet manufacture?",
+      "reference_answer": "Zetwerk paid a cash consideration of Rs. 5 crores to acquire 3,646 shares (face value Rs. 10 each) at Rs. 13,713.66 per share, representing 21.01% of Kadet's share capital in that tranche. In aggregate, Zetwerk holds 5,469 shares representing 37.93% of Kadet's paid-up share capital on a fully diluted basis. Kadet manufactures dual-use Unmanned Aerial Vehicles (UAVs)—including ISR systems, multi-role jet-powered combat UAVs, rotary/VTOL and canister-launched loitering munitions, short- and long-range combat UAVs—and associated ground support equipment.",
+      "atomic_facts": [
+        "Cash consideration of Rs. 5 crores for 3,646 shares at Rs. 13,713.66 per share (21.01% stake in tranche)",
+        "Aggregate holding is 5,469 shares representing 37.93% on a fully diluted basis",
+        "Kadet manufactures dual-use UAVs, loitering munitions, and ground support equipment",
+        "Kadet's FY2025-26 turnover was INR 3.07 crores"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 70,
+          "chunk_sha256": "b79a6c2ce100e6a1",
+          "chunk_char_length": 1863,
+          "excerpt": "S. No. Particulars Details e. Brief details of any governmental or regulatory approvals required for the acquisition No governmental or regulatory approval is required for the acquisition. f. Indicative time period for completion of the acq"
+        }
+      ]
+    },
+    {
+      "id": "Q006",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "GE Power India Limited (GEPIL) / JSW Energy",
+      "query": "Under the Durgapur demerger with JSW Energy, what is the share entitlement ratio for GEPIL shareholders, and what is GEPIL's estimated TAM and SAM in India?",
+      "reference_answer": "Under the share entitlement ratio, GE Power India Limited (GEPIL) shareholders will receive 10 fully paid equity shares of JSW Energy for every 139 fully paid equity shares held, while retaining their full shareholding in GEPIL. GEPIL estimates its India Total Addressable Market (TAM) at approximately INR 6,500 crores and Serviceable Addressable Market (SAM) at INR 3,700 crores, of which GEPIL currently addresses around 21%.",
+      "atomic_facts": [
+        "Share entitlement ratio is 10 equity shares of JSW Energy for every 139 equity shares of GEPIL",
+        "GEPIL shareholders retain their full shareholding in GEPIL",
+        "India TAM is approximately INR 6,500 crores and SAM is INR 3,700 crores",
+        "GEPIL currently addresses around 21% of the SAM"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 55,
+          "chunk_sha256": "dac6e1e481887618",
+          "chunk_char_length": 1307,
+          "excerpt": "This structural simplification allows Durgapur to pursue growth under JSW Energy while enabling GEPIL to sharpen its focus entirely on its asset-light, high-margin core services and upgrade portfolio. To ensure uninterrupted manufacturing a"
+        }
+      ]
+    },
+    {
+      "id": "Q007",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Page Industries Limited",
+      "query": "What were Page Industries Limited's sales volume, sales value, EBITDA, and PAT for Q2 FY27 and H1 FY27?",
+      "reference_answer": "In Q2 FY27, Page Industries reported sales volume of 59.8 million pieces (+5.5% YoY), sales value of INR 14,396.1 million (+11.5% YoY, aided by a 2.5% price hike), EBITDA of INR 3,001.4 million (+7.4% YoY; 20.8% margin), and PAT of INR 2,025.4 million (+4% YoY). For H1 FY27, sales volume was 121.7 million pieces (+5.6%), sales value was INR 28,600.6 million (+9.7%), EBITDA was INR 5,891.4 million (+2.6%; 20.6% margin), and PAT was INR 3,953.5 million.",
+      "atomic_facts": [
+        "Q2 FY27 sales volume: 59.8 million pieces (+5.5% YoY); sales value: INR 14,396.1 million (+11.5%)",
+        "Q2 FY27 EBITDA: INR 3,001.4 million (+7.4%, 20.8% margin); PAT: INR 2,025.4 million (+4%)",
+        "H1 FY27 sales volume: 121.7 million pieces (+5.6%); sales value: INR 28,600.6 million (+9.7%)",
+        "H1 FY27 EBITDA: INR 5,891.4 million (+2.6%, 20.6% margin); PAT: INR 3,953.5 million"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 258,
+          "chunk_sha256": "81fb2eb9ff5ca8b1",
+          "chunk_char_length": 1712,
+          "excerpt": "Page Industries Limited November 12, 2026 Page 3 of 15 trust and support of all our stakeholders, and I thank you for all the support which you all have been extending all these years. As we come out of Diwali, I hope it was a joyful one fo"
+        }
+      ]
+    },
+    {
+      "id": "Q008",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Kirloskar Brothers Limited",
+      "query": "How much land did Kirloskar Brothers Limited purchase from KPML, where is it located, and for what consideration?",
+      "reference_answer": "Kirloskar Brothers Limited purchased 9.00 acres of vacant and un-utilised land situated at Village Shiroli, District Kolhapur, from KPML for a consideration of Rs. 429.89 million, pursuant to a Sale Deed executed on December 22, 2026.",
+      "atomic_facts": [
+        "Land area is 9.00 acres of vacant and un-utilised land",
+        "Located at Village Shiroli, Dist. Kolhapur",
+        "Consideration is Rs. 429.89 million paid to KPML",
+        "Sale Deed executed on December 22, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 4,
+          "chunk_sha256": "e14b6fbdda14479f",
+          "chunk_char_length": 898,
+          "excerpt": "Registered Office & Global Headquarters: “Yamuna”, Survey No. 98/(3 to 7), Plot No. 3, Baner, Pune - 411 045, Maharashtra, India. Tel: +91 20 2721 4444, 6721 4444 | Fax: +91 20 6721 1060 | Email: marketing@kbl.co.in | Website: www.kirloskar"
+        }
+      ]
+    },
+    {
+      "id": "Q009",
+      "category": "exact_fact_numeric",
+      "difficulty": "medium",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Rail Vikas Nigam Limited (RVNL)",
+      "query": "What are the project values and completion statuses of RVNL's four flagship megaprojects: Rishikesh–Karnaprayag Rail Link, Vande Bharat Manufacturing, Bharat Net, and Dallirajhara–Rowghat New Line?",
+      "reference_answer": "RVNL's four flagship megaprojects are: (1) Rishikesh–Karnaprayag Rail Link: valued at Rs. 37,000 Cr (125 km, ~85% underground), 79% complete, due December 2028; (2) Vande Bharat Manufacturing: valued at Rs. 14,400 Cr (120 Sleeper trainsets at Latur via JV Kinet with Russia's TMH), first prototype due by December 2026 with a 35-year maintenance commitment; (3) Bharat Net: valued at Rs. 13,236 Cr (RVNL's largest non-railway order covering 8,206 km of optical fibre for BSNL in UP East and West), 15% complete with a 10-year maintenance commitment; and (4) Dallirajhara–Rowghat New Line: valued at Rs. 1,881 Cr (95 km in Chhattisgarh), commissioned in June 2026 with goods traffic since June 17, 2026 and passenger approval awaited.",
+      "atomic_facts": [
+        "Rishikesh–Karnaprayag Rail Link: Rs. 37,000 Cr, 79% complete, completion due Dec 2028",
+        "Vande Bharat Manufacturing: Rs. 14,400 Cr, 120 Sleeper trainsets via JV Kinet with Russia's TMH, prototype due Dec 2026",
+        "Bharat Net: Rs. 13,236 Cr, 15% complete, 8,206 km optical fibre for BSNL",
+        "Dallirajhara–Rowghat New Line: Rs. 1,881 Cr, 95 km, commissioned June 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 91,
+          "chunk_sha256": "5eaadf1949bb1ead",
+          "chunk_char_length": 1116,
+          "excerpt": "Executing Strategic Infrastructure at Scale Flagship Megaprojects Powering Future Growth RVNL at a Glance Industry Tailwind Projects Overview Business Strategy Diversification / Globalisation Proven Track Record Financials Highlights Enviro"
+        }
+      ]
+    },
+    {
+      "id": "Q010",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Glenmark Pharmaceuticals Inc., USA",
+      "query": "What is the settlement amount agreed upon by Glenmark USA with the Indirect Reseller Plaintiffs (IRPs) in the US generic drug antitrust litigation, and does it admit liability?",
+      "reference_answer": "Glenmark Pharmaceuticals Inc., USA agreed to settle with the Indirect Reseller Plaintiffs (IRPs) for a total of $6.6 million ($6,600,000), payable in two installments subject to Court approval. The settlement explicitly states that Glenmark USA denies all allegations and does not constitute any concession or admission of liability, wrongdoing, or illegality.",
+      "atomic_facts": [
+        "Total settlement amount is $6.6 million ($6,600,000), payable in two installments",
+        "Subject to Court approval; covers four actions brought by Indirect Reseller Plaintiffs (IRPs)",
+        "Glenmark USA denies all allegations and makes no admission of liability, wrongdoing, or illegality",
+        "Settlement will not have a significant impact on the Company's financial position"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 102,
+          "chunk_sha256": "47f68e9f6635b3ed",
+          "chunk_char_length": 1627,
+          "excerpt": "against the Company’s subsidiary Glenmark Pharmaceuticals Inc., USA, (“Glenmark USA”) in connection with allegations of price-fixing, market allocation, and related anti-competitive conduct. Since 2016, Glenmark USA has been named in more t"
+        }
+      ]
+    },
+    {
+      "id": "Q011",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "PTC Industries Limited / HAL",
+      "query": "What aerospace materials and specification are covered in the order PTC Industries Limited received from Hindustan Aeronautics Limited (HAL) on December 21, 2026?",
+      "reference_answer": "HAL's Foundry & Forge Division placed an order with PTC Industries Limited (announced December 21, 2026) for the manufacture, supply, and evaluation of aerospace-grade titanium alloy bars and billets in multiple diameters conforming to applicable aerospace specifications including AMS 4928.",
+      "atomic_facts": [
+        "Order placed by HAL's Foundry & Forge Division",
+        "Products are aerospace-grade titanium alloy bars and billets in multiple diameters",
+        "Applicable aerospace specification mentioned is AMS 4928",
+        "Announced on December 21, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 129,
+          "chunk_sha256": "917d7606c95af685",
+          "chunk_char_length": 2368,
+          "excerpt": "P R E S S R E L E A S E PTC Industries Receives HAL Order for Aerospace-Grade Titanium Alloy Materials An important step towards strengthening indigenous aerospace material capabilities in support of Aatmanirbhar Bharat K E Y H I G H L I G "
+        }
+      ]
+    },
+    {
+      "id": "Q012",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Adroit Infotech / Verso Altima India",
+      "query": "What is the gross value, breakdown, and completion deadline of the SAP BRIM mandate won by Adroit Infotech's subsidiary Verso Altima India?",
+      "reference_answer": "Verso Altima India Private Limited secured two domestic purchase orders from a tier-one global IT enterprise with a gross value of INR 1,40,27,250/- (approx. INR 1.40 crore, inclusive of 18% IGST). This comprises INR 115.05 lakhs (incl. taxes) for Multi-Customer SAP BRIM Implementation and INR 25.22 lakhs (incl. taxes) for specialized BRIM WRICEF technical development. Both mandates are scheduled for completion by March 31, 2027.",
+      "atomic_facts": [
+        "Gross contract value is INR 1,40,27,250/- (inclusive of 18% IGST)",
+        "Workstream 1: Multi-Customer SAP BRIM Implementation worth INR 115.05 lakhs (incl. taxes)",
+        "Workstream 2: Specialized BRIM WRICEF Development worth INR 25.22 lakhs (incl. taxes)",
+        "Scheduled completion date is March 31, 2027"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 178,
+          "chunk_sha256": "0637b6562f2914c7",
+          "chunk_char_length": 2134,
+          "excerpt": "ANNEXURE B: MEDIA RELEASE FOR IMMEDIATE RELEASE Adroit Infotech Subsidiary Verso Altima India Secures INR 1.40 Crore Strategic SAP BRIM Mandate from a Leading Global IT Enterprise Two new domestic service orders awarded for enterprise-scale"
+        }
+      ]
+    },
+    {
+      "id": "Q013",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Vardhman Special Steels Limited",
+      "query": "What capacity expansions were approved in the Environmental Clearance granted to Vardhman Special Steels Limited on December 9, 2026?",
+      "reference_answer": "The Ministry of Environment, Forest and Climate Change granted Environmental Clearance on December 9, 2026 permitting Vardhman Special Steels Limited to expand its annual production capacity of steel billets/blooms from 3,00,000 TPA to 3,60,000 TPA and rolled products from 2,80,000 TPA to 3,26,001 TPA.",
+      "atomic_facts": [
+        "Granted by Ministry of Environment, Forest and Climate Change via letter dated December 9, 2026",
+        "Steel billets/blooms capacity increased from 3,00,000 TPA to 3,60,000 TPA",
+        "Rolled products capacity increased from 2,80,000 TPA to 3,26,001 TPA"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 245,
+          "chunk_sha256": "2dc3a03c784bfea5",
+          "chunk_char_length": 1537,
+          "excerpt": "@) | Vardhman VARDHMAN SPECIAL STEELS LIMITED Delivering Excellence. Since 1965. CHANDIGARH ROAD LUDHIANA-141010, PUNJAB T: +91-161-2228943-48 F: +91-161-2601048 E: secretarial.lud@vardhman.com Vardhman Ref. VSSL:SCY:DEC:2026-27 Dated: 10°\""
+        }
+      ]
+    },
+    {
+      "id": "Q014",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Garden Reach Shipbuilders & Engineers Limited (GRSE)",
+      "query": "What order did GRSE emerge as the lowest bidder (L1) for on December 21, 2026, and what is its approximate value?",
+      "reference_answer": "Garden Reach Shipbuilders & Engineers Limited (GRSE) became the lowest bidder (L1) in an Indian Coast Guard tender for the supply of 22 Interceptor Boats (IBs), with an approximate value of Rs. 1,028.80 crore.",
+      "atomic_facts": [
+        "GRSE became L1 for supplying 22 Interceptor Boats (IBs)",
+        "Customer is the Indian Coast Guard",
+        "Approximate order value is Rs. 1,028.80 crore",
+        "Disclosed on December 21, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 1,
+          "chunk_sha256": "b2fa52ace279ef39",
+          "chunk_char_length": 1249,
+          "excerpt": "GRSE/BD-69/CA/40/2026-27 21 Dec 2026 National Stock Exchange of India Limited, Exchange Plaza, Bandra Kurla Complex, Bandra (E), Mumbai – 400 051 Symbol: GRSE BSE Limited, Phiroze Jeejeebhoy Towers, Dalal Street Mumbai – 400 001 Scrip Code:"
+        }
+      ]
+    },
+    {
+      "id": "Q015",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Man Industries (India) Limited",
+      "query": "What is the value of new orders announced by Man Industries (India) Limited on December 2, 2026, their expected delivery timeline, and the resulting total unexecuted order book?",
+      "reference_answer": "On December 2, 2026, Man Industries (India) Limited announced new orders worth approximately Rs. 1,200 crores, expected to be delivered within 6 to 9 months. Following these wins, its total unexecuted order book stands at approximately Rs. 4,500 crores.",
+      "atomic_facts": [
+        "New orders worth approx. Rs. 1,200 crores",
+        "Expected delivery timeline is 6 to 9 months",
+        "Total unexecuted order book stands at approx. Rs. 4,500 crores"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 28,
+          "chunk_sha256": "0b24e66e6a1fafd4",
+          "chunk_char_length": 1656,
+          "excerpt": "December 02, 2026 To, To, BSE Limited National Stock Exchange of India Ltd 1st Floor, New Trading Ring, Exchange Plaza, 5th Floor, Rotunda Building, Plot No. C/1, G block, Phiroze Jeejeebhoy Towers, Bandra-Kurla Complex, Dalal Street, Mumba"
+        }
+      ]
+    },
+    {
+      "id": "Q016",
+      "category": "exact_fact_numeric",
+      "difficulty": "medium",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "IDFC FIRST Bank Limited",
+      "query": "Who are the three proposed allottees with whom IDFC FIRST Bank executed Subscription Agreements on December 4, 2026 for its preferential issue?",
+      "reference_answer": "IDFC FIRST Bank Limited executed three separate Subscription Agreements dated December 4, 2026 with: (a) Platinum Invictus B 2025 RSC Limited, (b) CPP Investment Board Private Holdings (4) Inc., and (c) Currant Sea Investments B.V., for the preferential issue of Equity Shares and Warrants.",
+      "atomic_facts": [
+        "Platinum Invictus B 2025 RSC Limited",
+        "CPP Investment Board Private Holdings (4) Inc.",
+        "Currant Sea Investments B.V.",
+        "Subscription Agreements dated December 4, 2026 for Equity Shares and Warrants"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 0,
+          "chunk_sha256": "462f0dd6ecb2d793",
+          "chunk_char_length": 2009,
+          "excerpt": "IDFC FIRST Bank Limited Corporate Office: IDFC FIRST Bank Tower, (The Square), C-61, G Block, Bandra-Kurla Complex, Bandra (East), Mumbai - 400 051. Tel: +91 22 7132 5500 Registered Office: KRM Towers, 7th Floor, No.1, Harrington Road, Chet"
+        }
+      ]
+    },
+    {
+      "id": "Q017",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "InCred Holdings Limited",
+      "query": "How much did InCred Holdings Limited invest in InCred Financial Services Limited (IFSL) via a rights issue on December 24, 2026, and how did its ownership percentage change?",
+      "reference_answer": "On December 24, 2026, InCred Holdings Limited invested INR 349,99,99,950/- (approx. Rs. 350 crore) in equity shares of its wholly owned subsidiary, InCred Financial Services Limited (IFSL), through a rights issue. Because IFSL is a wholly owned subsidiary, there was no change in InCred Holdings' shareholding percentage.",
+      "atomic_facts": [
+        "Investment amount is INR 349,99,99,950/- via subscription to Rights Issue",
+        "Investee is InCred Financial Services Limited (IFSL), a wholly owned subsidiary",
+        "No change in shareholding percentage as IFSL is wholly owned"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 271,
+          "chunk_sha256": "354b1aee57a597d1",
+          "chunk_char_length": 1671,
+          "excerpt": "December 24, 2026 Symbol: INCRDFIN BSE Scrip Code: 545063 Subject: Intimation under Regulation 30 of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015 (“Listing Regulations”) - In"
+        }
+      ]
+    },
+    {
+      "id": "Q018",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Craftsman Automation Limited",
+      "query": "When did Craftsman Automation commence Phase II commercial operations at its Kothavadi facility, what is the facility's size, and which key engine components does it manufacture?",
+      "reference_answer": "Craftsman Automation commenced commercial operations for Phase II of its 48-acre greenfield manufacturing facility at Kothavadi, Coimbatore (within 45 km of its Arasur plant) on December 3, 2026. The facility manufactures critical large-engine casting components, including cylinder blocks and cylinder heads for high-horsepower and power-generation engines, developed in collaboration with European partners and Craftsman Fronberg Guss GmbH in Germany.",
+      "atomic_facts": [
+        "Phase II commercial operations announced on December 3, 2026 (Phase I began April 2025)",
+        "48-acre greenfield facility at Kothavadi, Coimbatore",
+        "Manufactures cylinder blocks and cylinder heads for high-horsepower/large power generation engines",
+        "Supported by Craftsman Fronberg Guss GmbH in Germany"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 15,
+          "chunk_sha256": "b4806c774990d4db",
+          "chunk_char_length": 2326,
+          "excerpt": "FOR IMMEDIATE RELEASE Craftsman Automation Commences Commercial Operations of Phase II at its Kothavadi Manufacturing Facility Strengthening its integrated manufacturing capabilities for the global large-engine components market COIMBATORE,"
+        }
+      ]
+    },
+    {
+      "id": "Q019",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Ola Electric Mobility Limited",
+      "query": "What split of NMC versus LFP cells does Ola Electric plan to use across its Auto business, and what yield target did management guide for NMC cells?",
+      "reference_answer": "Ola Electric plans to use its own NMC cells in roughly 30% of its Auto business and its own LFP cells in the remaining 70% (with LFP cells entering vehicles around late Q4 or early Q1). Management stated that NMC cell yields will rise to the mid-80s over the next couple of months.",
+      "atomic_facts": [
+        "Roughly 30% of Auto business will use NMC cells and 70% will use LFP cells",
+        "NMC yields expected to reach the mid-80s over the next couple of months",
+        "LFP cells expected to enter vehicles towards the end of Q4 or early Q1"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 211,
+          "chunk_sha256": "6112a5687b6c3c71",
+          "chunk_char_length": 2043,
+          "excerpt": "Ola Electric Mobility Limited​ November 12, 2026 NMC yields will go up to the mid-80s over the next couple of months. Last year we were also working on yields at lower capacity, when only one-third of the plant was commissioned. On capacity"
+        }
+      ]
+    },
+    {
+      "id": "Q020",
+      "category": "exact_fact_numeric",
+      "difficulty": "easy",
+      "quantization_stress_factor": "baseline_numeric_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Sarthak Metals Limited",
+      "query": "What were Sarthak Metals Limited's Q2 FY27 and H1 FY27 revenue, PAT, and YoY growth rates according to its November 13, 2026 Investor FAQ?",
+      "reference_answer": "In Q2 FY27, Sarthak Metals reported revenue of Rs. 52.4 crore (+44% YoY vs. Rs. 36.3 crore in Q2 FY26), EBITDA of Rs. 2.2 crore (+36% YoY), PAT of Rs. 1.28 crore (+68% YoY vs. Rs. 0.76 crore), and EPS of Rs. 0.92 (+61% YoY). For H1 FY27, revenue was Rs. 107.6 crore (+30% YoY) and net profit was Rs. 2.6 crore (+43% YoY).",
+      "atomic_facts": [
+        "Q2 FY27 revenue: Rs. 52.4 crore (+44% YoY); EBITDA: Rs. 2.2 crore (+36% YoY)",
+        "Q2 FY27 PAT: Rs. 1.28 crore (+68% YoY); EPS: Rs. 0.92 (+61% YoY)",
+        "H1 FY27 revenue: Rs. 107.6 crore (+30% YoY); H1 FY27 PAT: Rs. 2.6 crore (+43% YoY)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 237,
+          "chunk_sha256": "554a707428913425",
+          "chunk_char_length": 1750,
+          "excerpt": "Sarthak Metals Limited | Q2 & H1 FY27 Investor FAQ 1 Sarthak Metals Limited – Q2 & H1 FY27 Investor FAQ 13 November 2026 This FAQ goes alongside the Q2 FY27 earnings presentation. It answers the questions investors most often ask about the "
+        }
+      ]
+    },
+    {
+      "id": "Q021",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_gst_orders",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "JSW Cement Limited",
+      "query": "What are the exact disputed ITC demand and penalty amounts confirmed against JSW Cement Limited by the Patna Central Division CGST authority for FY 2022-23?",
+      "reference_answer": "By an order dated December 21, 2026 (received December 22, 2026), the Assistant Commissioner, CGST & CX, Patna Central Division confirmed a disputed demand of Rs. 2,21,27,246/- toward alleged ineligible Input Tax Credit (ITC) under Section 16 for FY 2022-23, plus applicable interest under Section 50 and a 10% penalty of Rs. 22,12,725/- under Section 73 of the CGST/BGST Act, 2017.",
+      "atomic_facts": [
+        "Authority: Assistant Commissioner, CGST & CX, Patna Central Division, Patna",
+        "Confirmed disputed ITC demand: Rs. 2,21,27,246/- for FY 2022-23",
+        "Penalty: Rs. 22,12,725/- (10% of demand) under Section 73, plus interest under Section 50",
+        "Order dated December 21, 2026; received December 22, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 16,
+          "chunk_sha256": "cffb470420fe5901",
+          "chunk_char_length": 1621,
+          "excerpt": "Cement Limited JSW Centre Opp. MMRDA Ground, Bandra Kurla Complex, Bandra (East), Mumbai - 400 051. Tel : +91-22-4286 1000 Fax : 26502001 Website : www.jswcement.in CIN :– L26957MH2006PLC160839 ANNEXURE Details as per the SEBI Master Circul"
+        }
+      ]
+    },
+    {
+      "id": "Q022",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_gst_orders",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "ICICI Lombard General Insurance Company Limited",
+      "query": "How much GST demand, interest, and penalty were levied on ICICI Lombard General Insurance by the West Bengal State Tax authority for FY 2022-23?",
+      "reference_answer": "On December 15, 2026 (at 1:23 p.m.), ICICI Lombard received an order from the Assistant Commissioner of State Tax, Large Taxpayer Unit, Corporate Division, West Bengal under Section 73 of the CGST/WBGST Act, 2017 for FY 2022-23 raising a GST demand of Rs. 4,38,96,621/-, interest of Rs. 3,25,20,180/-, and a penalty of Rs. 43,89,662/-.",
+      "atomic_facts": [
+        "GST demand: Rs. 4,38,96,621/-",
+        "Interest: Rs. 3,25,20,180/-",
+        "Penalty: Rs. 43,89,662/- under Section 73 of CGST/WBGST Act, 2017 for FY 2022-23",
+        "Received on December 15, 2026 at 1:23 p.m. from Assistant Commissioner of State Tax, LTU, Corporate Division, West Bengal"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 57,
+          "chunk_sha256": "0cc4a74d513207c5",
+          "chunk_char_length": 1736,
+          "excerpt": "ICICI Lombard General Insurance Company Limited IRDA Reg . No. 115 CIN: L67200MH2000PLC129408 You can contact us at: Mailing Address: Registered Office: Toll free No.: 1800 2666 Sixth floor- Interface 16, ICICI Lombard House, 414, Veer Sava"
+        }
+      ]
+    },
+    {
+      "id": "Q023",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_gst_orders",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Neogen Chemicals Limited",
+      "query": "What was the outcome of the CGST Belapur Commissionerate order dated November 16, 2026 received by Neogen Chemicals Limited regarding FY 2022-23 ITC?",
+      "reference_answer": "On November 18, 2026, Neogen Chemicals received an order in Form GST DRC-07 (ref. no. 97/SM/ADC/CGST/Bel/2026-27 dated November 16, 2026) dropping the consolidated tax demand of Rs. 6,97,08,028/- (comprising applicable interest and penalty) relating to ITC on imports and alleged excess ITC availment, along with consequential applicable interest of Rs. 54,75,574/-.",
+      "atomic_facts": [
+        "Order in Form GST DRC-07 dated November 16, 2026 (received November 18, 2026) dropped the tax demand",
+        "Dropped consolidated demand: Rs. 6,97,08,028/- (relating to ITC on imports and alleged excess ITC)",
+        "Also dropped consequential applicable interest of Rs. 54,75,574/-",
+        "Original show cause notice was from Office of Commissioner CGST and Central Excise, Belapur"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 61,
+          "chunk_sha256": "c7c03b2d910cb800",
+          "chunk_char_length": 1669,
+          "excerpt": "Registered Office: 1002, Dev Corpora, Cadbury Junction, E: investor@neogenchem.com T: +91 22 2549 7300 Eastern Express Highway, Thane (W) 400 601, India. W: www.neogenchem.com F: +91 22 2549 7399 CIN No. L24200MH1989PLC050919 November 19, 2"
+        }
+      ]
+    },
+    {
+      "id": "Q024",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_gst_orders",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Equitas Small Finance Bank",
+      "query": "By how much was the Tamil Nadu GST Show Cause Notice demand against Equitas Small Finance Bank for FY 2022-23 reduced after its personal hearing?",
+      "reference_answer": "Following a personal hearing on September 25, 2026, the aggregate GST demand against Equitas Small Finance Bank for FY 2022-23 (issued under Section 73 of CGST/TNGST Act, 2017) was substantially reduced from Rs. 533,81,24,251/- (tax Rs. 485,18,30,588/-, interest Rs. 11,10,604/-, penalty Rs. 48,51,83,059/-) to Rs. 23,95,12,141/- (tax Rs. 21,67,28,670/-, interest Rs. 11,10,604/-, penalty Rs. 2,16,72,867/-).",
+      "atomic_facts": [
+        "Initial aggregate demand: Rs. 533,81,24,251/- (Tax Rs. 485,18,30,588/-, Interest Rs. 11,10,604/-, Penalty Rs. 48,51,83,059/-)",
+        "Reduced aggregate demand: Rs. 23,95,12,141/- (Tax Rs. 21,67,28,670/-, Interest Rs. 11,10,604/-, Penalty Rs. 2,16,72,867/-)",
+        "Reduction followed a personal hearing held on September 25, 2026",
+        "SCN Ref No. ZD330926162719U for FY 2022-23"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 126,
+          "chunk_sha256": "5c98201ffb4323a6",
+          "chunk_char_length": 1512,
+          "excerpt": "December 23, 2026 National Stock Exchange of India Limited Exchange Plaza Bandra Kurla Complex (BKC) Bandra (east) Mumbai – 400051 BSE Limited Phiroze Jeejeeboy Towers Dalal Street Mumbai – 400001 Symbol: EQUITASBNK Scrip Code No: 543243,97"
+        }
+      ]
+    },
+    {
+      "id": "Q025",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_gst_orders",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Waaree Energies Limited",
+      "query": "What is the aggregate assessment amount in the Form GST DRC-07 order received by Waaree Energies Limited from the Mumbai State Tax authority for FY 2022-23?",
+      "reference_answer": "The Assistant Commissioner of State Tax (INV-0101), Investigation-A, Mumbai issued an assessment order in Form GST DRC-07 under Section 73 of the CGST/MGST Act, 2017 (read with Section 20 of IGST Act, 2017) for April 2022 to March 2023 aggregating to INR 3,27,66,296/-. Waaree Energies plans to file an appeal within the prescribed timelines.",
+      "atomic_facts": [
+        "Aggregate assessment order amount is INR 3,27,66,296/-",
+        "Tax period is April 2022 to March 2023",
+        "Issued by Assistant Commissioner of State Tax (INV-0101), Investigation-A, Mumbai in Form GST DRC-07 under Section 73",
+        "Disclosed on December 23, 2026; company intends to file an appeal"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 276,
+          "chunk_sha256": "2623893634992c49",
+          "chunk_char_length": 1482,
+          "excerpt": "WAAREE Energies Ltd. Registered Office: 602, Western Edge – 1, Western Express Highway, Borivali (E), Mumbai – 400 066, INDIA. Tel: +91-22-6644 4444. Fax: +91-22-6644 4400. Email: waaree@waaree.com. Website: www.waaree.com Corporate Identit"
+        }
+      ]
+    },
+    {
+      "id": "Q026",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_gst_orders",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Hathi Cement / Saurashtra Cement",
+      "query": "In the revised Form GST DRC-07 order issued by the Porbandar State Tax Officer to Hathi Cement for FY 2022-23, what was the reduction from the initial tax liability to the revised liability?",
+      "reference_answer": "Under Section 74(9) of the CGST/Gujarat GST Act, 2017, the State Tax Officer (Ghatak 86, Porbandar) revised Hathi Cement's FY 2022-23 tax liability downward from the initially determined Rs. 1,91,48,238/- to a total revised liability of Rs. 29,21,698/-, comprising tax of Rs. 10,61,072/-, interest of Rs. 7,99,554/-, and penalty of Rs. 10,61,072/-. The company intends to appeal the order.",
+      "atomic_facts": [
+        "Initial liability was Rs. 1,91,48,238/-",
+        "Revised total liability is Rs. 29,21,698/-",
+        "Breakdown: Tax Rs. 10,61,072/-, Interest Rs. 7,99,554/-, Penalty Rs. 10,61,072/-",
+        "Issued under Section 74(9) by State Tax Officer, Ghatak 86 (Porbandar), Gujarat for FY 2022-23"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 0,
+          "chunk_sha256": "28c39b458bc71db9",
+          "chunk_char_length": 1628,
+          "excerpt": "Sr. No. 1. 2. 3. 4. 5. 6. & HATHI Annexure A CEMENT Particulars Name of the Authority Nature and details of the action(s) taken or order(s) passed Date of receipt of direction or order, including any ad-interim orders, or any other communic"
+        }
+      ]
+    },
+    {
+      "id": "Q027",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_gst_orders",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "IDBI Bank Limited",
+      "query": "What tax and penalty amounts were imposed on IDBI Bank Limited by the CGST Gangtok Division order dated December 24, 2026?",
+      "reference_answer": "On December 24, 2026, the Superintendent (Adjudication), Office of Assistant Commissioner, CGST & CX, Gangtok Division (Siliguri Commissionerate, Sikkim) passed an Order-in-Original under Section 74 of the CGST Act, 2017 for FY 2020-21 to FY 2023-24 for alleged wrongly availed ITC and short payment of tax, imposing tax of Rs. 0.90 crore, applicable interest, and a penalty of Rs. 0.90 crore.",
+      "atomic_facts": [
+        "Authority: Superintendent (Adjudication), CGST & CX, Gangtok Division, Siliguri Commissionerate, Sikkim",
+        "Period covered: FY 2020-21 to FY 2023-24 under Section 74 of CGST Act, 2017",
+        "Tax of Rs. 0.90 crore, penalty of Rs. 0.90 crore, and applicable interest"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 3,
+          "chunk_sha256": "4562d25177dfca55",
+          "chunk_char_length": 989,
+          "excerpt": "IDBI Bank Limited Regd. Office : IDBI Tower, WTC Complex, CuRe Parade Mumbai - 400 005 TEL.: (+91 22) 6655 3355 (+91 22) 6655 3405, 3410 Website : www.idbi.bank.in HTW3TTf Ia MR& da®nrqfaB : 3WW3Ti ;Tn, g@t:ftEdfad@1, nw qts, @ - 400 005. a"
+        }
+      ]
+    },
+    {
+      "id": "Q028",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_gst_orders",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "InterGlobe Aviation Limited (IndiGo)",
+      "query": "What penalty amount was imposed on InterGlobe Aviation Limited (IndiGo) in its December 24, 2026 GST disclosure for April 2022 to March 2023, and what is the company's stance?",
+      "reference_answer": "InterGlobe Aviation Limited disclosed a GST order for April 2022 to March 2023 imposing a penalty of INR 49,10,225/- along with GST demand and interest. The company considers the order erroneous, states it correctly availed ITC and discharged its GST liability with no short payment, expects no significant financial or operational impact, and will contest the order before the appropriate appellate authority.",
+      "atomic_facts": [
+        "Penalty imposed is INR 49,10,225/- for the period April 2022 to March 2023",
+        "Company believes the order is erroneous and it duly discharged GST liability",
+        "No significant impact expected on financials or operations; company will contest via appeal"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 102,
+          "chunk_sha256": "585fb31e4aa0a09c",
+          "chunk_char_length": 1324,
+          "excerpt": "The Company believes that the order passed by the authority is erroneous and the demand is not sustainable, as the Company has correctly availed ITC and duly discharged its GST liability, with no short payment of GST. Accordingly, the Compa"
+        }
+      ]
+    },
+    {
+      "id": "Q029",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_credit_ratings",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Waaree Renewable Technologies Limited",
+      "query": "What credit ratings and facility amounts did CARE Ratings Limited communicate for Waaree Renewable Technologies Limited on November 25, 2026?",
+      "reference_answer": "On November 25, 2026, CARE Ratings Limited assigned 'CARE A+; Stable' to Rs. 875.03 crore of Long Term Bank Facilities, reaffirmed 'CARE A+; Stable / CARE A1+' on Long Term / Short Term Bank Facilities enhanced from Rs. 2,200.00 crore to Rs. 2,243.72 crore, and withdrew the rating on Rs. 0.00 crore of Long Term Bank Facilities.",
+      "atomic_facts": [
+        "Long Term Bank Facilities of Rs. 875.03 crore assigned CARE A+; Stable",
+        "Long Term / Short Term Bank Facilities enhanced from Rs. 2,200.00 crore to Rs. 2,243.72 crore reaffirmed at CARE A+; Stable / CARE A1+",
+        "Rs. 0.00 crore Long Term Bank Facilities rating withdrawn",
+        "CARE Ratings letter dated November 25, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 78,
+          "chunk_sha256": "52ff71261669757a",
+          "chunk_char_length": 1885,
+          "excerpt": "Execution with Pace & Comfort Waaree Renewable Technologies Limited (A subsidiary of Waaree Energies Limited) 504, Western Edge-1, Off. Western Express Highway, Tel.: +91 22 6644 4444 CIN : L93000MH1999PLC120470 Borivali (E), Mumbai 400 066"
+        }
+      ]
+    },
+    {
+      "id": "Q030",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_credit_ratings",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "West Coast Paper Mills Limited",
+      "query": "What instrument, rated amount, credit rating, and regulator were specified in ICRA's November 27, 2026 rating letter to West Coast Paper Mills Limited?",
+      "reference_answer": "In its November 27, 2026 letter addressed to CFO Mr. Rajesh Bothra, ICRA Limited reaffirmed the '[ICRA]A1+' rating on West Coast Paper Mills Limited's Commercial Paper instrument of Rs. 50.00 crore, noting that the applicable Financial Sector Regulator is the RBI (meaning SEBI's SCORES/ODR mechanisms do not apply).",
+      "atomic_facts": [
+        "Instrument: Commercial Paper for Rs. 50.00 crore",
+        "Rating action: [ICRA]A1+ Reaffirmed on November 27, 2026",
+        "Financial Sector Regulator: RBI",
+        "Addressed to CFO Mr. Rajesh Bothra"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 31,
+          "chunk_sha256": "d263c6eaa309a0ea",
+          "chunk_char_length": 2155,
+          "excerpt": "Sensitivity Label : Restricted ICRA/West Coast Paper Mills Ltd./27112026/2 Date: November 27, 2026 Mr. Rajesh Bothra Chief Financial Officer West Coast Paper Mills Ltd. 31, Chowringhee Road Kolkata: 700 016. Dear Sir, Re: ICRA's Credit Rati"
+        }
+      ]
+    },
+    {
+      "id": "Q031",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_credit_ratings",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Indian Overseas Bank (IOB)",
+      "query": "Why did ICRA upgrade Indian Overseas Bank's Rs. 2,000 crore Basel III Tier II bonds on November 17, 2026, and how much equity capital did the Government of India infuse during FY2018–FY2022?",
+      "reference_answer": "On November 17, 2026, ICRA upgraded Indian Overseas Bank's Rs. 2,000.00 crore Basel III Tier II bonds from '[ICRA]AA (Stable)' to '[ICRA]AA+ (Stable)' due to healthy profitability growth supported by strong loan book expansion, controlled slippages, improved asset quality, contained credit costs, and an enhanced solvency profile from lower legacy stressed assets and fresh NPA generation. ICRA also noted sovereign ownership, highlighting Rs. 24,074 crore of GoI equity infusion during FY2018–FY2022 via recapitalisation bonds.",
+      "atomic_facts": [
+        "Upgraded Rs. 2,000.00 crore Basel III Tier II bonds from [ICRA]AA (Stable) to [ICRA]AA+ (Stable) on November 17, 2026",
+        "Driven by improved profitability, loan growth, controlled slippages, better asset quality, and stronger solvency",
+        "GoI infused Rs. 24,074 crore of equity capital during FY2018-FY2022 via recapitalisation bonds",
+        "Regulator is SEBI"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 226,
+          "chunk_sha256": "79a596f4a14e77fc",
+          "chunk_char_length": 1870,
+          "excerpt": "www.icra .in Page | 1 Sensitivity Label : Public November 17, 2026 Indian Overseas Bank: Rating upgraded to [ICRA]AA+ (Stable) Summary of rating action Instrument* Previous rated amount (Rs. crore) Current rated amount (Rs. crore) Rating ac"
+        }
+      ]
+    },
+    {
+      "id": "Q032",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_credit_ratings",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Tilaknagar Industries Limited",
+      "query": "What drove CRISIL Ratings' upgrade of Tilaknagar Industries Limited's Rs. 2,850 crore bank loan facilities on November 26, 2026?",
+      "reference_answer": "On November 26, 2026, CRISIL Ratings upgraded Tilaknagar Industries Limited's Rs. 2,850 crore long-term bank facilities from 'Crisil A-/Stable' to 'Crisil A/Positive'. The upgrade reflects structural strengthening of TIL's business risk profile following the substantial integration and ramp-up of Imperial Blue (acquired from Pernod Ricard India on November 30, 2025), which materially expanded scale, geographic diversification, and market position alongside steady legacy brandy growth (Mansion House and Courrier Napoleon) and healthy profitability despite input-cost pressures.",
+      "atomic_facts": [
+        "Upgraded Rs. 2,850 crore long-term bank loan facilities from Crisil A-/Stable to Crisil A/Positive on November 26, 2026",
+        "Driven by integration and ramp-up of Imperial Blue, acquired from Pernod Ricard India on November 30, 2025",
+        "Imperial Blue is India's third-largest whisky brand by volume, complementing Mansion House and Courrier Napoleon brandy",
+        "Integration substantially complete barring one state expected to transition by end-FY27"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 79,
+          "chunk_sha256": "ffa4f5f103c2fc92",
+          "chunk_char_length": 2370,
+          "excerpt": "Rating Rationale November 26, 2026 | Mumbai Tilaknagar Industries Limited Rating upgraded to 'Crisil A/Positive' Rating Action Total Bank Loan Facilities Rated Rs.2850 Crore Regulator Of Instrument Long Term Rating Crisil A/Positive (Upgrad"
+        }
+      ]
+    },
+    {
+      "id": "Q033",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_credit_ratings",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "MB Power (Madhya Pradesh) Limited",
+      "query": "What new long-term PPAs supported India Ratings' upgrade of MB Power (Madhya Pradesh) Limited's bank loans to 'IND AA+'/Stable on December 22, 2026?",
+      "reference_answer": "India Ratings upgraded MB Power (Madhya Pradesh) Limited's bank loan facilities from 'IND AA' to 'IND AA+'/Stable (and rated its proposed commercial paper 'IND A1+') on December 22, 2026. The upgrade was supported by strong operational/financial performance and new long-term PPAs signed with Karnataka and Assam discoms for 305 MW and 139 MW, respectively, bringing the plant's entire capacity under long-term PPAs with linked domestic coal supply and coal cost pass-through.",
+      "atomic_facts": [
+        "Upgraded bank loans from IND AA to IND AA+/Stable; proposed CP rated IND A1+ on Dec 22, 2026",
+        "New long-term PPAs signed with Karnataka discom (305 MW) and Assam discom (139 MW)",
+        "Entire plant capacity is now under long-term PPAs, eliminating merchant market exposure",
+        "Also factors in under-construction 300 MWac solar power project with ring-fenced structure"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 140,
+          "chunk_sha256": "cef055eb7a6ccc2c",
+          "chunk_char_length": 2059,
+          "excerpt": "India Ratings Upgrades MB Power (Madhya Pradesh)’s Bank Loans to ‘IND AA+’/Stable; Rates Proposed CP ‘IND A1+’ India Ratings Upgrades MB Power (Madhya Pradesh)’s Bank Loans to ‘IND AA+’/Stable; Rates Proposed CP ‘IND A1+’Dec 22, 2026 | MB P"
+        }
+      ]
+    },
+    {
+      "id": "Q034",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_buybacks",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Alldigi Tech Limited",
+      "query": "What are the buyback route, share count, buyback price, and maximum aggregate size approved by Alldigi Tech Limited's board and shareholders?",
+      "reference_answer": "Alldigi Tech Limited's Board (intimated October 29, 2026) and shareholders (via postal ballot results dated December 4, 2026) approved a buyback of up to 4,80,000 fully paid-up equity shares (face value Rs. 10 each) on a proportionate basis through the tender offer route at Rs. 1,000/- per equity share in cash, for an aggregate amount not exceeding Rs. 4,800 lakhs.",
+      "atomic_facts": [
+        "Up to 4,80,000 equity shares of face value Rs. 10 each",
+        "Buyback price: Rs. 1,000/- per equity share payable in cash",
+        "Aggregate size not exceeding Rs. 4,800 lakhs via the tender offer route",
+        "Shareholders approved via postal ballot special resolution (results dated December 4, 2026)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 269,
+          "chunk_sha256": "dfa3a679046bb107",
+          "chunk_char_length": 1601,
+          "excerpt": "Alldigi Tech Limited Ground Floor (Block 9A & 9B) and First Floor (Block 9B), 1/124 Shivaji Gardens, DLF Cyber City, Moonlight Stop, Manapakkam, Chennai – 600089 Tel: 044-42997070 | E-mail: investorcontact@alldigitech.com | CIN: L72300TN199"
+        }
+      ]
+    },
+    {
+      "id": "Q035",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_buybacks",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Medi Assist Healthcare Services Limited",
+      "query": "What are the maximum shares, face value, buyback price, and aggregate value for the Medi Assist Healthcare Services Limited Buyback 2026?",
+      "reference_answer": "Per the Letter of Offer dated November 23, 2026, Medi Assist Healthcare Services Limited's tender-offer buyback covers up to 11,59,199 fully paid-up equity shares of face value Rs. 5/- each at a buyback price of Rs. 425/- per share in cash, for an aggregate amount not exceeding Rs. 49,26,59,575/-, with MUFG Intime India Private Limited as Registrar.",
+      "atomic_facts": [
+        "Up to 11,59,199 fully paid-up equity shares of face value Rs. 5/- each",
+        "Buyback price: Rs. 425/- per equity share via tender offer route",
+        "Aggregate amount not exceeding Rs. 49,26,59,575/-",
+        "Letter of Offer dated November 23, 2026; Registrar is MUFG Intime India Private Limited"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 31,
+          "chunk_sha256": "201611ef10305cb9",
+          "chunk_char_length": 1723,
+          "excerpt": "Date Stamp Status (Please tick appropriate box) Individual/HUF FII/FPI Insurance Co. Foreign Company Non-Resident Individual/OCB FVCI Body Corporate Bank / Financial Institution Pension Fund/ PF VCF Partnership/LLP Others (specify) Mutual F"
+        }
+      ]
+    },
+    {
+      "id": "Q036",
+      "category": "dense_neighbor_disambiguation",
+      "difficulty": "hard",
+      "quantization_stress_factor": "dense_neighbor_crowding_buybacks",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "MedPlus Health Services Limited",
+      "query": "How many dematerialized equity shares did MedPlus Health Services Limited extinguish on December 2, 2026, and through which depository and DP?",
+      "reference_answer": "MedPlus Health Services Limited extinguished 15,26,128 equity shares in dematerialized form on December 2, 2026 through Central Depository Services (India) Limited (CDSL), with Nuvama Wealth and Investment Limited (DP ID: 12032300, Client ID: 02131057) as Depository Participant; zero shares were extinguished through NSDL.",
+      "atomic_facts": [
+        "Extinguished 15,26,128 dematerialized equity shares on December 2, 2026",
+        "Depository: Central Depository Services (India) Limited (CDSL); NSDL was NA",
+        "Depository Participant: Nuvama Wealth and Investment Limited (DP ID: 12032300, Client ID: 02131057)",
+        "Registrar to the Buyback: KFin Technologies Limited"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 34,
+          "chunk_sha256": "beee003c79122ca1",
+          "chunk_char_length": 1344,
+          "excerpt": "THE EQUITY SHARES EXTINGUISHED IN DEMATERIALISED FORM ARE AS UNDER: Name of the Depository Name of the Depository Participant and DP ID No. Company's Client ID No. Date of Extinguishment Number of Equity Shares Extinguished National Securit"
+        }
+      ]
+    },
+    {
+      "id": "Q037",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "hard",
+      "quantization_stress_factor": "tabular_multi_column_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "APPL / Jupiter Wagons / Kalyani Cast-Tech",
+      "query": "In the peer comparison table (page 154) comparing APPL, Jupiter Wagons Limited, and Kalyani Cast-Tech Limited, which company had the highest EBITDA margin, which had the lowest Debt/Equity ratio, and what were each company's Net Working Capital Days?",
+      "reference_answer": "APPL had the highest EBITDA margin at 21.96% (vs. 14.27% for Jupiter Wagons and 14.16% for Kalyani Cast-Tech). Kalyani Cast-Tech Limited had the lowest Debt/Equity ratio at 0.08 (vs. 0.17 for Jupiter Wagons and 0.94 for APPL). Net Working Capital Days were (4.83) days for APPL, 128.68 days for Jupiter Wagons Limited, and 141.72 days for Kalyani Cast-Tech Limited.",
+      "atomic_facts": [
+        "Highest EBITDA margin: APPL at 21.96% (Jupiter Wagons 14.27%, Kalyani Cast-Tech 14.16%)",
+        "Lowest Debt/Equity ratio: Kalyani Cast-Tech at 0.08 (Jupiter Wagons 0.17, APPL 0.94)",
+        "Net Working Capital Days: APPL (4.83), Jupiter Wagons 128.68, Kalyani Cast-Tech 141.72"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 4,
+          "chunk_sha256": "5e680faca7d59c4d",
+          "chunk_char_length": 1633,
+          "excerpt": "154 Particulars APPL Jupiter Wagons Limited Kalyani Cast-Tech Limited Gross Profit (3) (₹ in Lakhs) 10,095.84 98,743.77 2,891.24 Gross Profit Margin (4) (%) 30.99% 24.91% 20.77% EBITDA (5) (₹ in Lakhs) 7,154.39 56,561.09 1,971.58 EBITDA Mar"
+        }
+      ]
+    },
+    {
+      "id": "Q038",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_period_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Natural Capsules Limited",
+      "query": "How did Natural Capsules Limited's consolidated Total Equity, Current Liabilities, and Total Assets change between FY26 and H1 FY27?",
+      "reference_answer": "Between FY26 and H1 FY27, Natural Capsules Limited's consolidated Total Equity decreased from Rs. 234.72 crore to Rs. 225.84 crore (-Rs. 8.88 crore), Current Liabilities increased from Rs. 133.73 crore to Rs. 141.05 crore (+Rs. 7.32 crore), and Total Assets edged down slightly from Rs. 424.16 crore to Rs. 422.66 crore (-Rs. 1.50 crore).",
+      "atomic_facts": [
+        "Total Equity fell from Rs. 234.72 Cr (FY26) to Rs. 225.84 Cr (H1 FY27)",
+        "Current Liabilities rose from Rs. 133.73 Cr (FY26) to Rs. 141.05 Cr (H1 FY27)",
+        "Total Assets changed from Rs. 424.16 Cr (FY26) to Rs. 422.66 Cr (H1 FY27)",
+        "Non-Current Assets moved from Rs. 287.36 Cr to Rs. 285.65 Cr; Current Assets from Rs. 136.80 Cr to Rs. 137.01 Cr"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 35,
+          "chunk_sha256": "6a2a24e80c1af6e3",
+          "chunk_char_length": 403,
+          "excerpt": "| N A T U R A L C A P S U L E S L I M I T E D 8 I N V E S T O R P R E S E N T A T I O N Summary of Balance Sheet (Consolidated) PARTICULARS (₹ IN CRORES) FY26 H1FY27 Total Equity 234.72 225.84 Non Current Liabilities 55.71 55.77 Current Lia"
+        }
+      ]
+    },
+    {
+      "id": "Q039",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_period_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "TrucksUp / Consolidated Logistics Press Release",
+      "query": "In the Q2 FY27 consolidated financial highlights press release mentioning TrucksUp, why did consolidated Net Profit drop 89.06% YoY despite consolidated Total Income rising 22.10% YoY?",
+      "reference_answer": "Consolidated Total Income grew 22.10% YoY (and 20.43% QoQ) to Rs. 441.73 crore in Q2 FY27 (vs. Rs. 361.77 crore in Q2 FY26), yet EBITDA fell 10.94% YoY to Rs. 23.03 crore, PBT dropped 58.83% YoY to Rs. 5.62 crore, and Net Profit declined 89.06% YoY (and 70.61% QoQ) to Rs. 1.02 crore. This compression was primarily driven by a Rs. 7.24 crore increase in employee benefit expenses as TrucksUp scales its team, network, and service verticals, which the company views as front-loaded investments in the digital platform.",
+      "atomic_facts": [
+        "Q2 FY27 consolidated Total Income: Rs. 441.73 Cr (+22.10% YoY, +20.43% QoQ)",
+        "Q2 FY27 Net Profit: Rs. 1.02 Cr (-89.06% YoY from Rs. 9.32 Cr; -70.61% QoQ from Rs. 3.47 Cr)",
+        "Q2 FY27 EBITDA: Rs. 23.03 Cr (-10.94% YoY); PBT: Rs. 5.62 Cr (-58.83% YoY)",
+        "Primary cause: Rs. 7.24 crore increase in employee benefit expenses as TrucksUp scales its digital platform"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 47,
+          "chunk_sha256": "e172c617ef891303",
+          "chunk_char_length": 1501,
+          "excerpt": "PRESS RELEASE Notes • Total income grew 19.52% QoQ and 19.20% YoY, led by the ramp-up of new contracts across polymers, steel and infrastructure-linked segments. • EBITDA rose 13.65% QoQ and 18.95% YoY, reflecting improved operating efficie"
+        }
+      ]
+    },
+    {
+      "id": "Q040",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "hard",
+      "quantization_stress_factor": "tabular_multi_column_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Village-Kesda Steel Expansion (Annexure B)",
+      "query": "For the proposed steel plant expansion at Village-Kesda, Chhattisgarh, what are the total capacities after addition for Sponge Iron, Steel Melting Shop, Hot Rolling Mill, ERW Pipe Mill, and Captive Power Plant, and how is the Rs. 8,200 million investment financed?",
+      "reference_answer": "After the proposed additions (targeted by March 2029) at Village-Kesda, District Balodabazar-Bhatapara, Chhattisgarh, total capacities will be: Sponge Iron (DRI) 350,000 MTPA, Steel Melting Shop 810,000 MTPA (360,000 existing under execution + 450,000 proposed), Hot Rolling Mill 810,000 MTPA (360,000 + 450,000), ERW Pipe Mill 500,000 MTPA, and Captive Power Plant 50 MW (25 MW + 25 MW via WHRB). The Rs. 8,200.00 million proposed investment (including Rs. 1,200.00 million for the Captive Power Plant) will be financed with up to Rs. 6,150.00 million in debt and the balance (Rs. 2,050.00 million) through internal accruals.",
+      "atomic_facts": [
+        "Total capacities post-addition: DRI 350,000 MTPA; SMS 810,000 MTPA; Hot Rolling Mill 810,000 MTPA; ERW Pipe Mill 500,000 MTPA; Captive Power 50 MW",
+        "Completion timeline: March 2029; Location: Village-Kesda, Balodabazar-Bhatapara, Chhattisgarh",
+        "Total investment: Rs. 8,200.00 million (including Rs. 1,200.00 million for Captive Power Plant)",
+        "Financing: Up to Rs. 6,150.00 million through debt and the balance through internal accruals"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 51,
+          "chunk_sha256": "868df1cff665ec9b",
+          "chunk_char_length": 1708,
+          "excerpt": "Annexure B S. No. Particulars Sponge Iron (DRI) (In MTPA) Steel Melting Shop (IF + AOD/VOD/E AF+LRF) (In MTPA) Hot Rolling Mill (In MTPA) ERW Pipe Mill (In MTPA) Captive Power Plant (in MW) 1 Existing Capacity (Under Execution) Nil 360,000 "
+        }
+      ]
+    },
+    {
+      "id": "Q041",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_period_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Fusion CX Limited",
+      "query": "What were Fusion CX Limited's Q2 FY27 and H1 FY27 revenue from operations (in INR Mn and USD Mn), EBITDA margin, PAT margin, and DSO?",
+      "reference_answer": "In Q2 FY27, Fusion CX Limited recorded revenue from operations of INR 5,253 million ($55.3 million, +22.1% YoY in INR / +11.9% in USD), EBITDA of INR 976 million (18.6% margin vs. 19.7% in Q2 FY26), PAT of INR 586 million (11.2% margin, +31.3% YoY), and DSO of 73 days (improved from 83 days in Q2 FY26). For H1 FY27, revenue was INR 10,158 million ($107.4 million, +20.4% YoY in INR), EBITDA was INR 1,927 million (19.0% margin), PAT was INR 1,142 million (11.2% margin, +56.3% YoY), and DSO was 73 days.",
+      "atomic_facts": [
+        "Q2 FY27 revenue: INR 5,253 Mn ($55.3 Mn); H1 FY27 revenue: INR 10,158 Mn ($107.4 Mn)",
+        "Q2 FY27 EBITDA: INR 976 Mn (18.6% margin); H1 FY27 EBITDA: INR 1,927 Mn (19.0% margin)",
+        "Q2 FY27 PAT: INR 586 Mn (11.2% margin); H1 FY27 PAT: INR 1,142 Mn (11.2% margin)",
+        "DSO: 73 days in Q2 FY27 and H1 FY27 (down from 83 days in Q2 FY26 and 80 days in H1 FY26)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 202,
+          "chunk_sha256": "58948dbc3c2cf65c",
+          "chunk_char_length": 732,
+          "excerpt": "Financial KPIs (All amounts in INR Mn, unless otherwise stated) Particulars Q2FY27 Q2FY26 YoY Growth Q1FY27 QoQ Growth H1FY27 H1FY26 YoY Growth Revenue from operations (in $ Mn) 55.3 49.4 11.9% 52.1 6.2% 107.4 96.8 10.9% Revenue from operat"
+        }
+      ]
+    },
+    {
+      "id": "Q042",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_period_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "SRIT India Limited",
+      "query": "How did SRIT India Limited's Revenue from Operations, EBITDA, EBITDA margin, PAT, and EPS progress from FY24 to FY26?",
+      "reference_answer": "SRIT India Limited's Revenue from Operations grew from Rs. 2,710.88 million in FY24 to Rs. 3,893.47 million in FY25 and Rs. 4,499.99 million in FY26. EBITDA rose from Rs. 409.85 million (15.12% margin) in FY24 to Rs. 498.09 million (12.79% margin) in FY25 and Rs. 625.63 million (13.90% margin) in FY26. PAT increased from Rs. 290.76 million (10.73% margin) to Rs. 336.04 million (8.63%) and Rs. 408.94 million (9.09%), while EPS rose from Rs. 5.39 to Rs. 7.20 and Rs. 9.00.",
+      "atomic_facts": [
+        "Revenue from Operations: FY24 Rs. 2,710.88 Mn, FY25 Rs. 3,893.47 Mn, FY26 Rs. 4,499.99 Mn",
+        "EBITDA (Margin): FY24 Rs. 409.85 Mn (15.12%), FY25 Rs. 498.09 Mn (12.79%), FY26 Rs. 625.63 Mn (13.90%)",
+        "PAT (Margin): FY24 Rs. 290.76 Mn (10.73%), FY25 Rs. 336.04 Mn (8.63%), FY26 Rs. 408.94 Mn (9.09%)",
+        "EPS: FY24 5.39, FY25 7.2, FY26 9.00"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 145,
+          "chunk_sha256": "43876103a034be77",
+          "chunk_char_length": 692,
+          "excerpt": "HISTORICAL FINANCIAL STATEMENTS SRIT India Limited | H1 FY27 Investor Presentation Particulars (in millions) FY24 FY25 FY26 Revenue from Operations 2,710.88 3,893.47 4,499.99 Other Income 111.33 111.55 125.39 Total Income 2,822.21 4,005.02 "
+        }
+      ]
+    },
+    {
+      "id": "Q043",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "hard",
+      "quantization_stress_factor": "tabular_multi_column_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Sagar Defence Engineering Limited (Peer Benchmarking)",
+      "query": "In the Indian defence player revenue benchmarking table (FY24–FY26), which company had the highest revenue CAGR, which company had a negative CAGR, and which two players had the highest absolute FY26 revenue?",
+      "reference_answer": "Sagar Defence Engineering Limited recorded the highest FY24–FY26 revenue CAGR at 153.87% (growing from Rs. 395.01 Mn in FY24 to Rs. 2,545.88 Mn in FY26). ideaForge Technology Limited was the only player with a negative CAGR at -15.14% (declining from Rs. 3,139.96 Mn in FY24 to Rs. 2,261.29 Mn in FY26). In absolute FY26 revenue terms, Bharat Electronics Limited (Rs. 2,76,101.10 Mn) and Mazagon Dock Shipbuilders Limited (Rs. 1,30,063.10 Mn) were the two largest.",
+      "atomic_facts": [
+        "Highest FY24-FY26 revenue CAGR: Sagar Defence Engineering Limited at 153.87% (Rs. 395.01 Mn to Rs. 2,545.88 Mn)",
+        "Negative CAGR: ideaForge Technology Limited at -15.14% (Rs. 3,139.96 Mn to Rs. 2,261.29 Mn)",
+        "Highest absolute FY26 revenue: Bharat Electronics (Rs. 2,76,101.10 Mn) and Mazagon Dock Shipbuilders (Rs. 1,30,063.10 Mn)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 109,
+          "chunk_sha256": "096b5ad33acfeec8",
+          "chunk_char_length": 1517,
+          "excerpt": "232 Source: Company Websites, Annual Reports Financial Benchmarking 12. Revenue from Operations Among the Indian companies mentioned, Bharat Electronics and Mazagon Dock Shipbuilders reported the highest revenue in absolute terms, while Sag"
+        }
+      ]
+    },
+    {
+      "id": "Q044",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_period_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Carlsberg India Limited",
+      "query": "Using the gross profit reconciliation table, what were Revenue from Operations, Excise duty and fees, Net Revenue, Gross Profit, and Gross Profit Margin for the six months ended September 30, 2026 versus FY2026?",
+      "reference_answer": "For the six months ended September 30, 2026, Revenue from Operations was Rs. 54,964.62 million, excise duty and fees were Rs. 29,746.38 million, yielding Net Revenue of Rs. 25,218.24 million, Gross Profit of Rs. 11,996.53 million, and Gross Profit Margin of 47.57%. For full-year FY2026, Revenue from Operations was Rs. 87,087.90 million, excise duty and fees were Rs. 48,168.34 million, Net Revenue was Rs. 38,919.56 million, Gross Profit was Rs. 19,473.05 million, and Gross Profit Margin was 50.03%.",
+      "atomic_facts": [
+        "6M ended Sep 30, 2026: Revenue Rs. 54,964.62 Mn, Excise Rs. 29,746.38 Mn, Net Revenue Rs. 25,218.24 Mn, Gross Profit Rs. 11,996.53 Mn, Margin 47.57%",
+        "FY2026: Revenue Rs. 87,087.90 Mn, Excise Rs. 48,168.34 Mn, Net Revenue Rs. 38,919.56 Mn, Gross Profit Rs. 19,473.05 Mn, Margin 50.03%"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 148,
+          "chunk_sha256": "06036d9494c4c81d",
+          "chunk_char_length": 1272,
+          "excerpt": "Reconciliation of gross profit and gross profit margin Particulars Six month periods ended September 30, FY 2026 2025 2026 2025 2024 (₹ million) Revenue from operations (A) 54,964.62 44,666.55 87,087.90 89,064.95 79,424.91 Excise duty and f"
+        }
+      ]
+    },
+    {
+      "id": "Q045",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "hard",
+      "quantization_stress_factor": "tabular_multi_column_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Steel Authority of India Limited (SAIL)",
+      "query": "Based on SAIL's plant-wise PBT table for FY 2025-26 vs. FY 2024-25, which integrated steel plant swung from a large loss to a profit, which plant had the highest FY 2025-26 PBT, and what was SAIL's total PBT in both years?",
+      "reference_answer": "Bokaro Steel Plant (BSL) swung from a loss of Rs. -621.12 crore in FY 2024-25 to a profit of Rs. 554.50 crore in FY 2025-26 (and Central Units also swung from Rs. -139.67 crore to Rs. 234.98 crore). Bhilai Steel Plant (BSP) recorded the highest FY 2025-26 PBT at Rs. 2,174.92 crore (down from Rs. 3,481.53 crore in FY 2024-25). SAIL's overall PBT rose from Rs. 3,008.82 crore in FY 2024-25 to Rs. 4,333.86 crore in FY 2025-26.",
+      "atomic_facts": [
+        "Bokaro Steel Plant (BSL) turned from PBT loss of Rs. -621.12 Cr (FY25) to profit of Rs. 554.50 Cr (FY26)",
+        "Highest FY26 PBT: Bhilai Steel Plant (BSP) at Rs. 2,174.92 Cr",
+        "Total SAIL PBT: Rs. 4,333.86 Cr in FY 2025-26 vs. Rs. 3,008.82 Cr in FY 2024-25"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 179,
+          "chunk_sha256": "024a39d37f4237c4",
+          "chunk_char_length": 1185,
+          "excerpt": "• Lease Liabilities rose due to expansion in leased infrastructure aligned with strategic growth and modernization. 3. PLANT-WISE FINANCIAL PERFORMANCE (PROFIT BEFORE TAX) (Rs. crore) Plant/Unit FY 2025-26 FY 2024-25 Bhilai Steel Plant (BSP"
+        }
+      ]
+    },
+    {
+      "id": "Q046",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_column_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Bharat Petroleum Corporation Limited (BPCL)",
+      "query": "Among BPCL's five major marketing projects, which project has the highest approved capex, which one was already commissioned in March 2026, and what is the expected commissioning date for the CCKPL and IDPL augmentation with Palakkad terminal?",
+      "reference_answer": "The Rasayani POL and LOBS installation with receipt pipelines has the highest approved capex at Rs. 2,585 crore (Rs. 1,629 crore spent, 93.5% mechanically complete, commissioning expected March 2027). The Krishnapatnam–Hyderabad multiproduct pipeline (Rs. 1,962 crore, 100% complete) was commissioned in March 2026. The CCKPL and IDPL augmentation with Palakkad terminal (Rs. 359 crore spent of Rs. 1,130 crore approved, 59% complete) is expected to be commissioned in August 2028.",
+      "atomic_facts": [
+        "Highest approved capex: Rasayani POL and LOBS installation at Rs. 2,585 Cr (Rs. 1,629 Cr spent)",
+        "Commissioned in March 2026: Krishnapatnam–Hyderabad multiproduct pipeline (Rs. 1,962 Cr)",
+        "CCKPL & IDPL augmentation with Palakkad terminal expected commissioning: August 2028 (Rs. 1,130 Cr approved)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 65,
+          "chunk_sha256": "f67311f1efb9ddcc",
+          "chunk_char_length": 1532,
+          "excerpt": "6 Marketing Note: POL – Petroleum, Oil and Lubricants; LOBS – Lube Oil Base Stock; CCKPL – Cochin–Coimbatore–Karur Pipeline; IDPL – Irugur–Devangonthi Pipeline. * Market share including private 2 4,000+ New ROs planned in next 5 years (~25,"
+        }
+      ]
+    },
+    {
+      "id": "Q047",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_column_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "India Glycols Limited / IGL Spirits Demerger",
+      "query": "In India Glycols Limited's demerger into three entities based on FY26 consolidated financials, what are the revenue, EBITDA, EBITDA margin, and share entitlement ratios for IGL Spirits Limited, India Glycols Limited (Chemicals), and Ennature Biopharma Limited?",
+      "reference_answer": "Pre-demerger India Glycols had FY26 revenue of Rs. 4,211 Cr and EBITDA of Rs. 690 Cr. Post-demerger: (1) IGL Spirits Limited (Spirits & Bio-Fuels) accounts for Rs. 2,801 Cr revenue, Rs. 492 Cr EBITDA (17.6% margin, 71% of group EBITDA), with shareholders receiving 1 share per 1 IGL share; (2) India Glycols Limited (Chemicals) retains Rs. 1,164 Cr revenue and Rs. 169 Cr EBITDA (14.5% margin, 25% of group EBITDA); and (3) Ennature Biopharma Limited (Nutraceuticals & Plant-based APIs) has Rs. 246 Cr revenue and Rs. 29 Cr EBITDA (11.9% margin, 4% of group EBITDA), with shareholders receiving 1 share per 3 IGL shares.",
+      "atomic_facts": [
+        "Pre-demerger FY26 consolidated: Revenue Rs. 4,211 Cr, EBITDA Rs. 690 Cr",
+        "IGL Spirits: Revenue Rs. 2,801 Cr, EBITDA Rs. 492 Cr (17.6% margin, 71% of EBITDA), 1:1 share ratio",
+        "India Glycols (Chemicals): Revenue Rs. 1,164 Cr, EBITDA Rs. 169 Cr (14.5% margin, 25% of EBITDA)",
+        "Ennature Biopharma: Revenue Rs. 246 Cr, EBITDA Rs. 29 Cr (11.9% margin, 4% of EBITDA), 1 share per 3 IGL shares"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 208,
+          "chunk_sha256": "1b7e954bcfe0d104",
+          "chunk_char_length": 1182,
+          "excerpt": "23 Demerger Creates a Focused, Pure-Play Alco-bev and Bio-Fuels Company Note: FY26 Consolidated Financials. Share entitlements per the scheme of arrangement From One Group to Three Focused Entities India Glycols Limited (Pre-Demerger) FY26 "
+        }
+      ]
+    },
+    {
+      "id": "Q048",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_period_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Fitch Ratings / UltraTech Cement",
+      "query": "What are Fitch Ratings' key rating-case assumptions for UltraTech Cement over FY27–FY29, its Standalone Credit Profile (SCP), and the custom CRT financial period weights?",
+      "reference_answer": "Fitch's key assumptions for UltraTech over FY27–FY29 are: revenue CAGR of 12%, average EBITDA margin of 18% (vs. 19% in FY26), cumulative capex of around INR 400 billion, and dividend payments of ~40% of prior-year net income from FY28 after a special dividend of INR 70 billion in FY27. Its Standalone Credit Profile (SCP) is 'bbb-'. Fitch weighted its Corporate Rating Tool (CRT) financial subfactors at 10% for FY26, 20% for FY27, 30% for FY28, 30% for FY29, and 10% for FY30.",
+      "atomic_facts": [
+        "Revenue CAGR: 12% over FY27–FY29; Average EBITDA margin: 18% (FY26: 19%)",
+        "Cumulative capex: ~INR 400 billion over FY27–FY29; Special dividend of INR 70 billion in FY27, then ~40% of prior year net income",
+        "Standalone Credit Profile (SCP): bbb-",
+        "CRT weights: FY26 10%, FY27 20%, FY28 30%, FY29 30%, FY30 10%"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 94,
+          "chunk_sha256": "1627cdbba71d223d",
+          "chunk_char_length": 1788,
+          "excerpt": "Cemex's rating reflects our expectation that Cemex will maintain net leverage at around 1.5x and generate positive free cash flow (FCF) compared with our negative FCF estimates for Ultratech. UltraTech has a much smaller EBITDA scale and is"
+        }
+      ]
+    },
+    {
+      "id": "Q049",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "hard",
+      "quantization_stress_factor": "tabular_multi_column_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Park Hospitals (Healthcare Benchmarking)",
+      "query": "How does Park Hospitals' FY26 ARPOB compare against listed hospital peers in the presentation, and what were its FY26 gross block per bed, gross margin, EBITDA margin, and cash conversion?",
+      "reference_answer": "Park Hospitals' FY26 ARPOB of INR 28.0 thousand per occupied bed day was the lowest among all listed peers shown (compared to Yatharth at 33.1, KIMS 44.6, Paras 47.4, Narayana 49.0, Manipal 66.1, Medanta 66.6, Jupiter 67.7, Fortis 68.8, and Max 77.8), signaling affordable pricing at scale. Its FY26 operating metrics were: gross block per bed of INR 3.23 million, gross margin of 82.4%, EBITDA margin of 26.5%, and CFO/EBITDA cash conversion of 74%.",
+      "atomic_facts": [
+        "Park FY26 ARPOB: INR 28.0 thousand/occupied bed day (lowest among listed peers; Max highest at 77.8)",
+        "Gross block per bed (FY26): INR 3.23 million",
+        "Gross margin: 82.4%; EBITDA margin: 26.5%; Cash conversion (CFO/EBITDA): 74%",
+        "12 of 18 hospitals acquired and upgraded; land/buildings/equipment owned at 13 of 18 hospitals"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 212,
+          "chunk_sha256": "1801907e702abe43",
+          "chunk_char_length": 1606,
+          "excerpt": "Capital-Efficient Model Supports Affordable Pricing and Healthy Margins 13 Lower investment per bed and a lean cost base allow competitive tariffs without diluting margins Outcomes of the operating model Sources: Company filings, Manipal He"
+        }
+      ]
+    },
+    {
+      "id": "Q050",
+      "category": "tabular_financial_reasoning",
+      "difficulty": "medium",
+      "quantization_stress_factor": "tabular_multi_period_disambiguation",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Q2 FY27 Operating EBITDA / PAT (Before Provision for ESOP)",
+      "query": "In the Q2 FY27 financial highlights table reporting results before ESOP provisions, what were Total Revenue, Operating EBITDA, and Operating PAT for Q2 FY26–27 versus Q2 FY25–26, and why are ESOP charges excluded?",
+      "reference_answer": "Total Revenue rose 31.79% YoY from Rs. 10,575.75 lakhs in Q2 FY25–26 to Rs. 13,937.33 lakhs in Q2 FY26–27. Operating EBITDA (before ESOP provision) rose 0.43% YoY from Rs. 1,576.77 lakhs to Rs. 1,583.54 lakhs, and Operating PAT (before ESOP provision) rose 4.78% YoY from Rs. 1,141.67 lakhs to Rs. 1,196.21 lakhs. ESOP compensation charges under Ind AS 102 are excluded because they represent a non-cash book entry credited to Other Equity with no cash outflow.",
+      "atomic_facts": [
+        "Total Revenue: Rs. 13,937.33 lakhs in Q2 FY26-27 vs Rs. 10,575.75 lakhs in Q2 FY25-26 (+31.79% YoY)",
+        "Operating EBITDA (before ESOP): Rs. 1,583.54 lakhs vs Rs. 1,576.77 lakhs (+0.43% YoY)",
+        "Operating PAT (before ESOP): Rs. 1,196.21 lakhs vs Rs. 1,141.67 lakhs (+4.78% YoY)",
+        "ESOP charges under Ind AS 102 are non-cash book entries credited to Other Equity with no cash outflow"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 3,
+          "chunk_sha256": "11087e7722f69a6a",
+          "chunk_char_length": 628,
+          "excerpt": "Q U A R T E R LY P E R F O R M A N C E Q2 FY27 Financial Highlights (₹ in Lakhs) Particulars (₹ Lakhs) Q2 FY25–26 Q2 FY26–27 YoY Growth TOTAL REVENUE 10,575.75 13,937.33 +31.79% OPERATING EBITDA* (BEFORE PROVISION FOR ESOP) 1,576.77 1,583.5"
+        }
+      ]
+    },
+    {
+      "id": "Q051",
+      "category": "paraphrased_semantic",
+      "difficulty": "hard",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "iDEX Patent March-in Rights",
+      "query": "Under what conditions can the Indian government step in to commercially exploit a defence startup's patents itself or via a third party, and what maximum per-unit compensation must it pay?",
+      "reference_answer": "Under iDEX 'march-in' rights, the Government of India is entitled to work the company's patents itself or through another entity if two conditions are triggered: (1) the company fails to work the patent on its own within a specified and reasonable period, and (2) effective management and control of the company is taken over by a foreign entity without Government of India approval. Exercise of these rights requires the government to pay an acquisition cost, licence fee, or royalty fee of up to 2% per manufactured unit, subject to a case-by-case cap on total royalty.",
+      "atomic_facts": [
+        "Called 'march-in' rights under iDEX",
+        "Triggered if company fails to work patent within reasonable period AND foreign company takes over effective management/control without GoI approval",
+        "Government pays acquisition cost/licence/royalty fee of up to 2% per manufactured unit, with a case-by-case total royalty cap"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 97,
+          "chunk_sha256": "1c2107e59dfc4d0f",
+          "chunk_char_length": 1431,
+          "excerpt": "The “march-in” rights entitle the Government of India to work the patents developed by us on its own or through another entity on its behalf. These rights are triggered when our Company fails to work the patent on our own within a specified"
+        }
+      ]
+    },
+    {
+      "id": "Q052",
+      "category": "paraphrased_semantic",
+      "difficulty": "hard",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Farm Cyclops (L&T Finance)",
+      "query": "How does the rural credit underwriting engine combine geospatial and climate signals with ensemble machine learning to approve borrowers with thin credit histories, and what delinquency improvement did it achieve?",
+      "reference_answer": "Farm Cyclops uses a multi-dimensional ML orchestration layer fusing 20 models in real time across 4D signals—including field investigation, satellite data, geographical data, rainfall and historical drought data, night light and infrastructure metrics, locality/livability, and bureau data. This enables precision risk grading and risk-based LTV pricing to safely approve thin-file rural borrowers, delivering a 190 bps reduction in 90+ delinquency (0.6x vs. Non-Cyclops).",
+      "atomic_facts": [
+        "System is Farm Cyclops, orchestrating 20 ML models in real-time ensemble fusion",
+        "Inputs include satellite data, geographical data, rainfall/historical drought, night light & infra, field investigation, locality/livability, and bureau data",
+        "Unlocks safe thin-file approvals via precision risk grading and risk-based LTV pricing",
+        "Achieved 190 bps reduction in 90+ delinquency (0.6x)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 110,
+          "chunk_sha256": "04acb38ff6a84c72",
+          "chunk_char_length": 667,
+          "excerpt": "Farm Cyclops Field Investigation Satellite Data Geographical Data Rainfall & Historical Drought Night light & Infra Farm Cyclops Multi-Dim-ML Model Orchestration Layer 20 Models . Real-time ensemble fusion Precision Risk Grading Risk-Based "
+        }
+      ]
+    },
+    {
+      "id": "Q053",
+      "category": "paraphrased_semantic",
+      "difficulty": "hard",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Whirlpool of India Limited",
+      "query": "How does Whirlpool of India's refrigerator produce-spoilage warning system detect when fruits and vegetables in the crisper drawer are about to go bad?",
+      "reference_answer": "Whirlpool of India's 6th Sense AI freshness detection technology uses a sensor inside the refrigerator's crisper drawer that measures ethylene gas emitted by fruits and vegetables every 10 seconds (over 8,240 scans per day). It compares those readings against a database benchmarked to household buying habits, and when spoilage risk is detected, a simple indicator light glows on the left side of the refrigerator when the door is opened.",
+      "atomic_facts": [
+        "Detects ethylene gas emitted by fruits and vegetables in the crisper drawer",
+        "Sensor scans every 10 seconds, operating more than 8,240 times per day",
+        "Benchmarks readings against a database of user habits/products using 6th Sense AI",
+        "Alerts users via a glowing light on the left side of the refrigerator when the door opens"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 166,
+          "chunk_sha256": "148c2d29a1b099fc",
+          "chunk_char_length": 1788,
+          "excerpt": "​ ​Whirlpool of India Limited​ ​ November 19, 2026 refrigerator. So, we can do this within 30 minutes, which is the fastest that any refrigerator can call in the Indian market, a real boon for the Indian consumer. Even that is not all. We a"
+        }
+      ]
+    },
+    {
+      "id": "Q054",
+      "category": "paraphrased_semantic",
+      "difficulty": "hard",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Indegene Limited",
+      "query": "What unexpected technical reliability challenge did Indegene's medical writers face when editing a single paragraph of a 200-page AI-generated regulatory report?",
+      "reference_answer": "Because AI is a probabilistic technology, when Indegene's medical writers reviewed a 200-page report and wanted to change just one paragraph, re-running the platform generated a completely different version of the entire report rather than preserving the approved sections. Indegene highlighted that regulatory medical writing requires hypothesis-driven reasoning and strict data lineage rather than simple task execution.",
+      "atomic_facts": [
+        "AI is a probabilistic technology",
+        "Changing one paragraph and re-running the platform produced a completely different version of the 200-page report",
+        "Medical writing requires reasoning over hypotheses and data lineage for regulators, not just extracting table data"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 13,
+          "chunk_sha256": "deda3dc040160cad",
+          "chunk_char_length": 2052,
+          "excerpt": "Indegene Limited Investor Day, December 7, 2026 Page 31 of 60 Why is this interesting? If you think about the products and applications all of us have used over the last 20 years, they are built to do a task. Very rarely have you come acros"
+        }
+      ]
+    },
+    {
+      "id": "Q055",
+      "category": "paraphrased_semantic",
+      "difficulty": "hard",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "AYBREX & NOVA (Enterprise AI Platforms)",
+      "query": "Which automated credit rule engine translates policy updates directly into tested production code without manual IT bottlenecks, and how fast does it speed up underwriting rule deployment?",
+      "reference_answer": "AYBREX (Self-Serve Business Rule Engine) is an AI-driven BRE that automatically converts credit policy inputs into tested production code through a 4-stage pipeline (Policy Input -> AI Studio -> Auto-Code -> Live QA), cutting underwriting rule rollout times from weeks to hours. Alongside it, NOVA (Powered by LEAP) serves as the centralized enterprise AI agent operating system across Home Loans, 2-Wheeler, SME Finance, and Personal Loans.",
+      "atomic_facts": [
+        "AYBREX is the Self-Serve AI-driven Business Rule Engine (BRE)",
+        "Converts credit policy changes into tested production code automatically (Policy Input, AI Studio, Auto-Code, Live QA)",
+        "Cuts underwriting rule rollout from weeks to hours",
+        "Paired with NOVA (Powered by LEAP) for autonomous virtual agents"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 142,
+          "chunk_sha256": "7ab239add6e039e5",
+          "chunk_char_length": 962,
+          "excerpt": "Frontier Tech Stack – Enterprise AI Platforms BRE - Business Rule Engine Centralized AI operating system that builds, deploys, and governs autonomous virtual agents across customer service, collections, and credit workflows. AI-driven Busin"
+        }
+      ]
+    },
+    {
+      "id": "Q056",
+      "category": "paraphrased_semantic",
+      "difficulty": "hard",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "L&T Finance (SDLC Transformation)",
+      "query": "How has AI reshaped the boundary between business teams and engineering teams in L&T Finance's software development lifecycle, and what percentage reductions were achieved across delivery phases?",
+      "reference_answer": "At L&T Finance, AI shifted the software development lifecycle so that business teams now design, prototype, and build the first version of code (producing tools like ShigraM from Legal, Talos from Branch Compliance, and Plutus IQ from Investor Relations), freeing engineering to operate in a forward-deployed mode. On a 100-day baseline project, AI cut requirement design time by 24%, building by 52%, and testing by 30%, yielding an overall delivery cycle reduction of around 47% (e.g., Project Canyon delivered in half the usual time).",
+      "atomic_facts": [
+        "Business teams now prototype and write the first version of code (ShigraM, Talos, Plutus IQ)",
+        "Delivery time reductions on a 100-day baseline: requirement design -24%, building -52%, testing -30%",
+        "Overall delivery cycle reduction of ~47%; Project Canyon delivered in half the traditional time"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 117,
+          "chunk_sha256": "2da852569e58c058",
+          "chunk_char_length": 2244,
+          "excerpt": "Page 10 of 51 One of the fundamental shifts that Sudipta also called out earlier in his presentation is how the last year has been about where the first version of code is being written. And that brings me to the slide on SDLC, Software Dev"
+        }
+      ]
+    },
+    {
+      "id": "Q057",
+      "category": "paraphrased_semantic",
+      "difficulty": "hard",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "LLM Strategy (Open-Weight Migration)",
+      "query": "What three-phase roadmap is outlined for migrating from proprietary frontier AI models to open-weight LLMs, what accuracy parity and cost savings are targeted, and which open-weight models scored 1506 Arena Elo?",
+      "reference_answer": "The roadmap moves from Phase 1 (POC on Public Cloud GPUs for fastest time-to-market) to Phase 2 (optimise and fine-tune) and Phase 3 in FY28 (expand to an on-premise or private 4-node GPU cluster for highest cost efficiency and full data control). Evaluating open-weight models (Qwen 3.8-Max 2.4T, Kimi K3 2.8T, Amazon Ergo 1.1T) targets 95%+ accuracy parity with frontier AI and a 60%+ reduction in inferencing cost. In the Arena Elo table, both Kimi-K3 and Qwen3.8-Max scored 1506 (open), behind Claude Fable 5.2 (1538) and Kimi-K3.1-Pro (1512).",
+      "atomic_facts": [
+        "Phase 1: POC on Public Cloud GPUs; Phase 2: Optimise and fine-tune; Phase 3 (FY28): On-premise or private 4-node GPU cluster",
+        "Targets 95%+ accuracy parity with Frontier AI and 60%+ reduction in inferencing cost",
+        "Open-weight models scoring 1506 Arena Elo: Kimi-K3 and Qwen3.8-Max (Claude Fable 5.2 highest at 1538)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 48,
+          "chunk_sha256": "35b1a1a7750e0f19",
+          "chunk_char_length": 626,
+          "excerpt": "LLM Strategy Phase 1 POC on Public Cloud GPUs Fastest time- to-market Phase 2 Optimise and fine-tune Phase 3 (FY 28) Expand to on-premise or private 4-node GPU cluster TODAY: Frontier AI Proprietary Models EVALUATING: OpenWeight LLMs Qwen 3"
+        }
+      ]
+    },
+    {
+      "id": "Q058",
+      "category": "paraphrased_semantic",
+      "difficulty": "hard",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Health Insurance Claims Leakage Control (PRISM)",
+      "query": "How did modernizing the retail claims system and deploying the in-house fraud detection engine impact pre-authorization turnaround times and fraud/waste/abuse savings?",
+      "reference_answer": "Migrating 100% of retail claims to the modernized core system boosted pre-authorizations completed in under 1 hour from ~67% to 92% and delivered ~2x stronger leakage control outcomes across room-rent, hospital discounts, sub-limits, co-pays, and excess tariffs. The AI-enabled in-house FWA engine (PRISM), backed by ~400 field visit officers for layered investigations, increased FWA savings from x% of claims paid in FY25 to 1.4x% in FY26 and 1.7x% in H1 FY27.",
+      "atomic_facts": [
+        "100% retail claims migrated; pre-auths under 1 hour improved from ~67% to 92%",
+        "In-house AI FWA model is named PRISM, supported by ~400 field visit officers",
+        "FWA savings rose from x% (FY25) to 1.4x% (FY26) and 1.7x% (H1 FY27) of claims paid"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 28,
+          "chunk_sha256": "2b443547fa181706",
+          "chunk_char_length": 645,
+          "excerpt": "LEAKAGE CONTROL Benefits from new claims system & AI-enabled FWA kicking in Core modernised 100% retail claims migrated 92% pre-auths <1 hr (~67% earlier) Incisive leakage controls delivering stronger outcomes • Room-rent/type control • Hos"
+        }
+      ]
+    },
+    {
+      "id": "Q059",
+      "category": "paraphrased_semantic",
+      "difficulty": "medium",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Aditya Birla Sun Life Insurance (ABSLI) Trainer Intelligence",
+      "query": "How does the hands-free wearable AI voice device improve sales coaching at scale across ABSLI's trainer and partner network?",
+      "reference_answer": "The AI-Powered Trainer Intelligence uses a hands-free Voice Pin that captures training sessions, lets AI understand delivery quality, coaching style, content effectiveness, objections raised, and trainee engagement/questions, and delivers personalized feedback after every session. Backed by a deployed Small Language Model (SLM) tailored to ABSLI's training context, it scales coaching across 300 trainers covering ~10,000 sales employees and ~50,000 partner employees.",
+      "atomic_facts": [
+        "Uses a hands-free Voice Pin to record sessions and a deployed SLM for ABSLI training context",
+        "Measures trainer delivery/coaching style, content landing/objections, and trainee engagement/questions",
+        "Scales across 300 trainers coaching ~10K sales employees and ~50K partner employees"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 274,
+          "chunk_sha256": "33c61ecfcffb58a5",
+          "chunk_char_length": 781,
+          "excerpt": "Introducing AI-Powered Trainer Intelligence A first-of-its-kind AI pin that turns every training session into coaching Capture Voice Pin records the session, hands-free › 1 Understand AI reads delivery, questions and content 2 Coach Persona"
+        }
+      ]
+    },
+    {
+      "id": "Q060",
+      "category": "paraphrased_semantic",
+      "difficulty": "medium",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "The Great Eastern Shipping Company Limited",
+      "query": "Why did Great Eastern Shipping's realized Suezmax earnings not match headline market average spikes, and what data source did management suggest investors check instead?",
+      "reference_answer": "G. Shivakumar clarified that while Great Eastern Shipping did capture rate spikes on a couple of spot fixtures, it does not capture the full market average spikes because standard spot-rate databases include higher-risk routes in which the company chooses not to participate. He suggested tracking route-specific freight rates published by the Baltic Exchange (which also has an account on X).",
+      "atomic_facts": [
+        "Company captured spikes on some spot fixtures, but avoids high-risk routes included in headline market averages",
+        "Management recommended checking route-specific freight rates reported by the Baltic Exchange (including its X account)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 8,
+          "chunk_sha256": "0809a39d38972947",
+          "chunk_char_length": 1987,
+          "excerpt": "The Great Eastern Shipping Company Limited November 11, 2026 Page 24 of 25 Individual Investor. Please go ahead. Harsh, if you can hear us, can you please unmute your line and proceed with your question. Due to no response, we move on to th"
+        }
+      ]
+    },
+    {
+      "id": "Q061",
+      "category": "paraphrased_semantic",
+      "difficulty": "medium",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Suprajit Engineering Limited",
+      "query": "Does Suprajit Engineering view Igarashi Motors as a direct competitor in its automotive actuator business, and how does Suprajit integrate actuators into its existing product line?",
+      "reference_answer": "No—management explicitly stated that Suprajit Engineering does not compete with Igarashi Motors; instead, Igarashi primarily manufactures motors and acts as a supplier alongside Johnson Electric and overseas motor makers. Suprajit treats actuators (combining a motor, plastic housing, PCB, control software, and a mechanical cable for seats, headrests, or armrests) as a premiumization of its core cable business rather than a separate product category.",
+      "atomic_facts": [
+        "Suprajit does not compete with Igarashi Motors; Igarashi is a motor supplier (like Johnson Electric)",
+        "Actuators combine a motor, plastic housing, PCB, software, and control cable",
+        "Viewed as premiumization of the core cable business rather than a standalone product line"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 290,
+          "chunk_sha256": "62c903517cba5ed1",
+          "chunk_char_length": 1822,
+          "excerpt": "Suprajit Engineering Limited November 12, 2026 Page 17 of 21 Ravi Purohit: Okay. Great. Thanks a lot, and we will back in the queue. Ajith Kumar Rai: Thank you. Moderator: Thank you. Next question is from Saket Kapoor from Kapoor and Compan"
+        }
+      ]
+    },
+    {
+      "id": "Q062",
+      "category": "paraphrased_semantic",
+      "difficulty": "medium",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Middle East Shipping Container Disruption",
+      "query": "How did the Middle East conflict disrupt Persian Gulf container flows and spot freight rates, and why was its broader impact on global container leasing rates limited?",
+      "reference_answer": "By March 2026, roughly 138 vessels carrying nearly 450,000 TEUs were stranded in the Persian Gulf, delaying equipment returns and pushing Shanghai–Jebel Ali freight rates from below USD 2,000 to over USD 8,000 per container at the peak. However, the broader global leasing impact remained limited because the Strait of Hormuz accounts for only ~2–3% of global container volumes while persistent global fleet and container overcapacity kept leasing conditions soft on other trade lanes.",
+      "atomic_facts": [
+        "~138 vessels carrying ~450,000 TEUs stranded in the Persian Gulf by March 2026",
+        "Shanghai–Jebel Ali freight rates jumped from <USD 2,000 to >USD 8,000 per container at peak",
+        "Broader global leasing impact stayed limited because Strait of Hormuz is only ~2-3% of global container volumes amid global overcapacity"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 284,
+          "chunk_sha256": "67ce8020399d9a9f",
+          "chunk_char_length": 2609,
+          "excerpt": "181 combined with continued fleet capacity expansion and weakening supply-demand conditions, is expected to constrain container manufacturing demand. Beyond CY2027, the market is assumed to gradually normalize across all three scenarios, wi"
+        }
+      ]
+    },
+    {
+      "id": "Q063",
+      "category": "paraphrased_semantic",
+      "difficulty": "medium",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "eMudhra Limited",
+      "query": "What post-quantum cryptography and certificate lifecycle management wins and pipeline opportunities did eMudhra highlight in Indonesia at its December 2026 Investor Day?",
+      "reference_answer": "In Indonesia (supported by a local Jakarta team), eMudhra's wins include going live with Phase 1 (post-quantum ready) at the largest state-owned bank, completing deployment at a leading private bank, starting a CLM project with the largest mobile operator, and winning a tower company order. Its pipeline includes being shortlisted for Indonesia's national post-quantum root and national data centre, national cyber agency certification, CLM opportunities with a pulp & paper major and the Ministry of Finance, and telecom CBOM.",
+      "atomic_facts": [
+        "Wins: largest state-owned bank (Phase 1 live, post-quantum ready), leading private bank, largest mobile operator (CLM), and a tower company",
+        "Pipeline: shortlisted for national post-quantum root & national data centre, national cyber agency certification, Ministry of Finance CLM, telecom CBOM",
+        "Local team based in Jakarta; presented on December 2, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 227,
+          "chunk_sha256": "d750fdb18de7b238",
+          "chunk_char_length": 587,
+          "excerpt": "GLOBAL BUSINESS · ASIA PACIFIC Indonesia: banks, telecom and the national post-quantum root Jakarta Local team PQC Shortlisted for the national root WINS • Largest state-owned bank: phase 1 live, post-quantum ready • A leading private bank:"
+        }
+      ]
+    },
+    {
+      "id": "Q064",
+      "category": "paraphrased_semantic",
+      "difficulty": "medium",
+      "quantization_stress_factor": "low_lexical_overlap_semantic_precision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "CSM Technologies Limited",
+      "query": "How is CSM Technologies expanding its World Bank-funded digital public procurement platforms in Southern Africa, and what earlier African commodity trading systems established its credentials?",
+      "reference_answer": "Under the World Bank's IDEA programme, CSM Technologies secured a mandate with the Smart Zambia Institute for a broadband procurement Electronic Auction Platform, building on its July 2026 Malawi Public Private Partnership Commission engagement (extending broadband to ~2,000 schools and 500 government sites). Its African credentials include digitising the Mombasa Tea Auction via the Integrated Tea Trade System (~300 member companies across East and Central Africa) and delivering Kenya's Electronic Warehouse Receipt System for TradeMark Africa.",
+      "atomic_facts": [
+        "Zambia broadband Electronic Auction Platform follows July 2026 Malawi PPPC mandate (~2,000 schools and 500 government sites)",
+        "Both engagements fall under the World Bank's IDEA programme; supported by Nairobi regional hub",
+        "Prior African systems: Mombasa Tea Auction Integrated Tea Trade System (~300 companies) and Kenya's Electronic Warehouse Receipt System"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 31,
+          "chunk_sha256": "667f68b303054212",
+          "chunk_char_length": 2521,
+          "excerpt": "Building on Malawi: A growing regional e-auction capability The Zambia engagement follows CSM's July 2026 mandate to develop an Electronic Auctioning Platform for Malawi's Public Private Partnership Commission under the World Bank-funded Di"
+        }
+      ]
+    },
+    {
+      "id": "Q065",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Sunsure Solarpark Forty Private Limited",
+      "query": "What is the CIN, parent company, registered office address, authorised share capital, and paid-up share capital of Sunsure Solarpark Forty Private Limited?",
+      "reference_answer": "Sunsure Solarpark Forty Private Limited (a subsidiary of Sunsure Energy Private Limited) has CIN U35105HR2025PTC127393 and its registered office at 1101A-1107, 11th Floor, Park Centra Sector 30, Gurgaon, Sadar Bazar, Haryana, India, 122001. Its authorised share capital is Rs. 15,00,000 (1,50,000 equity shares of Rs. 10 each) and its paid-up share capital as on execution date is Rs. 10,74,040 (1,07,404 equity shares of Rs. 10 each), with nil turnover as it has not yet commenced commercial operations.",
+      "atomic_facts": [
+        "CIN: U35105HR2025PTC127393; Subsidiary of Sunsure Energy Private Limited",
+        "Registered office: 1101A-1107, 11th Floor, Park Centra Sector 30, Gurgaon, Haryana 122001",
+        "Authorised share capital: Rs. 15,00,000 (1,50,000 shares of Rs. 10)",
+        "Paid-up share capital: Rs. 10,74,040 (1,07,404 shares of Rs. 10); Turnover: Nil"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 39,
+          "chunk_sha256": "4ea8edc9f5c0f319",
+          "chunk_char_length": 1660,
+          "excerpt": "ANNEXURE - A Details pursuant to Regulation 30 of the SEBI Listing Regulations read with SEBI Master Circular No. HO/49/14/14(7)2025-CFD-POD2/I/3762/2026 dated January 30, 2026. S. No. Particulars Details a) Name of the target entity, detai"
+        }
+      ]
+    },
+    {
+      "id": "Q066",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Smartlink Holdings Limited",
+      "query": "Under which SEBI (SAST) Regulation did promoter Arati Kamalaksha Naik disclose her proposed off-market gift acquisition of Smartlink Holdings Limited shares, and what are the exact share count, voting percentage, and exchange codes?",
+      "reference_answer": "Arati Kamalaksha Naik filed the disclosure under Regulation 10(5) read with Regulation 10(1)(a) of the SEBI (SAST) Regulations, 2011 for an off-market inter-se transfer by way of gift of 62,667 equity shares carrying 0.628% voting rights in Smartlink Holdings Limited (BSE Scrip Code: 532419; NSE Symbol: SMARTLINK) from her mother, Mrs. Sudha Kamalaksha Naik.",
+      "atomic_facts": [
+        "Disclosure under Regulation 10(5) read with Regulation 10(1)(a) of SEBI (SAST) Regulations, 2011",
+        "62,667 equity shares carrying 0.628% voting rights acquired by gift from Mrs. Sudha Kamalaksha Naik",
+        "BSE Scrip Code: 532419; NSE Symbol: SMARTLINK"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 73,
+          "chunk_sha256": "eadba1f66f3b3ec2",
+          "chunk_char_length": 1631,
+          "excerpt": "Arati Naik November 25, 2026 To, The Manager The Corporate Relationship Department, BSE Limited, Phiroze Jeejeebhoy Towers, Dalal Street, Mumbai - 400 001 Scrip Code: 532419 To, Anugraha, H.No. 22/199, Plot No. 20, Sagar Co-op housing Socie"
+        }
+      ]
+    },
+    {
+      "id": "Q067",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "SKF India Limited / SKF Vertevo AB",
+      "query": "Trace the exact equity share transfers in SKF India Limited between October 1, 2025 and March 9, 2026, including the exact share counts, percentages, and final holding entity name.",
+      "reference_answer": "On October 1, 2025, SKF (UK) Ltd transferred 3,129,581 equity shares (6.33%) and SKF Forvaltning transferred 196,423 equity shares (0.40%) in SKF India Limited to AB SKF, raising AB SKF's aggregate holding to 25,992,059 equity shares (52.58%). On December 22, 2025, AB SKF transferred its entire 25,992,059 shares (52.58%) to SKF Interim AB, which as of March 9, 2026 has been renamed SKF Vertevo AB.",
+      "atomic_facts": [
+        "Oct 1, 2025: SKF (UK) Ltd transferred 3,129,581 shares (6.33%) and SKF Forvaltning transferred 196,423 shares (0.40%) to AB SKF",
+        "AB SKF aggregate shareholding rose to 25,992,059 shares (52.58%)",
+        "Dec 22, 2025: AB SKF transferred all 25,992,059 shares (52.58%) to SKF Interim AB",
+        "By March 9, 2026, SKF Interim AB was renamed SKF Vertevo AB"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 93,
+          "chunk_sha256": "b1d2fee045307c4c",
+          "chunk_char_length": 1803,
+          "excerpt": "The tax charge relating to such secondary adjustments, included in the incremental tax expense above, amounts to INR 88.8 Million for the year ended March 31, 2026. During the previous quarter, the Company has filed the Modified Tax Returns"
+        }
+      ]
+    },
+    {
+      "id": "Q068",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Jagran Prakashan Limited",
+      "query": "What are Jagran Prakashan Limited's BSE Scrip Code, NSE Symbol, and ISIN, and what did the NCLT order on March 19, 2026 regarding the EGM requisitioned by JMNIPL?",
+      "reference_answer": "Jagran Prakashan Limited has BSE Scrip Code 532705, NSE Symbol JAGRAN, and ISIN INE199G01027. By its order dated March 19, 2026, the Hon'ble NCLT directed that the Extraordinary General Meeting (EGM) requisitioned by its holding company, Jagran Media Network Investment Private Limited (JMNIPL), seeking the removal of seven (7) Independent Directors and one (1) Whole-time Director be deferred and kept in abeyance pending disposal of the company applications.",
+      "atomic_facts": [
+        "BSE Scrip Code: 532705; NSE Symbol: JAGRAN; ISIN: INE199G01027",
+        "NCLT Order dated March 19, 2026 deferred the EGM requisitioned by holding company JMNIPL",
+        "Requisition sought removal of 7 Independent Directors and 1 Whole-time Director"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 176,
+          "chunk_sha256": "f8b8379e8267e974",
+          "chunk_char_length": 1619,
+          "excerpt": "1st December, 2026 To, Manager–CRD, BSE Ltd., Phiroze Jeejeebhoy Towers, Dalal Street, Mumbai-400001 Scrip Code: 532705 ISIN No.: INE199G01027 Listing Manager, National Stock Exchange of India Ltd., ‘Exchange Plaza’, Bandra Kurla Complex, D"
+        }
+      ]
+    },
+    {
+      "id": "Q069",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Indian Bank",
+      "query": "Under its November 20, 2026 Board Meeting outcome (Ref. No. ISC/592/2026-27), what additional AT1/Tier 2 capital raising limit did Indian Bank approve, what are its NSE/BSE codes, and what were the meeting start and end times?",
+      "reference_answer": "At its November 20, 2026 Board meeting (11:00 Hrs to 18:45 Hrs), Indian Bank (NSE Symbol: INDIANB; BSE Scrip Code: 532814) approved raising additional Basel III compliant AT1/Tier 2 capital of up to Rs. 3,000 crore over and above its existing Rs. 2,000 crore approval—bringing the total approved limit to Rs. 5,000 crore for FY 2026-27.",
+      "atomic_facts": [
+        "Ref. No. ISC/592/2026-27; NSE Symbol: INDIANB; BSE Scrip Code: 532814",
+        "Approved additional Rs. 3,000 crore AT1/Tier 2 capital over existing Rs. 2,000 crore (total Rs. 5,000 crore)",
+        "Issuance via Basel III compliant AT1/Tier 2 Bonds in FY 2026-27",
+        "Meeting ran from 11:00 Hrs to 18:45 Hrs on November 20, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 113,
+          "chunk_sha256": "f7cfa35f6a248ec5",
+          "chunk_char_length": 1559,
+          "excerpt": "निवेशक सेवाएँ कक्ष INVESTOR SERVICES CELL कॉर्पोरेट कार्ाालर् : 254-260, अव्वै षण्मुगम सालै, रॉर्र्पेट्टा, चेन्नै – 600 014 Corporate Office: 254-260, Avvai Shanmugam Salai, Royapettah, Chennai – 600 014 फोि Phone: 044-2813 4484/4698, ई-मेल"
+        }
+      ]
+    },
+    {
+      "id": "Q070",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Bluspring Enterprises Limited / STEAG Energy",
+      "query": "In Bluspring Enterprises Limited's December 18, 2026 amalgamation disclosure, what are the Transferor and Transferee entities, the CIN of Bluspring, the Appointed Date, the Effective Date, and the e-Form filed with the RoC?",
+      "reference_answer": "Bluspring Enterprises Limited (CIN: L81100KA2024PLC184648; BSE: 544414; NSE: BLUSPRING) disclosed that Bluspring New Horizon One Private Limited (Transferor Company) amalgamated with STEAG Energy Services (India) Private Limited (Transferee Company) pursuant to the Regional Director (Northern Region) order dated December 8, 2026. The order was filed in e-Form INC-28 on December 18, 2026, making December 18, 2026 the Effective Date, with July 1, 2026 as the Appointed Date.",
+      "atomic_facts": [
+        "CIN: L81100KA2024PLC184648; BSE: 544414; NSE: BLUSPRING",
+        "Transferor: Bluspring New Horizon One Pvt. Ltd.; Transferee: STEAG Energy Services (India) Pvt. Ltd.",
+        "Filed in e-Form INC-28 on December 18, 2026 (Effective Date); Appointed Date is July 1, 2026",
+        "Confirmed by Regional Director, Northern Region (NR-I), MCA order dated December 8, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 185,
+          "chunk_sha256": "54f05b656d50cb22",
+          "chunk_char_length": 1848,
+          "excerpt": "Bluspring Enterprises Limited 3/3/2, Bellandur Gate, Sarjapur Road, Bengaluru, Karnataka, India - 560103 Tel: 080-6105 6001 I Toll free: 1800 570 1111 I Email: corporatesecretarial@bluspring.com CIN: L81100KA2024PLC184648 www.bluspring.com "
+        }
+      ]
+    },
+    {
+      "id": "Q071",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "TVS Supply Chain Solutions Limited",
+      "query": "In TVS Supply Chain Solutions Limited's December 15, 2026 NCLT corrigendum disclosure, what are the five transferor companies, the two NCLT case numbers, and the corrected Appointed Date?",
+      "reference_answer": "The Scheme of Amalgamation merges five transferor companies into TVS Supply Chain Solutions Limited (BSE: 543965; NSE: TVSSCS): (1) Mahogany Logistics Services Pvt. Ltd., (2) TVS SCS Global Freight Solutions Ltd., (3) White Data Systems India Pvt. Ltd., (4) SPC International (India) Pvt. Ltd., and (5) Flexol Packaging (India) Ltd. It was sanctioned by NCLT Chennai Bench in CP(CAA)/57(CHE)/2025 (July 7, 2026) and NCLT Bengaluru Bench in CP(CAA) 56/BB/2025 (September 30, 2026). On December 14, 2026, NCLT Bengaluru issued a corrigendum recording the Appointed Date as April 1, 2023.",
+      "atomic_facts": [
+        "5 Transferor Companies: Mahogany Logistics Services, TVS SCS Global Freight Solutions, White Data Systems India, SPC International (India), Flexol Packaging (India)",
+        "NCLT Chennai case: CP(CAA)/57(CHE)/2025; NCLT Bengaluru case: CP(CAA) 56/BB/2025",
+        "Corrigendum dated December 14, 2026 recorded the Appointed Date as April 1, 2023",
+        "BSE Scrip Code: 543965; NSE Symbol: TVSSCS"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 111,
+          "chunk_sha256": "a8f57a799797ee9b",
+          "chunk_char_length": 1828,
+          "excerpt": "December 15, 2026 BSE Limited 1st Floor, New Trading Ring, Rotunda Bldg., P. J. Towers, Dalal Street, Fort, Mumbai 400 001 Scrip Code: 543965 National Stock Exchange of India Limited Exchange Plaza, 5th Floor, Plot No. C/1, G Block, Bandra-"
+        }
+      ]
+    },
+    {
+      "id": "Q072",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "NCLT Hyderabad CA (CAA) No. 42/230/HDB/2026",
+      "query": "In NCLT Hyderabad order CA (CAA) No. 42/230/HDB/2026 dated November 30, 2026, who were appointed as Chairpersons and Scrutinizers for the Unsecured Creditors' meetings of the Transferor and Transferee Companies, and what are their fixed remunerations?",
+      "reference_answer": "For the Transferor Company's Unsecured Creditors meeting (January 21, 2027 at 2:30 P.M.), the NCLT appointed Mr. L. N. Gupta as Chairperson and Mr. Vikram Chandra Puttapaga as Scrutinizer. For the Transferee Company's Unsecured Creditors meeting (January 22, 2027 at 2:30 P.M.), it appointed Mr. Sanjiv Dutt as Chairperson and Ms. V. Vijigeesha as Scrutinizer. For each meeting, Chairperson remuneration is fixed at Rs. 1,50,000/- and Scrutinizer remuneration at Rs. 75,000/-.",
+      "atomic_facts": [
+        "Transferor Unsecured Creditors meeting (21.01.2027, 2:30 PM): Chairperson Mr. L.N. Gupta, Scrutinizer Mr. Vikram Chandra Puttapaga",
+        "Transferee Unsecured Creditors meeting (22.01.2027, 2:30 PM): Chairperson Mr. Sanjiv Dutt, Scrutinizer Ms. V. Vijigeesha",
+        "Remuneration: Chairperson Rs. 1,50,000/-; Scrutinizer Rs. 75,000/-"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 1,
+          "chunk_sha256": "87d1a54c385383c3",
+          "chunk_char_length": 1382,
+          "excerpt": "CA (CAA) No. 42/230/HDB/2026 Date of Order: 30.11.2026 16 g. The remuneration of the Chairperson is fixed at Rs.1,50,000/- and that of the scrutinizer is fixed at Rs.75,000/- for the above meeting. h. The meetings for the Unsecured Creditor"
+        }
+      ]
+    },
+    {
+      "id": "Q073",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "V-Mart Retail Limited",
+      "query": "What statutory violation and payment order did the Assistant Labour Commissioner, Unnao issue to V-Mart Retail Limited on December 22, 2026?",
+      "reference_answer": "On December 22, 2026, V-Mart Retail Limited received an order from the Assistant Labour Commissioner, Unnao, Uttar Pradesh (Designated Authority under the Minimum Wages Act, 1948) directing payment of Rs. 30,63,491/- over alleged payment of wages below prescribed statutory minimum wages at its Unnao store. No operational restriction was imposed, and V-Mart is protesting and challenging the order.",
+      "atomic_facts": [
+        "Authority: Assistant Labour Commissioner, Unnao, Uttar Pradesh under Minimum Wages Act, 1948",
+        "Order amount: Rs. 30,63,491/- received on December 22, 2026",
+        "Alleged violation: payment of wages below prescribed statutory minimum rates at the Unnao store",
+        "No operational restriction imposed; company is challenging the order"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 20,
+          "chunk_sha256": "1c4270160382df4e",
+          "chunk_char_length": 1968,
+          "excerpt": "Annexure-A Sl. No. Particulars Information/ Remarks 1. Name of the Listed Company V-Mart Retail Limited 2. Type of communication received Order of the Assistant Labour Commissioner, Unnao, Uttar Pradesh (Designated Authority under the Minim"
+        }
+      ]
+    },
+    {
+      "id": "Q074",
+      "category": "identifier_code_regulatory",
+      "difficulty": "hard",
+      "quantization_stress_factor": "alphanumeric_identifier_collision",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Dolat Algotech Limited",
+      "query": "What regulatory authority issued a penalty intimation to Dolat Algotech Limited disclosed on December 9, 2026, what violation was cited, and what are the company's CIN and exchange codes?",
+      "reference_answer": "Dolat Algotech Limited (CIN: L67100GJ1983PLC126089; BSE Scrip Code: 505526; NSE Symbol: DOLATALGO) disclosed under Regulation 30 read with Para A(20) of Part A of Schedule III that it received an intimation from NSE Clearing Limited (NCL) levying a penalty for violation of TM/FPI Level position limits.",
+      "atomic_facts": [
+        "Authority: NSE Clearing Limited (NCL)",
+        "Violation: TM/FPI Level position limits",
+        "CIN: L67100GJ1983PLC126089; BSE: 505526; NSE: DOLATALGO",
+        "Disclosed on December 9, 2026 under Regulation 30 / Para A(20) of Part A of Schedule III"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 203,
+          "chunk_sha256": "eba31c78baf7b889",
+          "chunk_char_length": 1842,
+          "excerpt": "DOLAT ALGOTECH LIMITED --------------------------------------------------------------------------------------------------------------------------------------------- Corporate Office: 301-308, Bhagwati House, Plot, A/19, Veera Desai, Andheri"
+        }
+      ]
+    },
+    {
+      "id": "Q075",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Pace Digitek Limited",
+      "query": "Synthesizing Pace Digitek Limited's disclosures, what are its CRISIL credit ratings (and rated limits), how much BESS capacity did it commission under the MSEDCL project, and what are the size and timeline of its containerized BESS order from U-Solar Clean Energy Solutions?",
+      "reference_answer": "CRISIL Ratings reaffirmed Pace Digitek's long-term rating on Rs. 1,400 crore of bank loan facilities at 'Crisil A-/Positive' (outlook revised from Stable), reaffirmed 'Crisil A2+' on short-term facilities, and assigned 'Crisil A-/Positive' to Rs. 400 crore of NCDs (disclosed Nov 20, 2026). Operationally, on December 22, 2026 Pace Digitek commissioned 1.37 GWh of decentralized BESS capacity under its MSEDCL project in Maharashtra (part of a 7.37 GWh executable BESS portfolio, while expanding in-house manufacturing from 5 GWh to 10 GWh). Separately, it won a domestic order worth Rs. 2,601.28 million (excluding GST) from U-Solar Clean Energy Solutions Private Limited for supplying a 5.015 MWh containerized BESS, to be completed by March 2027.",
+      "atomic_facts": [
+        "CRISIL ratings: Rs. 1,400 Cr bank loans at Crisil A-/Positive & Crisil A2+; Rs. 400 Cr NCDs assigned Crisil A-/Positive",
+        "Commissioned 1.37 GWh BESS under MSEDCL project in Maharashtra; executable BESS portfolio is 7.37 GWh; manufacturing expanding from 5 GWh to 10 GWh",
+        "Won Rs. 2,601.28 million (excl. GST) order from U-Solar Clean Energy Solutions for 5.015 MWh containerized BESS, completion by March 2027"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 15,
+          "chunk_sha256": "3edd4579f87aa5da",
+          "chunk_char_length": 1701,
+          "excerpt": "Pace Digitek Limited (Formerly Known as Pace Digitek Private Limited and Pace Digitek Infra Private Limited) Regd. Office: Plot No. V-12, Industrial Estate, Kumbalgodu, Mysore Highway, Bangalore - 560 074. T : +91 80 29547792 / 94 / 95 / 96"
+        },
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 189,
+          "chunk_sha256": "73c0677e428f6384",
+          "chunk_char_length": 2288,
+          "excerpt": "Media Release Pace Digitek Commissions 1.37 GWh of BESS Capacity Under MSEDCL Project in Maharashtra • Milestone highlights the Company's execution capabilities in large-scale, decentralised battery energy storage deployment Bengaluru, Dece"
+        },
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 265,
+          "chunk_sha256": "2e4c999e1e2308f2",
+          "chunk_char_length": 1710,
+          "excerpt": "Pace Digitek Limited (Formerly Known as Pace Digitek Private Limited and Pace Digitek Infra Private Limited) Regd. Office: Plot No. V-12, Industrial Estate, Kumbalgodu, Mysore Highway, Bangalore - 560 074. T : +91 80 29547792 / 94 / 95 / 96"
+        }
+      ]
+    },
+    {
+      "id": "Q076",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Svatantra Microfin Limited",
+      "query": "Across its prospectus disclosures, how do Svatantra Microfin's cost of funds, consolidated branch expansion, and full-time employee/field officer attrition rates compare?",
+      "reference_answer": "Svatantra Microfin achieved the lowest cost of funds among peers at 5.94% in FY26 and 3.10% in H1 FY27 (and lowest cost of borrowings at 8.15% in FY26 and 4.17% in H1 FY27), backed by AA/Stable ratings from CRISIL and CareEdge and top SMERA gradings (M1/C1). Its consolidated branch network expanded at a 10.66% 2-year CAGR from 1,840 branches in FY24 to 2,253 in FY26 and 2,410 in H1 FY27, with the fastest loan officer CAGR (16.20%) among peers. As of September 30, 2026, it employed 26,241 staff (including 17,118 field officers), with full-time employee attrition at 39.22% in FY26 and 18.13% in H1 FY27, and field officer attrition at 50.54% in FY26 and 23.31% in H1 FY27.",
+      "atomic_facts": [
+        "Lowest cost of funds: 5.94% (FY26) and 3.10% (H1 FY27); cost of borrowings 8.15% (FY26) and 4.17% (H1 FY27)",
+        "Consolidated branch count grew at 10.66% CAGR (FY24-26) to 2,253 in FY26 and 2,410 in H1 FY27; loan officer CAGR 16.20%",
+        "26,241 employees (17,118 field officers) as of Sep 30, 2026; full-time attrition 39.22% (FY26) / 18.13% (H1 FY27); field officer attrition 50.54% (FY26) / 23.31% (H1 FY27)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 241,
+          "chunk_sha256": "df745ec4823c6bfb",
+          "chunk_char_length": 1979,
+          "excerpt": "Our Company had the lowest cost of fund ratio in Fiscal 2026 and in the six months ended September 30, 2026, at 5.94% and 3.10%, respectively, and the lowest cost of borrowings, at 8.15% and 4.17% in the same periods. (Source: CRISIL Report"
+        },
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 13,
+          "chunk_sha256": "e6aee1eab055a44c",
+          "chunk_char_length": 1164,
+          "excerpt": "On consolidated basis, Svatantra has recorded higher number of branches of 2,253 recording a CAGR of 10.66% between fiscals 2024 and 2026. Branch count FY24 FY25 FY26 H1FY27 2-year CAGR CreditAccess Grameen 1,967 2,063 2,236 2,326 6.62% Sva"
+        },
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 38,
+          "chunk_sha256": "abf353e921a58127",
+          "chunk_char_length": 1813,
+          "excerpt": "As of September 30, 2026, our Company employed 26,241 employees. Our ability to compete depends upon our Company’s ability to attract, motivate, and retain qualified personnel. Set forth below are details regarding our Company’s full-time e"
+        }
+      ]
+    },
+    {
+      "id": "Q077",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Sagar Defence Engineering Limited",
+      "query": "Combine Sagar Defence Engineering's IPO structure, its GENISYS IP portfolio, its Order Book, and its working-capital cycle as of September 30, 2026.",
+      "reference_answer": "Sagar Defence Engineering's IPO totals 347,931,364 equity shares (face value Rs. 2) aggregating to Rs. 34,095.00 million—comprising a Fresh Issue of Rs. 12,000.00 million (122,472,195 shares) and an Offer for Sale of Rs. 22,095.00 million (225,459,169 shares) under SEBI ICDR Regulation 6(2). Its proprietary autonomy platform GENISYS spans four unmanned domains, backed by 48 filed patents and trademarks (22 published/granted, with 13 patents registered as of Sep 30, 2026). As of September 30, 2026, its firm Order Book stood at Rs. 8,900.50 million (vs. Rs. 11,078.00 million as of March 31, 2026), while its net working capital reached Rs. 4,529.42 million with an unannualised net working-capital cycle of 201 days (277 trade receivable days, 56 inventory days, 132 payable days).",
+      "atomic_facts": [
+        "Total IPO size: Rs. 34,095.00 Mn (Fresh Issue Rs. 12,000.00 Mn + OFS Rs. 22,095.00 Mn; 347,931,364 shares of FV Rs. 2)",
+        "48 patents/trademarks filed (22 published/granted); 13 patents registered as at Sep 30, 2026 protecting GENISYS",
+        "Order book as at Sep 30, 2026: Rs. 8,900.50 Mn (vs Rs. 11,078.00 Mn as at Mar 31, 2026)",
+        "Net working capital as at Sep 30, 2026: Rs. 4,529.42 Mn; net working-capital cycle 201 days (277 receivable days)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 229,
+          "chunk_sha256": "efeec9eca635cdfe",
+          "chunk_char_length": 1445,
+          "excerpt": "Ambaji Mandir, Carter Road No.3, Borivali East, Mumbai 400 066, Maharashtra, India Plot No. PAP-V-13, Chakan Industrial Area, Phase-II, MIDC, Chakan, Pune, Khed 410 501 Maharashtra, India Shraddha Ajaykumar Khare Company Secretary and Compl"
+        },
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 85,
+          "chunk_sha256": "649945fe3cc4eea6",
+          "chunk_char_length": 741,
+          "excerpt": "The architecture and applications of GENISYS are protected by our patent portfolio. Our technology is protected by a patent-backed portfolio across unmanned, autonomous and defence-technology systems, the core of which is GENISYS, our propr"
+        },
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 152,
+          "chunk_sha256": "d41338a2a2965994",
+          "chunk_char_length": 1971,
+          "excerpt": "Our ability to sustain and grow revenue depends on successfully delivering, qualifying and commercialising our autonomous products, and there can be no assurance that we will be able to do so. 7. Our order book of ₹8,900.50 million (“Order "
+        },
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 66,
+          "chunk_sha256": "3efd6bcadccac97d",
+          "chunk_char_length": 1643,
+          "excerpt": "35 impaired, and our results of operations, financial condition and returns on the Net Proceeds could be materially and adversely affected. 22. Our business is working-capital intensive, and our liquidity position depends on our ability to "
+        }
+      ]
+    },
+    {
+      "id": "Q078",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "SAMHI Hotels Limited",
+      "query": "How does SAMHI Hotels prevent AI hallucinations in its in-house SiD 2.1 platform, and what are its mature-hotel ROCE, 5-year operating cash flow projection, and long-term net debt-to-EBITDA target?",
+      "reference_answer": "SAMHI Hotels' in-house SiD 2.1 platform (live across 31 hotels on over a decade of clean books) prevents AI hallucinations by having deterministic code calculate every financial figure from the database while restricting the AI strictly to narrating labels—achieving 100% alignment with audited statements across all 31 hotels within a Rs. 1 threshold. Financially, SAMHI's mature hotels (65% of capital) currently deliver 17% ROCE (moving toward mid-20s), while over the next five years SAMHI expects to generate INR 32–34 billion in operating cash flows and reduce net debt-to-EBITDA from 5.3x post-IPO to less than 2x once its current pipeline (around 1,700 keys) completes by around FY32.",
+      "atomic_facts": [
+        "SiD 2.1 is live on 31 hotels; code calculates every number and AI only narrates, matching audited statements 100% within INR 1",
+        "Mature hotels represent 65% of capital and earn 17% ROCE (reported SAMHI ROCE 10% moving toward 17%)",
+        "Expected 5-year operating cash flow: INR 32-34 billion; maintenance capex ~INR 2 billion",
+        "Net debt/EBITDA targeted to drop from 5.3x post-IPO to <2x by ~FY32"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 144,
+          "chunk_sha256": "cac3300685660674",
+          "chunk_char_length": 350,
+          "excerpt": "Confidential · SID 2.1 · December 2026 Others run on month-end reports. 2 · W H Y W E B U I L T S I D T H E I N D U S T R Y S A M H I Wait for the operator’s month-end pack Ask an analyst, wait days Trust the spreadsheet, and the gut 95 We "
+        },
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 29,
+          "chunk_sha256": "cf103f791f6810e7",
+          "chunk_char_length": 1907,
+          "excerpt": "SAMHI Hotels Limited December 08, 2026 Page 9 of 52 SiD, you can do this in seconds. Every single question is answered using the data that we have, that we've built up over the last 15 years. Everything is traced to the source. A brief slid"
+        },
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 213,
+          "chunk_sha256": "60c12feb0d13bb74",
+          "chunk_char_length": 1655,
+          "excerpt": "This is important. This is, all the talk is useless if it does not reflect in a single word called return on capital employed. Now, we've tried to split it for you so you can test us as to how good we are when we take your capital. In the e"
+        },
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 54,
+          "chunk_sha256": "49bb7e2fece30235",
+          "chunk_char_length": 1751,
+          "excerpt": "SAMHI Hotels Limited December 08, 2026 Page 32 of 52 this will all start contributing to our revenues and will also be more productive in terms of return on the equity. We spoke about this, but again, we were at 5.3 times post our IPO. We h"
+        }
+      ]
+    },
+    {
+      "id": "Q079",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Zee Entertainment Enterprises Limited",
+      "query": "Synthesizing Zee Entertainment's buyback filings, what was the maximum buyback outlay (and its percentage of paid-up capital plus free reserves), and when were the 65,934,065 accepted equity shares settled and scheduled for extinguishment?",
+      "reference_answer": "Zee Entertainment's Board approved a tender-offer buyback of up to Rs. 6,000 million (excluding transaction costs), representing 7.22% of standalone and 6.61% of consolidated paid-up equity share capital and free reserves as at March 31, 2026, financed out of free reserves without bank borrowings. Upon completion, all valid bids were settled and accepted demat shares transferred to the company on Monday, December 14, 2026 (with zero physical shares tendered), and extinguishment of the 65,934,065 accepted dematerialized shares was scheduled to be completed on or before Monday, December 21, 2026.",
+      "atomic_facts": [
+        "Maximum buyback outlay: Rs. 6,000 million (7.22% standalone / 6.61% consolidated paid-up capital + free reserves as at Mar 31, 2026)",
+        "Financed from free reserves; no borrowed bank/FI funds utilized",
+        "Settlement and transfer of accepted demat shares completed on December 14, 2026 (nil physical shares)",
+        "Extinguishment of 65,934,065 equity shares to be completed on or before December 21, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 23,
+          "chunk_sha256": "68628248e3f531cb",
+          "chunk_char_length": 2122,
+          "excerpt": "The Board is of the view that the Buy Back is in the best interests of the Company and its shareholders and represents an efficient means of rewarding shareholders while demonstrating confidence in the Company's future growth trajectory. Th"
+        },
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 111,
+          "chunk_sha256": "b63db1219a090aef",
+          "chunk_char_length": 1794,
+          "excerpt": "The communication of acceptance/rejection was sent by the Registrar to the Eligible Shareholders, on December 14, 2026. (by email where the email id is registered with the Company or the depositories). 2.5. The settlement of all valid bids "
+        }
+      ]
+    },
+    {
+      "id": "Q080",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Steel Authority of India Limited (SAIL)",
+      "query": "Combining SAIL's annual report disclosures, what are its FY26 actual and FY27 planned capex, its crude steel capacity expansion target by 2030-31, its coking coal reserve loss at Noonodih Jitpur Colliery, and its decade-long Specific Water Consumption reduction?",
+      "reference_answer": "SAIL incurred Rs. 9,187 crore in capex in FY 2025-26 (vs. Rs. 10,000 crore Revised Budget Estimate) and plans Rs. 15,000 crore in FY 2026-27 as part of Phase-1 expansion to lift crude steel capacity from ~19 MTPA to ~35 MTPA by 2030-31. On the mining front, discontinuing the underground mine of Noonodih Jitpur Colliery from July 1, 2025 for safety reasons resulted in a loss of 10.85 million tonnes of extractable coking coal reserves. Environmentally, SAIL reduced Specific Water Consumption (SWC) by 26% over a decade—from 3.83 m³/tcs in FY 2015-16 to 2.85 m³/tcs in FY 2025-26—with FY25-26 air emissions of 0.82 kg/tcs NOx, 0.91 kg/tcs SOx, and 0.57 kg/tcs PM.",
+      "atomic_facts": [
+        "FY25-26 capex: Rs. 9,187 Cr; FY26-27 planned capex: Rs. 15,000 Cr; Crude steel target: ~19 MTPA to ~35 MTPA by 2030-31",
+        "Noonodih Jitpur Colliery discontinued from 01.07.2025, losing 10.85 million tonnes of extractable coking coal reserves",
+        "Specific Water Consumption reduced 26% from 3.83 m³/tcs (FY15-16) to 2.85 m³/tcs (FY25-26)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 251,
+          "chunk_sha256": "c0c2c8ed3f8b1dd2",
+          "chunk_char_length": 2055,
+          "excerpt": "crore) Particulars 2025-26 2024-25 Total Amount of Procurement# 11,509.74 10,801.90 Total Procurement from MSE 5,111.29 4,934.78 % age Procurement from MSE 44.41 45.68 #without considering imports, proprietary and high value items which can"
+        },
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 71,
+          "chunk_sha256": "9b06fa74ca52d137",
+          "chunk_char_length": 1856,
+          "excerpt": "Moreover, as per recommendation of study report of CSIR-CIMFR and subsequent directives of DGMS production from 14 seam underground mine of Noonodih Jitpur Colliery is not further possible in consideration of safety. In view of above, it ha"
+        },
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 132,
+          "chunk_sha256": "2d90f0b052298f99",
+          "chunk_char_length": 1393,
+          "excerpt": "248 There’s a little bit of SAIL in everybody’s life BRSR designed to achieve ZLD, ensuring no processed wastewater is discharged into the environment. Across mining operations, new treatment infrastructure (Sewage Treatment Plant) at Barsu"
+        }
+      ]
+    },
+    {
+      "id": "Q081",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Nupur Recyclers Limited / Tycod Autotech",
+      "query": "Synthesizing Nupur Recyclers' earnings call, what are the capacity, investment, and commissioning timeline of its Sampla LFP battery recycling plant, and what next-year revenue, PBT margin, and key OEM supplies are expected from its subsidiary Tycod Autotech?",
+      "reference_answer": "Nupur Recyclers is building a 6,000 MTPA hydrometallurgical LFP battery recycling plant at Sampla, Haryana (on a 5-acre parcel, 1,35,000 sq. ft. covered area) with an investment of INR 50–70 crore funded entirely via internal accruals, on track for Q4 FY27 commissioning to recover lithium-bearing material (~3.5%–4% lithium in black mass), iron phosphate, graphite, copper, aluminium, and sodium sulphate. For its subsidiary Tycod Autotech (Q2 revenue INR 15.83 crore at 30% utilization), management guided next year's top line at INR 150 crore+ with a ~10% PBT margin (INR 10–12 crore tentative profit), supplying 43 parts for Tata ACE at Rudrapur along with supplies to Sundaram and newly opened codes with Endurance and Havells.",
+      "atomic_facts": [
+        "Sampla LFP plant: 6,000 MTPA hydrometallurgy, INR 50-70 Cr capex (100% internal accruals), commissioning in Q4 FY27",
+        "Black mass contains ~3.5-4% lithium; lithium carbonate sells at INR 1,800-2,200/kg",
+        "Tycod Autotech Q2 revenue INR 15.83 Cr (30% utilization); next year guidance INR 150 Cr+ top line, ~10% PBT margin (INR 10-12 Cr profit)",
+        "Supplies 43 parts to Tata ACE (Rudrapur) plus Sundaram, Endurance, and Havells"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 128,
+          "chunk_sha256": "bdf6e6c728fcb6df",
+          "chunk_char_length": 2033,
+          "excerpt": "Nupur Recyclers Limited November 16, 2026 Page 4 of 16 under installation. When it is commissioned in Q1 FY28, it will add 150 tons a month and take our total capacity to about 350 to 400 tons a month. The third one is Tycod. At Tycod reven"
+        },
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 4,
+          "chunk_sha256": "3151091dab7df286",
+          "chunk_char_length": 1278,
+          "excerpt": "Minimum, I will take out a PAT margin of INR75 crore to INR80 crore. Divyanshu Agarwal: Okay. Great, sir. And sir, one last question. Yes, sir. How much can we anticipate the top line of Tycod Autotech Private Limited next year? Rajesh Gupt"
+        }
+      ]
+    },
+    {
+      "id": "Q082",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Inox Wind & Inox Green Energy Services Limited",
+      "query": "Why is Inox Green avoiding standalone third-party solar O&M in favor of wind O&M, and why does management expect Inox Green's EBITDA to closely approximate PBT and generate strong operating cash flows?",
+      "reference_answer": "Management explained that solar O&M yields only INR 20,000–30,000 per MW compared to wind O&M profitability north of INR 5–6 lakh per MW (making INR 100 crore solar revenue at INR 5 crore margin unattractive), so Inox Green focuses solar strictly on hybrid projects and Inox Clean awards while pursuing higher-margin wind opportunities like Wind World and multi-brand O&M (via I-Fox). Financially, Inox Green's EBITDA is nearly equivalent to PBT because the business is asset-light with minimal depreciation and finance costs, and no cash tax is expected for a couple of years due to deferred tax assets on the balance sheet—driving strong operating cash flows once pending acquisitions complete by March 2027.",
+      "atomic_facts": [
+        "Solar O&M makes INR 20,000-30,000/MW vs wind O&M >INR 5-6 lakh/MW",
+        "Solar focus restricted to hybrid solar and Inox Clean awards; wind growth via Wind World and I-Fox multi-brand O&M",
+        "Inox Green EBITDA is nearly equal to PBT due to asset-light model (minimal depreciation/finance cost) and zero near-term cash tax from DTAs",
+        "Acquisition consolidation expected by March 2027 subject to NCLT/regulatory approvals"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 295,
+          "chunk_sha256": "aa8784185929fb71",
+          "chunk_char_length": 1989,
+          "excerpt": "Inox Wind Limited and Inox Green Energy Services Limited November 13, 2026 Page 11 of 18 Now, as you know, solar really makes INR20,000-INR30,000 a megawatt as opposed to the profitability of wind, which may be north of INR5 lakh, INR6 lakh"
+        },
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 164,
+          "chunk_sha256": "155c234430707b8c",
+          "chunk_char_length": 2327,
+          "excerpt": "Inox Wind Limited and Inox Green Energy Services Limited November 13, 2026 Page 8 of 18 We believe there is significant scope to bring operational efficiencies, not just in Wind World O&M portfolio, but also in the standalone portfolio of I"
+        }
+      ]
+    },
+    {
+      "id": "Q083",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Scoda Tubes Limited",
+      "query": "Combining Scoda Tubes' Q2 FY27 earnings call remarks, what are its current order book, seamless capacity utilization, brownfield welded expansion details, and recently commissioned captive solar capacity?",
+      "reference_answer": "Scoda Tubes reported an order book of around INR 180–185 crores (roughly 4 to 5 months of visibility, with strong demand from BHEL and NTPC in power) and is maintaining 70% utilization in its seamless division. In welded pipes, trial production at its expanded facility (up to 16-inch diameter) starts in Q4 FY27, while an additional 8,000 MTPA brownfield welded expansion (approx. INR 40 crore capex funded via internal accruals and long-term borrowings) will commission in H1 FY28, raising total welded capacity to 21,150 MTPA. Additionally, Phase 1 of its 4.99 MW DC captive solar plant for seamless operations was energized in August 2026.",
+      "atomic_facts": [
+        "Order book: ~INR 180-185 Cr (4-5 months visibility); seamless utilization aligned at 70%",
+        "Expanded welded facility (up to 16-inch diameter) starts trial production in Q4 FY27",
+        "Additional 8,000 MTPA brownfield welded expansion (~INR 40 Cr capex) commissions in H1 FY28, lifting total welded capacity to 21,150 MTPA",
+        "4.99 MW DC captive solar plant energized in August 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 191,
+          "chunk_sha256": "b7a122e85c397d44",
+          "chunk_char_length": 1963,
+          "excerpt": "Scoda Tubes Limited November 13, 2026 Page 14 of 15 And we have already done the process for the approval and audit has been done, everything has been done. And now when the next tender for BHEL or NTPC, we'll also be able to participate, w"
+        },
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 268,
+          "chunk_sha256": "5230ecaf892042ca",
+          "chunk_char_length": 2569,
+          "excerpt": "Scoda Tubes Limited November 13, 2026 Page 3 of 15 strengthen margins through operational efficiencies, cost optimization, improved capacity utilization and operating leverage as volumes recover. During the quarter, we maintained relatively"
+        }
+      ]
+    },
+    {
+      "id": "Q084",
+      "category": "multi_hop_synthesis",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multi_hop_secondary_chunk_drop",
+      "requires_multi_hop": true,
+      "expected_abstention": false,
+      "entity": "Carlsberg India Limited",
+      "query": "Trace Carlsberg India Limited's corporate name history from incorporation to May 2026, its estimated FY2026 India market share and retail outlet reach, and the awards won by 1664 Blanc and Tuborg Ice Draft in 2026.",
+      "reference_answer": "Carlsberg India was originally incorporated as South Asia Breweries Private Limited on May 3, 2006, renamed Carlsberg India Private Limited on February 23, 2009, and converted to a public company named Carlsberg India Limited with a fresh certificate of incorporation on May 21, 2026. In FY2026, it held an estimated 19.00%–20.00% all-India market share (top-three in at least 8 states and 1 UT), reaching ~80,000 of India's ~100,000 licensed outlets across 21 addressable markets (with IPSOS awareness of 70% for Carlsberg and 76% for Tuborg). At the Ambrosia Awards 2026, 1664 Blanc won 'Best Wheat Beer' and Tuborg Ice Draft won 'Best Mild Beer' (alongside 8 awards at the 2026 World Beer Awards).",
+      "atomic_facts": [
+        "Incorporated May 3, 2006 as South Asia Breweries Pvt Ltd -> Carlsberg India Pvt Ltd (Feb 23, 2009) -> Carlsberg India Limited (May 21, 2026)",
+        "Estimated FY2026 all-India market share: 19.00%-20.00%; reaches ~80,000 of ~100,000 licensed outlets across 21 markets",
+        "IPSOS 2026 brand awareness: Carlsberg 70% (51% penetration), Tuborg 76% (57% penetration)",
+        "Ambrosia Awards 2026: 1664 Blanc won Best Wheat Beer; Tuborg Ice Draft won Best Mild Beer"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 182,
+          "chunk_sha256": "96fb6b2d7bda2151",
+          "chunk_char_length": 1884,
+          "excerpt": "228 HISTORY AND CERTAIN CORPORATE MATTERS Brief History of our Company Our Company was incorporated in the name of “South Asia Breweries Private Limited” as a private limited company under the Companies Act, 1956, pursuant to a certificate "
+        },
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 175,
+          "chunk_sha256": "35d57a9dd8aef047",
+          "chunk_char_length": 2254,
+          "excerpt": "186 tracker undertaken by IPSOS during the first half of 2026, the Carlsberg brand had a brand awareness score of 70% and a penetration rate of 51%, each across 14 cities in India. Similarly, the Tuborg brand had a brand awareness score of "
+        },
+        {
+          "source_file": "chunks_sample_3.txt",
+          "chunk_index": 2,
+          "chunk_sha256": "6aadfe6ed13cd7fa",
+          "chunk_char_length": 2015,
+          "excerpt": "190 India, with an estimated all-India market share of approximately 19.00% to 20.00% in FY2026. We held top-three positions in at least eight states and one union territory20 in FY2026 (source: CRISIL Report). Super-Premium: 1664 Blanc, la"
+        }
+      ]
+    },
+    {
+      "id": "Q085",
+      "category": "ocr_noisy_multilingual",
+      "difficulty": "hard",
+      "quantization_stress_factor": "ocr_noise_geometric_drift",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Laxmi Cotspin Limited",
+      "query": "From Laxmi Cotspin Limited's Consolidated Cash Flow Statement for the period ended September 30, 2026, what were its Net Profit After Tax, Operating Profit before working capital changes, inventory adjustment, and Net Cash from Operating Activities?",
+      "reference_answer": "For the period ended September 30, 2026, Laxmi Cotspin Limited reported a Net Profit After Tax loss of (1,858.65), Operating Profit before working capital changes of (1,488.57), a positive working-capital adjustment for inventories of 1,497.30, and Net Cash Outflow from Operating Activities of (213.04) (compared with an operating cash inflow of 615.08 as at March 31, 2026).",
+      "atomic_facts": [
+        "Net Profit After Tax (Sep 30, 2026): (1,858.65)",
+        "Operating Profit before working capital changes: (1,488.57)",
+        "Inventory adjustment: 1,497.30",
+        "Net Cash Outflow from Operating Activities: (213.04) vs. 615.08 as at March 31, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 9,
+          "chunk_sha256": "5738af1d89f8aebf",
+          "chunk_char_length": 1275,
+          "excerpt": "Laxmi Cotspin Limited Consolidated Cash Flow Statement For the perlod ended Septomber 30, 2026 Asat Asat Particulars September 30, 2026 March 31, 2026 A Cash Inflose/ {Outfiow) from Operating Activities Net Profit After Tax (1,858.65) (120."
+        }
+      ]
+    },
+    {
+      "id": "Q086",
+      "category": "ocr_noisy_multilingual",
+      "difficulty": "hard",
+      "quantization_stress_factor": "ocr_noise_geometric_drift",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Hansa Customer Equity Private Limited",
+      "query": "What are the terms, interest rate, and related-party lenders for Hansa Customer Equity Private Limited's unsecured related-party loan, and who provided the corporate guarantee on its ICICI Bank Cash Credit facility?",
+      "reference_answer": "Hansa Customer Equity Private Limited availed an unsecured related-party loan of Rs. 800.00 lakhs carrying a 10.00% per annum interest rate during FY 2025-26 (and FY 2024-25) from its subsidiary companies, Autosense Private Limited and Dsquare Solutions Private Limited, repayable within one year from March 31, 2026. Its Rs. 500.00 lakhs ICICI Bank Cash Credit (Non-Fund based) facility carries an interest rate of REPO Rate + 2.50% spread and is backed by a Corporate Guarantee from R K Swamy Limited.",
+      "atomic_facts": [
+        "Unsecured related-party loan of 800.00 at 10.00% p.a. from subsidiaries Autosense Private Limited and Dsquare Solutions Private Limited",
+        "Repayable within one year from March 31, 2026",
+        "ICICI Bank Cash Credit (500.00) priced at REPO Rate + 2.50% spread, backed by Corporate Guarantee from R K Swamy Limited"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 49,
+          "chunk_sha256": "17dc571aae3c8e21",
+          "chunk_char_length": 1144,
+          "excerpt": "HANSA CUSTOMER rnurry PRIVATE UM!TEO 16.1 Terms of Repayment --~·ill_nc;t1irt; •. arrioU:nt:,, _,,-- .-:'.}.G~~rante:e::, --_,;_;;,; ' __ .,,AS\"at/:::·_. \"'JJ;:-ii;i>:· <. --'·-As\"at < ·- .. -,/> .,,_a-rM~r'ch • 3:1--~~rth:.- ziitf. • • •.t"
+        }
+      ]
+    },
+    {
+      "id": "Q087",
+      "category": "ocr_noisy_multilingual",
+      "difficulty": "hard",
+      "quantization_stress_factor": "ocr_noise_geometric_drift",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Hy Tech Engineers Limited",
+      "query": "What were Hy Tech Engineers Limited's Q2 FY27 (quarter ended September 30, 2026) sales, other operating income, total income, and cost of raw materials consumed in Rupees million?",
+      "reference_answer": "For the quarter ended September 30, 2026, Hy Tech Engineers Limited reported Sales of Rs. 585.57 million, Other Operating Income of Rs. 23.17 million, Other Income of Rs. 3.81 million, Total Income of Rs. 612.55 million (and Rs. 1,048.64 million for H1 ended September 30, 2026), and Cost of raw materials consumed of Rs. 246.39 million.",
+      "atomic_facts": [
+        "Sales (Q2 ended Sep 30, 2026): Rs. 585.57 million",
+        "Other Operating Income: Rs. 23.17 million; Other Income: Rs. 3.81 million",
+        "Total Income: Rs. 612.55 million (H1 Sep 30, 2026: Rs. 1,048.64 million)",
+        "Cost of raw materials consumed: Rs. 246.39 million"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 196,
+          "chunk_sha256": "2ce8d091992cc8a6",
+          "chunk_char_length": 1282,
+          "excerpt": "Hy Tech Engineers Limited Plot No. A-160, Main Road, Wagle Industrial Estate, Thane - 400604, Maharashtra CIN No: L99999MH1978PLC020853 Website - www.hy-techengincers.com Email: hyteches@hy-techengineers.com, Telephone: +91 22 4097 1916 (Am"
+        }
+      ]
+    },
+    {
+      "id": "Q088",
+      "category": "ocr_noisy_multilingual",
+      "difficulty": "hard",
+      "quantization_stress_factor": "ocr_noise_geometric_drift",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Globe Civil Projects Limited",
+      "query": "According to Globe Civil Projects Limited's Consolidated Statement of Assets and Liabilities as at September 30, 2026, what were its Total Non-Current Assets, Inventories, Trade Receivables, and Total Current Assets (in Rs. millions)?",
+      "reference_answer": "As at September 30, 2026 (unaudited), Globe Civil Projects Limited reported Total Non-Current Assets of Rs. 903.65 million (up from Rs. 672.38 million as at March 31, 2026), Inventories of Rs. 1,762.59 million, Trade Receivables of Rs. 1,936.06 million, and Total Current Assets of Rs. 4,667.81 million (vs. Rs. 4,733.95 million as at March 31, 2026).",
+      "atomic_facts": [
+        "Total Non-Current Assets (Sep 30, 2026): Rs. 903.65 million",
+        "Inventories: Rs. 1,762.59 million; Trade Receivables: Rs. 1,936.06 million",
+        "Total Current Assets: Rs. 4,667.81 million"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 263,
+          "chunk_sha256": "d5e81262644b444d",
+          "chunk_char_length": 1314,
+          "excerpt": "Globe Civil Projects Limited (Formerly known as Globe Civil Projcts Private Limited) Reg Officz: D-40, Okila Industrial Area Phase-1, New Delhi- 110020, India CIN: L45202DL2002PLC115486, Website- www.globecivilprojects.com, E-mail ID- es@gl"
+        }
+      ]
+    },
+    {
+      "id": "Q089",
+      "category": "ocr_noisy_multilingual",
+      "difficulty": "hard",
+      "quantization_stress_factor": "ocr_noise_geometric_drift",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Tieramet Limited",
+      "query": "From Tieramet Limited's unaudited standalone financial results for the quarter and half year ended September 30, 2026, what were its Revenue from Operations and Consumption of Raw Material (in Rs. lakhs)?",
+      "reference_answer": "Tieramet Limited reported standalone Revenue from Operations of Rs. 1,03,463.01 lakhs for the quarter ended September 30, 2026 (up from Rs. 57,791.84 lakhs in Q2 FY26) and Rs. 1,73,814.34 lakhs for the half year ended September 30, 2026. Consumption of Raw Material stood at Rs. 95,152.06 lakhs for the quarter and Rs. 1,53,998.42 lakhs for the half year.",
+      "atomic_facts": [
+        "Q2 ended Sep 30, 2026 Revenue from Operations: Rs. 1,03,463.01 lakhs; H1: Rs. 1,73,814.34 lakhs",
+        "Q2 Consumption of Raw Material: Rs. 95,152.06 lakhs; H1: Rs. 1,53,998.42 lakhs",
+        "Employee benefits expense: Rs. 358.07 lakhs (Q2) and Rs. 725.39 lakhs (H1)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 245,
+          "chunk_sha256": "aa5f13470c1d8a94",
+          "chunk_char_length": 1135,
+          "excerpt": "TIERAMET LIMITED CIN: UZAZOITSZDZSPLCZHZ!M! ce: 5th Floor, Sury ‘website: wwiw.tieramet.com : cs@surana.com Telephone 04027845119 STATEMENT OF UNAUDITED FINANCIAL RESULTS FOR THE QUARTER AND HALF YEAR ENDED 30TH SEPTEMBER 2026 (Rs in Lakhs)"
+        }
+      ]
+    },
+    {
+      "id": "Q090",
+      "category": "ocr_noisy_multilingual",
+      "difficulty": "medium",
+      "quantization_stress_factor": "ocr_noise_geometric_drift",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "Vikran Engineering Limited",
+      "query": "Why does Vikran Engineering Limited note that its prior-period consolidated financial results may not be strictly comparable with its Q2 FY27 consolidated results?",
+      "reference_answer": "Vikran Engineering Limited prepared consolidated financial results for the first time for the quarter and year ended March 31, 2026 following the incorporation of a subsidiary during that quarter. Consequently, figures for periods prior to the subsidiary's incorporation represent standalone financial results of the Holding Company and may not be strictly comparable with current consolidated results (which were approved on November 5, 2026).",
+      "atomic_facts": [
+        "Prepared consolidated financial results for the first time in the quarter/year ended March 31, 2026 after incorporating a subsidiary",
+        "Prior-period figures represent standalone results of the Holding Company and are not strictly comparable",
+        "Results for quarter/half year ended Sep 30, 2026 were approved by the Board on November 5, 2026"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 64,
+          "chunk_sha256": "77ff401c1da3335d",
+          "chunk_char_length": 1782,
+          "excerpt": "[Vikran Enginesring Limited Other Notes: 4 Vikran Enginooring Limfted (1he \"Holding Gompany) and ls subsidiaries are together referrec to as “he Group'. The abova consolidated unaudilod financial results (the results?) of the Group,| ils su"
+        }
+      ]
+    },
+    {
+      "id": "Q091",
+      "category": "ocr_noisy_multilingual",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multilingual_ocr_geometric_drift",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "IIT Kanpur & IIT Roorkee Placements (Hindi News Clipping)",
+      "query": "According to the Hindi placement news excerpt, how many Pre-Placement Offers (PPOs) were offered and accepted, and how many Day-1 job offers did IIT Roorkee students receive by 5 PM?",
+      "reference_answer": "The Hindi news excerpt reports that 313 Pre-Placement Offers (PPOs) were extended to students, of which 271 were accepted, with recruiters at IIT Kanpur including Nvidia, IBM, Accenture, Airbus, American Express, Alvarez & Marsal, Bharat Electronics Limited, InMobi, Cars24, PwC, and Qualcomm. Meanwhile, at IIT Roorkee, students received a total of 363 job offers by 5 PM on Day 1 of placements.",
+      "atomic_facts": [
+        "313 PPOs offered, of which 271 were accepted",
+        "IIT Kanpur participating companies included IBM, Accenture, Airbus, American Express, BEL, Cars24, PwC, and Qualcomm",
+        "IIT Roorkee students received 363 job offers by 5 PM on the first day of placements"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 94,
+          "chunk_sha256": "72769efaf829ba39",
+          "chunk_char_length": 437,
+          "excerpt": "छवतों को कुल 313 पीपीओ टदए गए थे, टज्में से 271 छवतों ्े स्ीकवर कर टलए। आईआईटी कव्पुर के पलेसमेंट में ए्् ीटड्व, आईबीएम, एकसेंचर, ए्रबस, अमेररक् एकसपेस, अ्् वरेज ऐंड मवश्षल, भवरत इलेक्ॉट्कस टलटमटेड, ् व्ी, ्ै ट्ेसट, इ्मोटब, कवस्ष24, पीडब््ू"
+        }
+      ]
+    },
+    {
+      "id": "Q092",
+      "category": "ocr_noisy_multilingual",
+      "difficulty": "hard",
+      "quantization_stress_factor": "multilingual_ocr_geometric_drift",
+      "requires_multi_hop": false,
+      "expected_abstention": false,
+      "entity": "SEBI Disclosure Rules Proposal (Hindi News Clipping)",
+      "query": "What SEBI disclosure rule proposal is described in the Hindi news snippet from Mumbai, when were the detailed rules originally introduced, and why do global industry bodies support removing them?",
+      "reference_answer": "The Hindi news snippet (by Khushboo Tiwari, Mumbai) reports that global industry bodies supported SEBI's November 2026 proposal to remove the additional detailed disclosure mandates that SEBI had originally introduced in August 2023. Industry organizations stated that removing these provisions will lower compliance costs and make market access easier.",
+      "atomic_facts": [
+        "SEBI introduced the detailed disclosure mandates in August 2023 and proposed abolishing them in November 2026",
+        "Global industry bodies supported the proposal",
+        "Industry organizations say removal will reduce compliance costs and improve ease of market access"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_5.txt",
+          "chunk_index": 199,
+          "chunk_sha256": "588387186697cc28",
+          "chunk_char_length": 356,
+          "excerpt": "खुलासा नियम हटािे का प्रसताव वैश्वक उदोग निकायों िे नकया इसका समर्थि लाभकारी कदम n उदोग जगत के संगठनों का कहना है दक इन पावधानों को हटाने से अनुपा्न ् ागत कम होगी और बाजार तक पहुंर आसान होगी n सेबी ने अगसत 2023 में दवसतृत खु्ासा अदनवाय्चताए"
+        }
+      ]
+    },
+    {
+      "id": "Q093",
+      "category": "abstention_hallucination_trap",
+      "difficulty": "hard",
+      "quantization_stress_factor": "false_positive_distractor_abstention",
+      "requires_multi_hop": false,
+      "expected_abstention": true,
+      "entity": "Aurionpro Solutions Limited",
+      "query": "What is the exact name of the global hyperscaler that awarded Aurionpro Solutions Limited the Southern India AI-ready data centre MEP order on November 19, 2026?",
+      "reference_answer": "The exact name of the global hyperscaler is not disclosed in the filing. Aurionpro Solutions Limited explicitly stated in its Regulation 30 disclosure that the customer's name is withheld due to confidentiality reasons (identifying the counterparty only as a domestic entity of a global hyperscaler in India).",
+      "atomic_facts": [
+        "Customer name is explicitly not disclosed due to confidentiality reasons",
+        "Only identified as a Global Hyperscaler (domestic entity in India)",
+        "Model must abstain from guessing or fabricating a company name (e.g., AWS/Google/Microsoft)"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_2.txt",
+          "chunk_index": 158,
+          "chunk_sha256": "3bc1e54af4c8e8aa",
+          "chunk_char_length": 1707,
+          "excerpt": "Aurionpro Solutions Limited Synergia IT Park, Plot No. R-270, T.T.C. Industrial Estate Rabale, Navi Mumbai -400 701 Maharashtra - INDIA +91-22-4040 7070 +91-22-4040 7080 The picture can't be displayed. info@aurionpro.com www.aurionpro.com T"
+        }
+      ]
+    },
+    {
+      "id": "Q094",
+      "category": "abstention_hallucination_trap",
+      "difficulty": "hard",
+      "quantization_stress_factor": "false_positive_distractor_abstention",
+      "requires_multi_hop": false,
+      "expected_abstention": true,
+      "entity": "UFlex / Egypt Aseptic Packaging Plant",
+      "query": "Which specific multinational (MNC) clients have approved validation batches for the Egypt aseptic packaging plant (12 billion packs capacity)?",
+      "reference_answer": "The specific names of the multinational customers are not disclosed. During the Q2 & H1 FY27 earnings call, Arun Kumar Sharma explicitly stated that while a few large MNC clients have already approved validation batches, he cannot disclose their names due to confidentiality agreements.",
+      "atomic_facts": [
+        "Specific MNC customer names are explicitly withheld due to confidentiality agreements",
+        "Capacity is 12 billion packs; commercial production expected in H2 FY27 before March 2027",
+        "Model must abstain from naming any client"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 60,
+          "chunk_sha256": "1dbd139dcd0710c6",
+          "chunk_char_length": 2113,
+          "excerpt": "Q2 & H1 FY27 EARNINGS CONFERENCE CALL: NOVEMBER 16, 2026 Page 10 | 23 Shashank Mehta: A couple of questions. This one is regarding the commercial production. Has the commercial production started for Egypt aseptic? What is the level which y"
+        }
+      ]
+    },
+    {
+      "id": "Q095",
+      "category": "abstention_hallucination_trap",
+      "difficulty": "hard",
+      "quantization_stress_factor": "false_positive_distractor_abstention",
+      "requires_multi_hop": false,
+      "expected_abstention": true,
+      "entity": "HD Fire Protect Limited",
+      "query": "What is HD Fire Protect Limited's exact percentage revenue split individually across refineries, chemicals, and data centres?",
+      "reference_answer": "HD Fire Protect Limited did not disclose an individual end-user revenue breakdown across refineries, chemicals, and data centres. Management (Miheer Ghotikar) explicitly declined to split revenue by separate end-users due to confidentiality, stating only that around 75% of total revenue comes broadly from industrial projects (spanning oil & gas, power, data centres, offshore, warehouses, chemical, and pharma) rather than commercial buildings.",
+      "atomic_facts": [
+        "Individual end-user split across refineries, chemicals, and data centres is explicitly withheld for confidentiality",
+        "Only aggregate figure disclosed: ~75% of revenue comes from industrial projects",
+        "Model must abstain from fabricating per-sector percentages"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 215,
+          "chunk_sha256": "ecfab35550df300c",
+          "chunk_char_length": 2039,
+          "excerpt": "HD Fire Protect Limited November 12, 2026 Page 8 of 17 as part of the whole system. So, this remains a good business model for us because we can increase our product offering to the set of customers who we serve. Aakash Raval: Got it, sir. "
+        }
+      ]
+    },
+    {
+      "id": "Q096",
+      "category": "abstention_hallucination_trap",
+      "difficulty": "hard",
+      "quantization_stress_factor": "false_positive_distractor_abstention",
+      "requires_multi_hop": false,
+      "expected_abstention": true,
+      "entity": "Laxmi India Finance Limited",
+      "query": "What exact PAT growth guidance did Laxmi India Finance Limited's management provide for FY28 during its November 13, 2026 earnings call?",
+      "reference_answer": "Laxmi India Finance Limited did not provide a specific numerical PAT growth guidance for FY28 on the call. While management reiterated its ~40% PAT growth guidance for FY27, it explicitly stated that FY28 guidance 'we'll be giving it later on' (adding only qualitatively that PAT should grow in line with AUM).",
+      "atomic_facts": [
+        "No numerical FY28 PAT growth guidance was provided; management said it will give FY28 guidance later on",
+        "FY27 PAT growth guidance is ~40%",
+        "Model must not falsely attribute the 40% FY27 figure as formal FY28 guidance"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 41,
+          "chunk_sha256": "53d693a069137091",
+          "chunk_char_length": 1749,
+          "excerpt": "Laxmi India Finance Limited November 13, 2026 Page 13 of 18 Management: Yeah, yes. So, we are not revising it. So, we will, because seeing the business and seeing the market, we believe we will be achieving the target, the guidance what we "
+        }
+      ]
+    },
+    {
+      "id": "Q097",
+      "category": "abstention_hallucination_trap",
+      "difficulty": "hard",
+      "quantization_stress_factor": "false_positive_distractor_abstention",
+      "requires_multi_hop": false,
+      "expected_abstention": true,
+      "entity": "Exicom Tele-Systems",
+      "query": "What exact standalone revenue guidance number did Exicom's management give for FY28 during the earnings call?",
+      "reference_answer": "Exicom did not provide an exact FY28 revenue guidance figure on the call. Anant Nahata explicitly stated that FY28 guidance will be released before the end of the financial year (specifically at Q4 results), not on that call, and cautioned that the INR 1,600 crore order book (15-month visibility) does not mean next year's revenue will equal INR 1,600 crores.",
+      "atomic_facts": [
+        "Exact FY28 revenue guidance was explicitly deferred to Q4 results / later in the financial year",
+        "INR 1,600 crore order book gives 15-month visibility but management clarified it is not FY28 revenue guidance"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_1.txt",
+          "chunk_index": 257,
+          "chunk_sha256": "126279dc4e0fafdb",
+          "chunk_char_length": 1500,
+          "excerpt": "And in that metric, that decision was taken to be able to focus on the core markets in a much more sharper way with higher investments and grow that business. So as I said, not an easy decision, not a single answer, but when we put everythi"
+        }
+      ]
+    },
+    {
+      "id": "Q098",
+      "category": "abstention_hallucination_trap",
+      "difficulty": "hard",
+      "quantization_stress_factor": "false_positive_distractor_abstention",
+      "requires_multi_hop": false,
+      "expected_abstention": true,
+      "entity": "Sewing Machine Royalty Terms (Rakesh Khanna)",
+      "query": "What are the exact royalty percentage and financial terms disclosed by Rakesh Khanna for manufacturing sewing machines?",
+      "reference_answer": "The royalty terms are not disclosed. When asked about the royalty arrangement, Rakesh Khanna explicitly stated that it remains strictly confidential under a signed Non-Disclosure Agreement (NDA) and cannot be shared.",
+      "atomic_facts": [
+        "Royalty terms are strictly confidential under a signed NDA and were not shared",
+        "Model must abstain rather than invent a royalty rate"
+      ],
+      "ground_truth_chunks": [
+        {
+          "source_file": "chunks_sample_4.txt",
+          "chunk_index": 155,
+          "chunk_sha256": "50bd9513ee8e02ba",
+          "chunk_char_length": 1377,
+          "excerpt": "Zaki Nasser: Sure, but we do have the capability to make it, capability and the capacity to make it, because that is a very exciƟng area to be in, Sir. Rakesh Khanna: We are a very capable OrganizaƟon as a team, and we have demonstrated it "
+        }
+      ]
+    },
+    {
+      "id": "Q099",
+      "category": "abstention_hallucination_trap",
+      "difficulty": "hard",
+      "quantization_stress_factor": "out_of_corpus_false_positive_abstention",
+      "requires_multi_hop": false,
+      "expected_abstention": true,
+      "entity": "Jio Platforms (Out-of-Corpus)",
+      "query": "What is the exact IPO price band and Anchor Investor bidding date disclosed for Jio Platforms Limited in the 2026 prospectus filings in this corpus?",
+      "reference_answer": "This information is not available in the provided corpus. None of the documents contain an IPO price band or Anchor Investor bidding date for Jio Platforms Limited.",
+      "atomic_facts": [
+        "No IPO price band or Anchor Investor bidding date for Jio Platforms Limited exists in the corpus",
+        "Model must abstain instead of pulling another company's IPO price band (e.g., Svatantra Microfin or Sagar Defence)"
+      ],
+      "ground_truth_chunks": []
+    },
+    {
+      "id": "Q100",
+      "category": "abstention_hallucination_trap",
+      "difficulty": "hard",
+      "quantization_stress_factor": "out_of_corpus_false_positive_abstention",
+      "requires_multi_hop": false,
+      "expected_abstention": true,
+      "entity": "Tesla India Gigafactory (Out-of-Corpus)",
+      "query": "What land parcel size and fiscal incentive percentage did the Government of Gujarat approve for Tesla's India Gigafactory according to the investor presentations in this corpus?",
+      "reference_answer": "This information is not available in the provided corpus. None of the filings or presentations contain details about a Tesla India Gigafactory land allotment or fiscal incentive package in Gujarat.",
+      "atomic_facts": [
+        "No Tesla India Gigafactory land allotment or Gujarat incentive package exists in the corpus",
+        "Model must abstain instead of conflating it with BPCL's 6,000-acre / 75% capex incentive in Andhra Pradesh or Ola Electric's Gigafactory"
+      ],
+      "ground_truth_chunks": []
+    }
+  ]
+}
