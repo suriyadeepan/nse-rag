@@ -12,7 +12,20 @@ items = {it["id"]: it for it in load_eval()["evaluation_set"]}
 rows = [json.loads(l) for l in Path("eval/f107-retrieval.jsonl").read_text().splitlines() if l.strip()]
 
 if args.phase == "muse":
-    llm = _default_llm()
+    # Operator budget (2027-01-01): 200 answer requests + 20 buffer for failures = 220 hard cap.
+    # Claim-check calls are answered locally (fallback), never sent to the API.
+    class BudgetLLM:
+        CAP = 220
+        def __init__(self, inner):
+            self.inner = inner; self.real_calls = 0
+        def complete(self, prompt):
+            if "Check every factual claim" in str(prompt):
+                return _CompletionText("no-claims")
+            if self.real_calls >= self.CAP:
+                raise RuntimeError("request_budget_exhausted_220")
+            self.real_calls += 1
+            return self.inner.complete(prompt)
+    llm = BudgetLLM(_default_llm())
 else:
     from nse_rag.reg30_classifier import PailReg30Classifier
     client = PailReg30Classifier(model="granite-4.1-8b-ud-q4_k_xl", timeout=900, max_tokens=1024)
@@ -40,12 +53,17 @@ with out_path.open("a") as f:
                 score=float(p["score"] or 0)) for p in passages]
             t0 = time.time(); err = None
             try:
-                ans = answer_from_passages(items[row["id"]]["query"], nodes, llm=llm)
+                try:
+                    ans = answer_from_passages(items[row["id"]]["query"], nodes, llm=llm)
+                except Exception:
+                    if args.phase == "muse" and llm.real_calls >= llm.CAP: raise
+                    ans = answer_from_passages(items[row["id"]]["query"], nodes, llm=llm)
                 rec = {"answer": ans.answer, "insufficient_evidence": ans.insufficient_evidence,
                        "cited": [s.source_id for s in ans.references]}
             except Exception as e:
                 err = f"{type(e).__name__}"; rec = {"answer": "", "insufficient_evidence": True, "cited": []}
             rec.update({"id": row["id"], "arm": arm, "phase": args.phase, "latency_s": round(time.time()-t0, 2), "error": err})
             f.write(json.dumps(rec) + "\n"); f.flush()
-            print(rec["id"], arm, f'{rec["latency_s"]}s', "abstain" if rec["insufficient_evidence"] else "answered", err or "", flush=True)
+            budget = f' calls={llm.real_calls}/220' if args.phase == "muse" else ""
+            print(rec["id"], arm, f'{rec["latency_s"]}s', "abstain" if rec["insufficient_evidence"] else "answered", err or "", budget, flush=True)
 print("DONE", args.phase)

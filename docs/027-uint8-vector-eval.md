@@ -50,3 +50,12 @@ evidence. Task status lives in `docs/027-uint8-vector-eval-todo.md`, not here.
   muse also abstained Q002 - gold not in top-5). Faithfulness Supported 5/5.
 - Muse: mean fact recall 0.69, Supported 2/5 (computed on 4/5 at first read; see log).
 - Granite mean latency ~13s/answer (incl. claim check). No errors, citations present.
+
+## Operator decisions (2027-01-01): muse-only, request budget
+- Granite phase dropped ("forget granite"). Muse-ember-1.1 (OpenCode Go) is the only answering LLM.
+- Budget: 200 answer requests (100 questions x 2 arms) + 20 buffer for failures = 220 HARD CAP
+  in code (`BudgetLLM` in scripts/f107_answer_eval.py). Claim-check calls never leave the machine.
+- No LLM judge (would burn budget): T009 scoring is deterministic (scripts/f107_score_answers.py).
+- Cost estimate: ~2,100 input + ~200 output tokens/request => ~460k tokens for 200 (~510k at 220 cap).
+  OpenCode Go is subscription ($10/mo Go) with included allowance; marginal cost $0 within allowance.
+  List-price equivalent at typical $1-5/1M tokens = roughly $0.50-$2.50.

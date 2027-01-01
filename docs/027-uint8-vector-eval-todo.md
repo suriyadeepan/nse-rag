@@ -15,10 +15,10 @@ Long runs always under `caffeinate -dimsu` in tmux.
       vs uint8 117 MB (41.8% saving).
 - [x] T006 Retrieval eval done: Recall@10 FP32 0.8784 vs uint8 0.8988; tau 0.9561;
       latency p50 4.59 vs 7.23 ms. Raw JSONL in `eval/`.
-- [ ] T007 Answer eval phase 1: granite 4.1 (PAIL) on both arms, resumable per-question JSONL.
-- [ ] T008 Answer eval phase 2: muse-ember-1.1 (OpenCode Go) on both arms, same passages.
-- [ ] T009 Judge + score: atomic-fact recall, correctness, faithfulness, numeric exact match,
-      abstention precision/recall, per arm per LLM.
+- [x] T007 CANCELLED by operator: granite dropped (smoke only, see journal).
+- [ ] T008 Answer eval: muse-ember-1.1 only, 200 requests hard cap 220 incl. failure buffer.
+- [ ] T009 Deterministic scoring (no LLM judge, request budget): atomic-fact token recall,
+      numeric exact match, abstention precision/recall, per arm/category.
 - [ ] T010 Report in `docs/027-uint8-vector-eval-results.md` with adopt/reject recommendation
       vs approved thresholds; chat summary to operator; journal evidence; delete scratch
       collections after acceptance.
