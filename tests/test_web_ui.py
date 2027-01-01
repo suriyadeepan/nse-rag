@@ -46,10 +46,12 @@ def test_ui_try_chips_are_real_questions():
     assert "Summarize Q3 FY26 revenue guidance" not in UI
 
 
-def test_ui_remembers_token_and_hides_it_when_saved():
+def test_ui_remembers_token_but_always_shows_field():
     assert "localStorage.setItem(TOKEN_KEY" in UI
     assert "localStorage.getItem(TOKEN_KEY)" in UI
-    assert "setTokenRowVisible(false)" in UI  # hidden on load when already saved
+    assert "setTokenRowVisible(false)" not in UI  # field always visible/editable
+    assert "setTokenRowVisible(true)" in UI
+    assert "effectiveToken()" in UI  # submit always reads the visible field
     assert "Token Saved" in UI
     assert "document.cookie" not in UI  # never in a cookie
 
@@ -58,7 +60,7 @@ def test_ui_matches_real_api_shape():
     assert "question: query" in UI  # QueryRequest.question
     assert "data.references" in UI  # QueryResponse.references -> passages
     assert "entry.circular_id" not in UI  # old page field names are gone
-    assert "Authorization': `Bearer ${bearerToken.trim()}`" in UI or 'Authorization": `Bearer ${bearerToken.trim()}`' in UI
+    assert "Authorization': `Bearer ${effectiveToken()}`" in UI
     assert 'fetch(\'/api/query\'' in UI or 'fetch("/api/query"' in UI
 
 

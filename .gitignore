@@ -34,3 +34,7 @@ scripts/spin_up_public.sh
 data/raw/
 data/manual-inbox/
 data/reference/
+
+# local demo tokens (never commit)
+.f107a-demo-token
+.f106-demo-token

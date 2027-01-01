@@ -33,3 +33,5 @@
 - Token hiccup: first regenerated token was mis-read (container ID
   matched the hex regex); regenerated again and saved to
   `~/.f106-demo-token`. EC2 temp env/token files removed.
+
+- UI fix: bearer token field now always visible/authoritative; a 401 clears the stale saved token. Current demo token saved locally at `.f107a-demo-token` (gitignored, never commit).

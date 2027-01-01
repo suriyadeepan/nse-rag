@@ -1193,7 +1193,7 @@
               </div>
               <button type="button" id="clearTokenBtn" class="btn-clear">Clear</button>
             </div>
-            <span class="field-helper">Remembered on this device and hidden when saved. Click the token pill above to change or clear it.</span>
+            <span class="field-helper">Always used when you submit. The last token is remembered on this device, but you can replace it here any time.</span>
           </div>
 
           <!-- Retrieval Mode -->
@@ -1523,7 +1523,16 @@
         const hasToken = bearerToken.trim().length > 0;
         tokenStatusPill.classList.toggle('is-active', hasToken);
         tokenStatusText.textContent = hasToken ? 'Token Saved' : 'No Token';
-        tokenStatusPill.title = hasToken ? 'Token is saved and hidden. Click to change or clear it.' : '';
+        tokenStatusPill.title = hasToken ? 'Saved on this device. The token field above is always what gets sent.' : '';
+      }
+
+      // The visible token field is authoritative: a remembered token only
+      // pre-fills it. Reading the field at submit time means a pasted or
+      // edited token is used even if a stale one is saved.
+      function effectiveToken() {
+        const typed = (tokenInput.value || '').trim();
+        if (typed) bearerToken = typed;
+        return bearerToken.trim();
       }
 
       function showError(title, detail) {
@@ -1788,7 +1797,7 @@
         hideError();
 
         const query = queryInput.value.trim();
-        if (!bearerToken.trim()) {
+        if (!effectiveToken()) {
           showError('Missing Bearer API Token', 'Enter your authorized Bearer API token before submitting a query to POST /api/query.');
           tokenInput.focus();
           return;
@@ -1807,7 +1816,7 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': `Bearer ${bearerToken.trim()}`
+              'Authorization': `Bearer ${effectiveToken()}`
             },
             body: JSON.stringify({ question: query, mode: activeMode })
           });
@@ -1826,7 +1835,15 @@
             }
 
             if (response.status === 401 || response.status === 403) {
-              showError(`Authentication Error (${response.status})`, `${detail} Please verify your Bearer API token.`);
+              // Saved token may be stale (server token was rotated): drop it
+              // from storage and put the always-visible field in charge.
+              try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+              bearerToken = '';
+              updateTokenStatus();
+              setTokenRowVisible(true);
+              tokenInput.focus();
+              if (tokenInput.value) tokenInput.select();
+              showError(`Authentication Error (${response.status})`, `${detail} The saved token was cleared. Paste the current Bearer API token above and try again.`);
             } else {
               showError(`API Error (${response.status})`, detail);
             }
@@ -1877,10 +1894,9 @@
 
       // Saved token starts hidden; click the pill to reveal the field again.
       tokenStatusPill.addEventListener('click', () => {
-        if (!bearerToken.trim()) { setTokenRowVisible(true); tokenInput.focus(); return; }
-        const hidden = tokenRow && tokenRow.style.display === 'none';
-        setTokenRowVisible(!hidden);
-        if (hidden) tokenInput.focus();
+        setTokenRowVisible(true);
+        tokenInput.focus();
+        if (tokenInput.value) tokenInput.select();
       });
 
       toggleTokenBtn.addEventListener('click', () => {
@@ -1959,8 +1975,8 @@
 
       if (bearerToken) {
         tokenInput.value = bearerToken;
-        setTokenRowVisible(false);  // already saved: hide it
       }
+      setTokenRowVisible(true);  // token field always visible and editable
       updateTokenStatus();
     })();
   </script>
