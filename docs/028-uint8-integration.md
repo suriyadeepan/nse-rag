@@ -35,3 +35,8 @@
   `~/.f106-demo-token`. EC2 temp env/token files removed.
 
 - UI fix: bearer token field now always visible/authoritative; a 401 clears the stale saved token. Current demo token saved locally at `.f107a-demo-token` (gitignored, never commit).
+- Operator observation (2027-01-01, live `/ui` use): answer generation
+  feels at least 2x slower than before the uint8 switch. Recorded as a
+  user observation, not a controlled measurement — F10.7 measured mean
+  answer latency ~7.3 s for both arms, and demo answers here took
+  3.9-12.5 s. Worth a controlled before/after latency run if it matters.
