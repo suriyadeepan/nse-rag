@@ -14,3 +14,8 @@ evidence. Task status lives in `docs/027-uint8-vector-eval-todo.md`, not here.
 
 - Decisions: [1] Option A — dense-only, two arms (FP32 vs uint8-storage). [2] Recommended judge — fixed muse-ember-1.1 for both phases. Spec approved as written.
 - T001 evidence: live `model_list` on PAIL contains `granite-4.1-8b-ud-q4_k_xl` and `qwen3-embedding-8b-q4_k_m` (23 models total). Smoke: granite `llm_infer` replied `OK` to a fixed prompt; `PailEmbedder.embed` returned 2×768 dims. Both paths live.
+
+## 2027-01-01 — Canonical spec moved to docs/feat/F10.7-uint8-vector-evaluation.md; T002+T003 done
+
+- Per operator instruction the spec now lives at `docs/feat/F10.7-uint8-vector-evaluation.md` (approved decisions included: dense-only two arms, fixed muse-ember-1.1 judge). The `docs/027-*` files remain as companions.
+- T002/T003 implemented in `scripts/f107_eval_common.py` + `tests/test_f107_eval_common.py` (4 tests pass): corpus loads 38,937 instances; all 116 ground-truth links resolve by (file, index, sha16); quantizer bounds/determinism/clip tested; Recall/MRR/nDCG hand-checked.

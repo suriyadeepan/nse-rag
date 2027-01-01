@@ -5,9 +5,9 @@ Long runs always under `caffeinate -dimsu` in tmux.
 
 - [x] T001 Probe PAIL: confirm qwen3-embedding-8b embed path and the exact granite 4.1 model
       id for `llm_infer`; record both in the journal. Fail closed if either is missing.
-- [ ] T002 Corpus loader + sha map: load the 5 sample files, verify 38,937 instances and that
+- [x] T002 Corpus loader + sha map: load the 5 sample files, verify 38,937 instances and that
       all 116 ground-truth links resolve. Unit tests.
-- [ ] T003 uint8 quantizer (global affine scale, clip, round) + query-side map. Unit tests
+- [x] T003 uint8 quantizer (global affine scale, clip, round) + query-side map. Unit tests
       for bounds/determinism; record chosen quantile and scale in the journal.
 - [ ] T004 Embed corpus once via PAIL (caffeinated tmux, resumable), cache vectors to disk
       with counts verified (38,937 × 768).
