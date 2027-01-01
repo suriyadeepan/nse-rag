@@ -52,7 +52,7 @@ def run(args):
     target = eligible[:args.probe] if args.probe else eligible[:args.limit] if args.limit else eligible
     print(f'eligible={len(eligible)} already_indexed={done_already} target={len(target)} probe={bool(args.probe)}', flush=True)
     collection = args.collection + ('_probe' if args.probe else '')
-    store = QdrantChunkStore.from_url(args.qdrant_url, collection=collection, dim=768, int8_quantization=True)
+    store = QdrantChunkStore.from_url(args.qdrant_url, collection=collection, dim=768)
     embedder = PailEmbedder()
     verify_embedder_space(embedder, expected_model='qwen3-embedding-8b-q4_k_m', expected_dim=768)
     print('space probe OK (pail native -> 768)', flush=True)

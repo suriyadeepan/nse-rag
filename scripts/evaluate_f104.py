@@ -75,7 +75,7 @@ def plain_collection(client, name):
 
 
 def main():
-    store = QdrantChunkStore.from_url(QDRANT_URL, collection=COLLECTION, dim=768, int8_quantization=True)
+    store = QdrantChunkStore.from_url(QDRANT_URL, collection=COLLECTION, dim=768)
     store.ensure_collection()
     questions = [q for q, _ in QUESTIONS_HARD]
     gold_ids = [GOLD_IDS[g] for _, g in QUESTIONS_HARD]

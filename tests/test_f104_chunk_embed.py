@@ -138,12 +138,15 @@ def test_chunk_pdf_real_pages(tmp_path):
     assert nodes[0].metadata['tier'] == 'tier1'
 
 
-def test_int8_collection_roundtrip():
-    store = QdrantChunkStore.in_memory(collection='f104test', dim=64, int8_quantization=True)
+def test_uint8_collection_roundtrip():
+    from qdrant_client import models
+
+    store = QdrantChunkStore.in_memory(collection='f104test', dim=64)
     store.ensure_collection()
     info = store.client.get_collection('f104test')
-    qc = info.config.params.vectors['dense'].quantization_config
-    assert qc is not None and qc.scalar.type.value == 'int8'
+    dense = info.config.params.vectors['dense']
+    assert dense.datatype == models.Datatype.UINT8
+    assert dense.quantization_config is None
     node = TextNode(text='hello world profit', metadata={'doc_id': 'd1', 'page_number': 1, 'tier': 'tier1'})
     assert store.upsert_nodes([node], DeterministicEmbedder(dim=64)) == 1
     assert store.count() == 1

@@ -90,7 +90,7 @@ def run(manifest_path: Path, start: str, end: str, qdrant_url: str) -> dict:
         else:
             dropped.append((row, company, has_rating))
 
-    store = QdrantChunkStore.from_url(qdrant_url, collection="f104_chunks_768", dim=768, int8_quantization=True)
+    store = QdrantChunkStore.from_url(qdrant_url, collection="f104_chunks_768", dim=768)
     embedder = PailEmbedder()
     verify_embedder_space(embedder, expected_model="qwen3-embedding-8b-q4_k_m", expected_dim=768)
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

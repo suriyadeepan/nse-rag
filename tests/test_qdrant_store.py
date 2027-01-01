@@ -9,7 +9,7 @@ from llama_index.core.schema import TextNode
 from nse_rag.api import create_app
 from nse_rag.embeddings import DeterministicEmbedder
 from nse_rag.filters import QueryFilter
-from nse_rag.qdrant_store import QdrantChunkStore, deterministic_point_id
+from nse_rag.qdrant_store import DENSE_VECTOR, QdrantChunkStore, deterministic_point_id
 from nse_rag.qdrant_store import QdrantIndexes
 from nse_rag.retrieval import RetrievalMode, retrieve
 
@@ -51,12 +51,27 @@ def _settings():
     return RetrievalSettings(candidate_top_k=10, top_k=5)
 
 
-def test_default_collection_uses_int8():
-    store = QdrantChunkStore.in_memory(collection="int8default", dim=DIM)
-    assert store.int8_quantization is True
+def test_default_collection_uses_uint8_storage():
+    from qdrant_client import models
+
+    store = QdrantChunkStore.in_memory(collection="uint8default", dim=DIM)
     store.ensure_collection()
-    qc = store.client.get_collection("int8default").config.params.vectors["dense"].quantization_config
-    assert qc is not None and qc.scalar.type.value == "int8"
+    dense = store.client.get_collection("uint8default").config.params.vectors["dense"]
+    assert dense.datatype == models.Datatype.UINT8
+    assert dense.quantization_config is None
+    assert dense.on_disk is True
+
+
+def test_ensure_collection_rejects_fp32_collection():
+    from qdrant_client import models
+
+    store = QdrantChunkStore.in_memory(collection="fp32legacy", dim=DIM)
+    store.client.create_collection(
+        "fp32legacy",
+        vectors_config={DENSE_VECTOR: models.VectorParams(size=DIM, distance=models.Distance.COSINE)},
+    )
+    with pytest.raises(ValueError, match="not uint8"):
+        store.ensure_collection()
 
 
 def test_byte_identical_docs_keep_distinct_points():

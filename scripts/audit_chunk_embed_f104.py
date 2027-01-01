@@ -27,7 +27,7 @@ def main():
     indexed = {d: r for d, r in live.items() if f104(r).get('disposition') == 'indexed'}
     failed = {d: r for d, r in live.items() if f104(r).get('disposition') == 'failed'}
     chunks_sum = sum(int(f104(r).get('chunks') or 0) for r in indexed.values())
-    store = QdrantChunkStore.from_url('http://127.0.0.1:6333', collection='f104_chunks_768', dim=768, int8_quantization=True)
+    store = QdrantChunkStore.from_url('http://127.0.0.1:6333', collection='f104_chunks_768', dim=768)
     points = store.count()
     by_cat = collections.Counter()
     for r in indexed.values():
