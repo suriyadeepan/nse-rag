@@ -66,3 +66,8 @@ evidence. Task status lives in `docs/027-uint8-vector-eval-todo.md`, not here.
   numeric match 0.7912 vs 0.7771; abstention recall 0.75 both, precision 1.0 both.
 - Adoption bar met (Recall@10 +2.04 pts uint8; fact-recall drop 0.17 <= 2): RECOMMEND ADOPT uint8.
 - Report: docs/027-uint8-vector-eval-results.md. Scratch collections deleted.
+
+## Benchmark archive (2027-01-01, operator request)
+- Muse answers for both arms + raw retrieval passages archived in git `eval/` for later
+  benchmarking reuse: f107-answers-muse.jsonl (200 rows, 100/arm), f107-retrieval.jsonl
+  (rankings + top-5 passages/arm), f107-scored-muse.jsonl, summaries, partial granite answers.
